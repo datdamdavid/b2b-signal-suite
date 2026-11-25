@@ -1,7 +1,10 @@
 node_modules/
 dist/
+!actors/*/dist/
+!actors/*/dist/**
 storage/
 .wrangler/
 .env
 .dev.vars
 *.log
+tsconfig.tsbuildinfo

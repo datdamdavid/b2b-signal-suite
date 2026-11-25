@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SaaS Pricing Extractor & Plan-Diff Monitor Output",
+  "description": "Structured SaaS pricing snapshots and detected plan/price diff events.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Pricing Intelligence & Diffs Dataset",
+      "description": "Dataset items containing extracted pricing plans and change events.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

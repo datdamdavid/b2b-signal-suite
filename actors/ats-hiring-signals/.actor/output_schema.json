@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "ATS Hiring Signals & Tech Stack Output",
+  "description": "Company hiring intent summaries and normalized open roles from Greenhouse, Lever, Ashby, and Workable.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Hiring Signals Dataset",
+      "description": "Dataset items containing ATS hiring summaries or normalized job postings.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

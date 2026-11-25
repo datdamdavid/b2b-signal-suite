@@ -152,7 +152,7 @@ async function main() {
       PUBLIC_BRAND_NAME: 'SignalFoundry API',
       MONTHLY_PRICE_USD: '29',
       POLAR_CHECKOUT_URL: checkoutLink.url,
-      APIFY_STORE_PROFILE_URL: 'https://apify.com/appropriate_xenolith',
+      APIFY_STORE_PROFILE_URL: 'https://apify.com/SignalFoundry-Labs',
     },
     kv_namespaces: [
       { binding: 'API_KEYS', id: '2c0bd6f65fde4b0784757b40b9df13e9' },

@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "SMB Ad-Pixel, Booking Tech & Contact Enricher Output",
+  "description": "Enriched SMB domain records containing ad pixels, booking stack, verified emails, phones, and outreach pitch angles.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Enriched Domains Dataset",
+      "description": "Dataset items containing enriched SMB domain signals.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

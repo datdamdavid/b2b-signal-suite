@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "AI SEO & llms.txt GEO Readiness Auditor Output",
+  "description": "AI crawler robots.txt audit, llms.txt checks, readiness scores, and generated llms.txt markdown drafts.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "AI-SEO Audit Results Dataset",
+      "description": "Dataset items containing full AI search readiness audits and suggested llms.txt drafts.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

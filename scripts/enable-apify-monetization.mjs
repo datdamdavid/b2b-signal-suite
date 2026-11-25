@@ -92,7 +92,7 @@ for (const actor of ACTORS) {
     console.error(`  ✗ Failed for ${actor.slug}:`);
     console.error(res.stderr || res.stdout);
   } else {
-    console.log(`  ✓ Live on Apify Store: https://apify.com/SignalFoundry-Labs/${actor.slug}`);
+    console.log(`  ✓ Live on Apify Store: https://apify.com/signalfoundry-labs/${actor.slug}`);
   }
 }
 

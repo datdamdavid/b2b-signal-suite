@@ -4,7 +4,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { z } from 'zod';
 
 const DEFAULT_API_URL = 'https://signal-suite-api.signalfoundry-labs.workers.dev';
-const DEFAULT_UPGRADE_URL = 'https://polar.sh/signalfoundry';
+const DEFAULT_UPGRADE_URL = 'https://buy.polar.sh/polar_cl_GRyBbyH83H9dHUTOB3oemZZZVwOGV2OFZEjpl4Wk9tQ';
 const REQUEST_TIMEOUT_MS = 60_000;
 
 const API_URL = (process.env.SIGNALFOUNDRY_API_URL?.trim() || DEFAULT_API_URL).replace(/\/+$/, '');

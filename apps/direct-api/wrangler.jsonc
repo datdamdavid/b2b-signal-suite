@@ -6,11 +6,17 @@
   "vars": {
     "PUBLIC_BRAND_NAME": "SignalFoundry API",
     "MONTHLY_PRICE_USD": "29",
-    "POLAR_CHECKOUT_URL": "https://buy.polar.sh/polar_cl_PENDING",
+    "POLAR_CHECKOUT_URL": "https://buy.polar.sh/polar_cl_GRyBbyH83H9dHUTOB3oemZZZVwOGV2OFZEjpl4Wk9tQ",
     "APIFY_STORE_PROFILE_URL": "https://apify.com/appropriate_xenolith"
   },
   "kv_namespaces": [
-    { "binding": "API_KEYS", "id": "2c0bd6f65fde4b0784757b40b9df13e9" },
-    { "binding": "PRICING_SNAPSHOTS", "id": "f668db46a97f4802b67e9b39d43e2fa6" }
+    {
+      "binding": "API_KEYS",
+      "id": "2c0bd6f65fde4b0784757b40b9df13e9"
+    },
+    {
+      "binding": "PRICING_SNAPSHOTS",
+      "id": "f668db46a97f4802b67e9b39d43e2fa6"
+    }
   ]
 }

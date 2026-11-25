@@ -7,16 +7,19 @@ const ROOT = path.resolve(import.meta.dirname, '..');
 const API_DIR = path.join(ROOT, 'apps', 'direct-api');
 const WRANGLER_PATH = path.join(API_DIR, 'wrangler.jsonc');
 const WORKER_URL = 'https://signal-suite-api.signalfoundry-labs.workers.dev';
+const KNOWN_ORG_ID = 'a546be00-600b-4297-97b2-0d229210ba27';
 
 const token = (process.env.POLAR_ACCESS_TOKEN || process.argv[2] || '').trim();
 if (!token) {
   console.error(
-    'Usage: POLAR_ACCESS_TOKEN=polar_pat_xxx npm run setup:polar\n' +
-      'Create a Personal Access Token (with organizations, products, benefits, checkout_links, webhooks scopes) at:\n' +
-      '  https://polar.sh/settings'
+    'Usage: POLAR_ACCESS_TOKEN=polar_oat_xxx npm run setup:polar\n' +
+      'Create an Organization Access Token at:\n' +
+      '  https://polar.sh/dashboard/signalfoundry-labs/settings/access-tokens'
   );
   process.exit(1);
 }
+
+const isOrgToken = token.startsWith('polar_oat_');
 
 async function polarRequest(method, endpoint, body) {
   const res = await fetch(`https://api.polar.sh${endpoint}`, {
@@ -53,50 +56,28 @@ function putWranglerSecret(name, value) {
 }
 
 async function main() {
-  console.log('1. Checking or creating Polar Organization...');
+  console.log('1. Verifying Polar Organization...');
   const orgs = await polarRequest('GET', '/v1/organizations/?limit=10');
-  let org = (orgs.items || [])[0];
-  if (!org) {
-    const suffix = Math.random().toString(36).slice(2, 6);
-    try {
-      org = await polarRequest('POST', '/v1/organizations/', {
-        name: 'SignalFoundry Labs',
-        slug: 'signalfoundry-labs',
-        email: 'dkifer19@gmail.com',
-        website: WORKER_URL,
-      });
-    } catch {
-      org = await polarRequest('POST', '/v1/organizations/', {
-        name: 'SignalFoundry Labs',
-        slug: `signalfoundry-${suffix}`,
-        email: 'dkifer19@gmail.com',
-        website: WORKER_URL,
-      });
-    }
-  }
+  const org = (orgs.items || [])[0] || { id: KNOWN_ORG_ID, name: 'SignalFoundry Labs' };
+  const orgBodyField = isOrgToken ? {} : { organization_id: org.id };
+  const orgQueryParam = isOrgToken ? '' : `organization_id=${encodeURIComponent(org.id)}&`;
   console.log(`   ✓ Organization: ${org.name} (${org.id})`);
 
   console.log('2. Checking or creating License Keys Benefit...');
-  const existingBenefits = await polarRequest(
-    `GET`,
-    `/v1/benefits/?organization_id=${encodeURIComponent(org.id)}&limit=20`
-  );
+  const existingBenefits = await polarRequest('GET', `/v1/benefits/?${orgQueryParam}limit=20`);
   let benefit = (existingBenefits.items || []).find((b) => b.type === 'license_keys');
   if (!benefit) {
     benefit = await polarRequest('POST', '/v1/benefits/', {
       type: 'license_keys',
-      description: 'SignalFoundry Pro API Key (25,000 Credits/Mo)',
-      organization_id: org.id,
+      description: 'SignalFoundry Pro API Key (25k/mo)',
       properties: { prefix: 'SF' },
+      ...orgBodyField,
     });
   }
   console.log(`   ✓ License Keys Benefit: ${benefit.id}`);
 
   console.log('3. Checking or creating $29/mo SignalFoundry Pro API Product...');
-  const existingProducts = await polarRequest(
-    'GET',
-    `/v1/products/?organization_id=${encodeURIComponent(org.id)}&limit=20`
-  );
+  const existingProducts = await polarRequest('GET', `/v1/products/?${orgQueryParam}limit=20`);
   let product = (existingProducts.items || []).find(
     (p) => !p.is_archived && p.name === 'SignalFoundry Pro API'
   );
@@ -106,7 +87,6 @@ async function main() {
       description:
         '25,000 monthly credits across all 4 B2B Signal APIs: SMB Ad-Pixel & Booking Enricher, Multi-ATS Hiring Signals, SaaS Pricing Diff Monitor, and AI-SEO llms.txt Auditor.',
       recurring_interval: 'month',
-      organization_id: org.id,
       prices: [
         {
           amount_type: 'fixed',
@@ -114,6 +94,7 @@ async function main() {
           price_currency: 'usd',
         },
       ],
+      ...orgBodyField,
     });
   }
   await polarRequest('POST', `/v1/products/${product.id}/benefits`, {
@@ -124,7 +105,7 @@ async function main() {
   console.log('4. Creating Checkout Link redirecting to /welcome...');
   const existingLinks = await polarRequest(
     'GET',
-    `/v1/checkout-links/?organization_id=${encodeURIComponent(org.id)}&product_id=${encodeURIComponent(product.id)}&limit=10`
+    `/v1/checkout-links/?${orgQueryParam}product_id=${encodeURIComponent(product.id)}&limit=10`
   );
   let checkoutLink = (existingLinks.items || [])[0];
   if (!checkoutLink) {
@@ -142,14 +123,13 @@ async function main() {
   const webhookUrl = `${WORKER_URL}/webhooks/polar`;
   const existingHooks = await polarRequest(
     'GET',
-    `/v1/webhooks/endpoints?organization_id=${encodeURIComponent(org.id)}&limit=20`
+    `/v1/webhooks/endpoints?${orgQueryParam}limit=20`
   );
   let hook = (existingHooks.items || []).find((h) => h.url === webhookUrl);
   if (!hook) {
     hook = await polarRequest('POST', '/v1/webhooks/endpoints', {
       url: webhookUrl,
       format: 'raw',
-      organization_id: org.id,
       events: [
         'benefit_grant.created',
         'benefit_grant.updated',
@@ -157,6 +137,7 @@ async function main() {
         'benefit_grant.revoked',
         'subscription.revoked',
       ],
+      ...orgBodyField,
     });
   }
   console.log(`   ✓ Webhook Endpoint active: ${hook.id}`);

@@ -47,6 +47,7 @@
     "outputMode": {
       "title": "Dataset Output Granularity",
       "type": "string",
+      "editor": "select",
       "description": "Emit one rich company intent summary per target ('company_summary') or one row per matched job ('jobs').",
       "enum": ["company_summary", "jobs"],
       "default": "company_summary"

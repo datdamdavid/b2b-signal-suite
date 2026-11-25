@@ -3,7 +3,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import { z } from 'zod';
 
-const DEFAULT_API_URL = 'https://signal-suite-api.workers.dev';
+const DEFAULT_API_URL = 'https://signal-suite-api.signalfoundry-labs.workers.dev';
 const DEFAULT_UPGRADE_URL = 'https://polar.sh/signalfoundry';
 const REQUEST_TIMEOUT_MS = 60_000;
 

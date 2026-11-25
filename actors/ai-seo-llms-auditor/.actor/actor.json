@@ -1,13 +1,13 @@
 {
   "actorSpecification": 1,
   "name": "ai-seo-llms-txt-geo-auditor",
-  "title": "AI SEO & llms.txt GEO Auditor (ChatGPT, Perplexity, Claude, Gemini)",
+  "title": "AI SEO & llms.txt GEO Readiness Auditor (ChatGPT, Claude)",
   "description": "Audits websites for AI search readiness: /llms.txt and /llms-full.txt presence, AI crawler robots.txt policies (GPTBot, ClaudeBot, PerplexityBot, Google-Extended, CCBot), JSON-LD, Open Graph, sitemap.xml, a 0-100 readiness score, agency pitch angles, and a generated llms.txt draft.",
   "version": "1.0",
   "buildTag": "latest",
   "usesStandbyMode": true,
-  "dockerfile": "./Dockerfile",
-  "readme": "./README.md",
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
   "input": "./input_schema.json",
   "storages": {
     "dataset": "./dataset_schema.json"

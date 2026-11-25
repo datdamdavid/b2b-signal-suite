@@ -6,13 +6,11 @@
   "vars": {
     "PUBLIC_BRAND_NAME": "SignalFoundry API",
     "MONTHLY_PRICE_USD": "29",
-    "POLAR_CHECKOUT_URL": "https://buy.polar.sh/polar_cl_REPLACE_ME",
-    "APIFY_STORE_PROFILE_URL": "https://apify.com/store"
-  }
-  // Once you create your free KV namespaces via `npx wrangler kv namespace create API_KEYS`,
-  // uncomment and paste the IDs below:
-  // "kv_namespaces": [
-  //   { "binding": "API_KEYS", "id": "REPLACE_WITH_KV_ID" },
-  //   { "binding": "PRICING_SNAPSHOTS", "id": "REPLACE_WITH_KV_ID" }
-  // ]
+    "POLAR_CHECKOUT_URL": "https://buy.polar.sh/polar_cl_PENDING",
+    "APIFY_STORE_PROFILE_URL": "https://apify.com/appropriate_xenolith"
+  },
+  "kv_namespaces": [
+    { "binding": "API_KEYS", "id": "2c0bd6f65fde4b0784757b40b9df13e9" },
+    { "binding": "PRICING_SNAPSHOTS", "id": "f668db46a97f4802b67e9b39d43e2fa6" }
+  ]
 }

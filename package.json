@@ -16,7 +16,9 @@
     "typecheck": "tsc -b",
     "preflight": "node scripts/launch.mjs --check",
     "deploy:all": "node scripts/launch.mjs --deploy",
-    "monitor": "node scripts/health-monitor.mjs"
+    "monitor": "node scripts/health-monitor.mjs",
+    "setup:polar": "node scripts/setup-polar.mjs",
+    "monetize:apify": "node scripts/enable-apify-monetization.mjs"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",

@@ -18,6 +18,7 @@
     "stateStoreName": {
       "title": "Persistent Snapshot Store Name",
       "type": "string",
+      "editor": "textfield",
       "description": "Named Apify Key-Value Store used to persist baseline snapshots across scheduled daily/weekly runs.",
       "default": "saas-pricing-snapshots"
     },
@@ -30,6 +31,7 @@
     "webhookUrl": {
       "title": "Slack / Webhook Alert URL (Optional)",
       "type": "string",
+      "editor": "textfield",
       "description": "Optional webhook URL notified via HTTP POST whenever a pricing diff is detected."
     }
   },

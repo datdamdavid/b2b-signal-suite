@@ -1,0 +1,42 @@
+{
+  "title": "AI SEO, llms.txt & GEO Readiness Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "urls": {
+      "title": "Target URLs or Domains",
+      "type": "array",
+      "description": "List of website URLs or bare domains to audit for AI search visibility (llms.txt, AI crawler access, structured data, sitemap, Open Graph).",
+      "editor": "stringList",
+      "default": [
+        "https://cloudflare.com",
+        "https://calendly.com"
+      ],
+      "prefill": [
+        "https://cloudflare.com",
+        "https://calendly.com"
+      ]
+    },
+    "concurrency": {
+      "title": "Concurrency",
+      "type": "integer",
+      "description": "Number of sites audited in parallel.",
+      "default": 8,
+      "minimum": 1,
+      "maximum": 25
+    },
+    "onlyReachable": {
+      "title": "Exclude Unreachable Sites",
+      "type": "boolean",
+      "description": "Only push reachable websites to the output dataset (ensures you only pay per successfully audited site).",
+      "default": true
+    },
+    "generateDraft": {
+      "title": "Generate Suggested llms.txt Draft",
+      "type": "boolean",
+      "description": "Build a spec-compliant llms.txt markdown draft from the site's top internal links and sitemap URLs.",
+      "default": true
+    }
+  },
+  "required": ["urls"]
+}

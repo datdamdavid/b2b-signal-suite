@@ -1,0 +1,31 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Pricing Intelligence & Diffs",
+      "transformation": {
+        "fields": [
+          "url",
+          "changed",
+          "changeCount",
+          "events",
+          "current.hasFreeTier",
+          "current.hasAnnualDiscount",
+          "current.hasEnterpriseCustomTier",
+          "current.plans"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "url": { "label": "Pricing URL", "format": "text" },
+          "changed": { "label": "Changed Since Last Run", "format": "boolean" },
+          "changeCount": { "label": "Diff Count", "format": "number" },
+          "events": { "label": "Change Events", "format": "array" },
+          "current.plans": { "label": "Extracted Plans", "format": "array" }
+        }
+      }
+    }
+  }
+}

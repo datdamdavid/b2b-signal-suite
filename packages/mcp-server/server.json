@@ -1,0 +1,62 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.signalfoundry/signalfoundry-mcp",
+  "title": "SignalFoundry MCP",
+  "description": "B2B lead, hiring, SaaS pricing, and AI-search intelligence tools.",
+  "version": "1.0.0",
+  "websiteUrl": "https://signal-suite-api.workers.dev",
+  "repository": {
+    "url": "https://github.com/signalfoundry/b2b-signal-suite",
+    "source": "github",
+    "subfolder": "packages/mcp-server"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "signalfoundry-mcp",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "SIGNALFOUNDRY_API_KEY",
+          "description": "Polar.sh license key for the paid SignalFoundry API. Optional for the free demo enrichment tool.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": true
+        },
+        {
+          "name": "SIGNALFOUNDRY_API_URL",
+          "description": "Base URL of the SignalFoundry API deployment.",
+          "format": "string",
+          "isRequired": false,
+          "isSecret": false,
+          "default": "https://signal-suite-api.workers.dev"
+        }
+      ]
+    }
+  ],
+  "tools": [
+    {
+      "name": "enrich_smb_domain",
+      "description": "Enrich an SMB domain with ad pixels, booking and CRM tech stack, verified contacts, and cold-email pitch angles. Falls back to the free demo endpoint when no API key is set."
+    },
+    {
+      "name": "get_company_hiring_signals",
+      "description": "Extract live tech stack, salary bands, and buying signals from Greenhouse, Lever, Ashby, or Workable job boards."
+    },
+    {
+      "name": "monitor_saas_pricing",
+      "description": "Extract structured SaaS pricing tiers and compute plan-level diffs against a saved or supplied snapshot."
+    },
+    {
+      "name": "audit_ai_search_readiness",
+      "description": "Audit domains for AI-search readiness, AI crawler robots.txt rules, llms.txt presence, and generate a suggested llms.txt draft."
+    },
+    {
+      "name": "check_api_credit_usage",
+      "description": "Inspect active API key status, current billing period, monthly quota, used credits, and remaining credits."
+    }
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "name": "Competitor SaaS Pricing Monitor to Slack",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1,
+              "triggerAtDay": [
+                1
+              ],
+              "triggerAtHour": 9,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "0a1e8894-3cf6-4edc-9b06-865350717e14",
+      "name": "Weekly Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return ['https://linear.app/pricing', 'https://www.notion.so/pricing', 'https://slack.com/pricing'].map((url) => ({ json: { url } }));"
+      },
+      "id": "b441ace3-6ae8-480c-9007-f1559b82f5b5",
+      "name": "Competitor URLs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_WORKER.workers.dev/v1/monitor/pricing",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ url: $json.url }) }}",
+        "options": {}
+      },
+      "id": "f0056437-aec4-410d-92e9-691451a4716e",
+      "name": "Monitor Pricing",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d2e8c7b3-5f7e-4a5f-8c4b-2b3c4d5e6f70",
+              "leftValue": "={{ $json.changed }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "1c405859-e8ea-4439-ada1-c048ccab84f1",
+      "name": "IF Pricing Changed",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: ['PRICING CHANGE DETECTED', 'URL: ' + $json.url, 'Change count: ' + $json.changeCount, 'Events:', ...($json.events || []).map(e => '- ' + e.summary)].join(String.fromCharCode(10)) }) }}",
+        "options": {}
+      },
+      "id": "f19e9d76-bc02-45cc-bed2-18ee3ac5a9a6",
+      "name": "Slack Webhook Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "0b2253af-1b50-49e3-986d-738e836113a7",
+      "name": "No Pricing Change",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "content": "SETUP: 1) Replace YOUR_WORKER and YOUR_API_KEY. 2) Edit the 'Competitor URLs' Code node with your real competitor pricing pages. 3) Replace the Slack incoming webhook URL. 4) The Worker stores a per-domain snapshot in KV, so the first run establishes the baseline and later weekly runs emit only real diffs. 5) Swap the Slack node URL for HubSpot, Pipedrive, Discord, Teams, or any CRM webhook.",
+        "height": 240,
+        "width": 520,
+        "color": 5
+      },
+      "id": "4d089460-373c-41a6-9b30-9fbccb958999",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "DIFF EVENT TYPES: plan_added | plan_removed | monthly_price_changed | annual_price_changed | free_tier_changed | enterprise_tier_changed | features_changed. Each event includes planName, before, after, and a human-readable summary. The IF node only fires when changed === true.",
+        "height": 200,
+        "width": 520,
+        "color": 4
+      },
+      "id": "40238f41-9ab0-4615-b54e-638d84551ea9",
+      "name": "Diff Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        440,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Weekly Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Competitor URLs",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Competitor URLs": {
+      "main": [
+        [
+          {
+            "node": "Monitor Pricing",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Monitor Pricing": {
+      "main": [
+        [
+          {
+            "node": "IF Pricing Changed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Pricing Changed": {
+      "main": [
+        [
+          {
+            "node": "Slack Webhook Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Pricing Change",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "75f4662c-c4a7-4f4a-bed2-7d6fe2ac05b7",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}

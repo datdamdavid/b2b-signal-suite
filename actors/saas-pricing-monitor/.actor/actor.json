@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "saas-pricing-tier-diff-monitor",
+  "title": "SaaS Pricing Page Extractor & Plan-Diff Monitor (MCP)",
+  "description": "Extracts structured SaaS pricing tiers (monthly/annual prices, per-seat vs usage models, free trials, enterprise gates) and tracks plan-level diffs across scheduled runs.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "dockerfile": "./Dockerfile",
+  "readme": "./README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

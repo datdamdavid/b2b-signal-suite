@@ -1,0 +1,35 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "AI Search Readiness Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "aiReadinessScore",
+          "llmsTxt.exists",
+          "llmsFullTxtExists",
+          "hasSitemapXml",
+          "openGraphComplete",
+          "jsonLdTypes",
+          "aiCrawlers",
+          "agencyPitchAngles"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "aiReadinessScore": { "label": "AI Readiness", "format": "number" },
+          "llmsTxt.exists": { "label": "llms.txt", "format": "boolean" },
+          "llmsFullTxtExists": { "label": "llms-full.txt", "format": "boolean" },
+          "hasSitemapXml": { "label": "Sitemap", "format": "boolean" },
+          "openGraphComplete": { "label": "Open Graph", "format": "boolean" },
+          "jsonLdTypes": { "label": "JSON-LD Types", "format": "array" },
+          "agencyPitchAngles": { "label": "Agency Pitch Angles", "format": "array" }
+        }
+      }
+    }
+  }
+}

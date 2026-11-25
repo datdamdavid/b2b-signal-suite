@@ -1,0 +1,227 @@
+{
+  "name": "ATS Hiring Intent SDR Alerts",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "694d66e9-6e98-4e4d-89bf-338dd82b3dbd",
+      "name": "Daily Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_WORKER.workers.dev/v1/signals/hiring",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ target: 'ashby:linear', postedWithinDays: 30, remoteOnly: false }) }}",
+        "options": {}
+      },
+      "id": "f4ae19da-109d-46e3-ad19-712fb27045d0",
+      "name": "Get Hiring Signals",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e3f9d8c4-6a8f-4b6a-9d5c-3c4d5e6f7081",
+              "leftValue": "={{ $json.rolesPostedLast14Days ?? 0 }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "f54e6a53-b650-4d86-9373-dc14a11dcb15",
+      "name": "IF New Roles > 0",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/REPLACE/WITH/YOUR/WEBHOOK",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: ['HIRING INTENT ALERT', 'Company: ' + $json.companySlug + ' (' + $json.ats + ')', 'New roles (14d): ' + $json.rolesPostedLast14Days, 'Total open roles: ' + $json.totalOpenRoles, 'Remote roles: ' + $json.remoteRoleCount, 'Company tech stack: ' + ($json.companyTechStack || []).join(', '), 'Buying signals:', ...($json.buyingSignals || []).map(s => '- ' + s)].join(String.fromCharCode(10)) }) }}",
+        "options": {}
+      },
+      "id": "c6a1a76c-2c74-4b4a-bd54-9451cdd594f1",
+      "name": "Slack / CRM Alert",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        -100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "10ba1f5b-5a00-4600-bc80-378be8f1ef25",
+      "name": "No New Roles",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return ['ashby:linear', 'greenhouse:stripe', 'lever:netflix'].map((target) => ({ json: { target } }));"
+      },
+      "id": "efb16dc3-27e8-4647-a65c-0d09ca16d819",
+      "name": "Multiple ATS Targets (optional)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "SETUP: 1) Replace YOUR_WORKER and YOUR_API_KEY. 2) Set target to your prospect's ATS board using greenhouse:<slug>, lever:<slug>, ashby:<slug>, or workable:<slug>. 3) Replace the Slack webhook with your Slack, Teams, Discord, HubSpot, or Pipedrive webhook. 4) The IF node only alerts when rolesPostedLast14Days > 0. 5) For multiple companies, enable 'Multiple ATS Targets (optional)', connect it to 'Get Hiring Signals', and change jsonBody target to $json.target.",
+        "height": 260,
+        "width": 520,
+        "color": 5
+      },
+      "id": "29b6f47c-f128-4769-8656-bfeaa8648a94",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "RESPONSE FIELDS: companySlug, ats, totalOpenRoles, matchedRolesCount, rolesPostedLast14Days, remoteRoleCount, salaryDisclosedCount, topDepartments, companyTechStack[], buyingSignals[], jobs[], fetchedAt. Ideal SDR triggers: high 14-day velocity, SOC 2 / HIPAA hiring, AI/data buildout, and GTM stack changes.",
+        "height": 200,
+        "width": 520,
+        "color": 4
+      },
+      "id": "6df6d1a5-f7bf-41e0-8607-f848a06ff079",
+      "name": "Signal Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        220,
+        240
+      ]
+    }
+  ],
+  "connections": {
+    "Daily Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Hiring Signals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Hiring Signals": {
+      "main": [
+        [
+          {
+            "node": "IF New Roles > 0",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF New Roles > 0": {
+      "main": [
+        [
+          {
+            "node": "Slack / CRM Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No New Roles",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "6ebe5d89-12bf-4d6c-a371-d438ad0cea8a",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}

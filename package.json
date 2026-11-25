@@ -1,0 +1,31 @@
+{
+  "name": "b2b-signal-suite",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dual-channel B2B Intelligence Suite: 3 Monetized Apify PPE + MCP Actors & Unified Cloudflare Worker Direct API",
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "actors/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "vitest run",
+    "test:live": "LIVE_SMOKE=1 vitest run test/live-smoke.test.ts",
+    "typecheck": "tsc -b",
+    "preflight": "node scripts/launch.mjs --check",
+    "deploy:all": "node scripts/launch.mjs --deploy",
+    "monitor": "node scripts/health-monitor.mjs"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261123.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.13.0",
+    "tsup": "^8.4.0",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.8",
+    "wrangler": "^4.0.0"
+  }
+}

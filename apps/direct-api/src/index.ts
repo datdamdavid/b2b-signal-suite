@@ -1,0 +1,291 @@
+import {
+  analyzePricingPage,
+  auditAiSearchReadiness,
+  diffPricingSnapshots,
+  enrichSmbDomain,
+  fetchCompanyHiringSignals,
+  mapConcurrent,
+  type PricingPageSnapshot,
+} from '@signal-suite/core';
+import {
+  authenticateRequest,
+  checkDemoIpRateLimit,
+  handleStripeWebhook,
+  type Env,
+} from './auth-billing.js';
+import { handleAccountUsage, handlePolarWebhook } from './polar-webhook.js';
+import { renderLandingHtml } from './landing.js';
+import { buildLlmsTxt, buildOpenApiSpec } from './openapi.js';
+import {
+  buildRobotsTxt,
+  buildSitemapXml,
+  renderUseCasePageHtml,
+  renderWelcomePageHtml,
+} from './seo-pages.js';
+
+const CORS_HEADERS: Record<string, string> = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret',
+};
+
+function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(data, null, 2), {
+    status,
+    headers: {
+      'Content-Type': 'application/json; charset=utf-8',
+      ...CORS_HEADERS,
+      ...extraHeaders,
+    },
+  });
+}
+
+export default {
+  async fetch(req: Request, env: Env): Promise<Response> {
+    if (req.method === 'OPTIONS') {
+      return new Response(null, { status: 204, headers: CORS_HEADERS });
+    }
+
+    const url = new URL(req.url);
+    const brandName = env.PUBLIC_BRAND_NAME || 'SignalFoundry API';
+    const priceUsd = env.MONTHLY_PRICE_USD || '29';
+
+    if (req.method === 'GET' && url.pathname === '/') {
+      return new Response(renderLandingHtml(env, url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/health') {
+      return jsonResponse({ status: 'ok', service: brandName, timestamp: new Date().toISOString() });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/openapi.json') {
+      return jsonResponse(buildOpenApiSpec(url.origin, brandName));
+    }
+
+    if (req.method === 'GET' && url.pathname === '/llms.txt') {
+      return new Response(buildLlmsTxt(url.origin, brandName, priceUsd), {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', ...CORS_HEADERS },
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/robots.txt') {
+      return new Response(buildRobotsTxt(url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'text/plain; charset=utf-8', ...CORS_HEADERS },
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/sitemap.xml') {
+      return new Response(buildSitemapXml(url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'application/xml; charset=utf-8', ...CORS_HEADERS },
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/welcome') {
+      return new Response(renderWelcomePageHtml(env, url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (req.method === 'GET' && url.pathname.startsWith('/use-cases/')) {
+      const slug = url.pathname.slice('/use-cases/'.length).replace(/\/+$/, '');
+      const pageHtml = renderUseCasePageHtml(slug, env, url.origin);
+      if (pageHtml) {
+        return new Response(pageHtml, {
+          status: 200,
+          headers: { 'Content-Type': 'text/html; charset=utf-8' },
+        });
+      }
+    }
+
+    if (req.method === 'POST' && url.pathname === '/webhooks/stripe') {
+      return handleStripeWebhook(req, env);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/webhooks/polar') {
+      return handlePolarWebhook(req, env);
+    }
+
+    if (req.method === 'GET' && url.pathname === '/v1/account/usage') {
+      return handleAccountUsage(req, env);
+    }
+
+    // Live rate-limited demo endpoint for landing page conversion
+    if (req.method === 'POST' && url.pathname === '/v1/demo/enrich') {
+      const rate = await checkDemoIpRateLimit(req, env.API_KEYS);
+      if (!rate.allowed) {
+        return jsonResponse(
+          {
+            error: 'Free sandbox hourly limit reached (5/hr). Subscribe for 25,000 monthly credits.',
+          },
+          429
+        );
+      }
+      const body = (await safeJson(req)) as { domain?: string };
+      if (!body?.domain || typeof body.domain !== 'string') {
+        return jsonResponse({ error: 'Provide { "domain": "example.com" }' }, 400);
+      }
+      const result = await enrichSmbDomain(body.domain, { maxInternalPages: 1, timeoutMs: 8_000 });
+      return jsonResponse({ demoRemainingThisHour: rate.remaining, result });
+    }
+
+    // Paid Endpoint #1: SMB Lead Signal Enricher
+    if (req.method === 'POST' && url.pathname === '/v1/enrich/domain') {
+      const body = (await safeJson(req)) as {
+        domain?: string;
+        domains?: string[];
+        maxInternalPages?: number;
+      };
+      const targets = Array.isArray(body?.domains)
+        ? body.domains.slice(0, 10)
+        : typeof body?.domain === 'string'
+          ? [body.domain]
+          : [];
+
+      if (targets.length === 0) {
+        return jsonResponse(
+          { error: 'Provide "domain" (string) or "domains" (string[], max 10).' },
+          400
+        );
+      }
+
+      const auth = await authenticateRequest(req, env, targets.length);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const maxInternalPages = Math.min(Math.max(Number(body?.maxInternalPages ?? 2), 0), 4);
+      const results = await mapConcurrent(targets, 5, (d) =>
+        enrichSmbDomain(d, { maxInternalPages })
+      );
+
+      return jsonResponse(
+        Array.isArray(body?.domains) ? { count: results.length, results } : results[0],
+        200,
+        auth.remainingQuota !== undefined
+          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
+          : {}
+      );
+    }
+
+    // Paid Endpoint #2: Multi-ATS Tech & Hiring Intent Signals
+    if (req.method === 'POST' && url.pathname === '/v1/signals/hiring') {
+      const auth = await authenticateRequest(req, env, 1);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const body = (await safeJson(req)) as {
+        target?: string;
+        keywords?: string[];
+        techFilter?: string[];
+        postedWithinDays?: number;
+        remoteOnly?: boolean;
+      };
+
+      if (!body?.target || typeof body.target !== 'string') {
+        return jsonResponse(
+          { error: 'Provide "target" (e.g., "ashby:linear" or Greenhouse/Lever/Ashby/Workable URL).' },
+          400
+        );
+      }
+
+      const summary = await fetchCompanyHiringSignals(body.target, {
+        keywords: body.keywords,
+        techFilter: body.techFilter,
+        postedWithinDays: body.postedWithinDays,
+        remoteOnly: Boolean(body.remoteOnly),
+      });
+
+      return jsonResponse(summary);
+    }
+
+    // Paid Endpoint #3: SaaS Pricing Extractor & Diff Monitor
+    if (req.method === 'POST' && url.pathname === '/v1/monitor/pricing') {
+      const auth = await authenticateRequest(req, env, 1);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const body = (await safeJson(req)) as {
+        url?: string;
+        previousSnapshot?: PricingPageSnapshot;
+      };
+      if (!body?.url || typeof body.url !== 'string') {
+        return jsonResponse({ error: 'Provide "url" (e.g., "https://linear.app/pricing").' }, 400);
+      }
+
+      const current = await analyzePricingPage(body.url);
+      let previous: PricingPageSnapshot | null = body.previousSnapshot ?? null;
+      const snapshotKey = `snap:${current.domain}`;
+
+      if (!previous && env.PRICING_SNAPSHOTS && current.reachable) {
+        const stored = await env.PRICING_SNAPSHOTS.get(snapshotKey);
+        if (stored) previous = JSON.parse(stored) as PricingPageSnapshot;
+      }
+
+      const report = diffPricingSnapshots(previous, current);
+
+      if (env.PRICING_SNAPSHOTS && current.reachable) {
+        await env.PRICING_SNAPSHOTS.put(snapshotKey, JSON.stringify(current));
+      }
+
+      return jsonResponse(report);
+    }
+
+    // Paid Endpoint #4: AI-Search (GEO) & llms.txt Auditor + Draft Generator
+    if (req.method === 'POST' && url.pathname === '/v1/audit/ai-readiness') {
+      const body = (await safeJson(req)) as {
+        url?: string;
+        urls?: string[];
+        generateDraft?: boolean;
+      };
+      const targets = Array.isArray(body?.urls)
+        ? body.urls.slice(0, 10)
+        : typeof body?.url === 'string'
+          ? [body.url]
+          : [];
+
+      if (targets.length === 0) {
+        return jsonResponse(
+          { error: 'Provide "url" (string) or "urls" (string[], max 10).' },
+          400
+        );
+      }
+
+      const auth = await authenticateRequest(req, env, targets.length);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const generateDraft = body?.generateDraft === undefined ? true : Boolean(body.generateDraft);
+      const results = await mapConcurrent(targets, 5, (u) =>
+        auditAiSearchReadiness(u, { generateDraft })
+      );
+
+      return jsonResponse(
+        Array.isArray(body?.urls) ? { count: results.length, results } : results[0],
+        200,
+        auth.remainingQuota !== undefined
+          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
+          : {}
+      );
+    }
+
+    return jsonResponse({ error: `Route not found: ${req.method} ${url.pathname}` }, 404);
+  },
+};
+
+async function safeJson(req: Request): Promise<unknown> {
+  try {
+    return await req.json();
+  } catch {
+    return null;
+  }
+}

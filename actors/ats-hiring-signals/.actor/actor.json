@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "ats-tech-hiring-intent-signals",
+  "title": "ATS Hiring Intent & Tech Stack Scraper (Greenhouse, Lever, Ashby, Workable)",
+  "description": "Extracts B2B buying intent, company tech stacks (Snowflake, dbt, SOC2, OpenAI, Clay, Salesforce), salary bands, and hiring velocity from Greenhouse, Lever, Ashby, and Workable boards.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "dockerfile": "./Dockerfile",
+  "readme": "./README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

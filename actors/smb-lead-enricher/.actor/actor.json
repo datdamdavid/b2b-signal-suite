@@ -1,0 +1,15 @@
+{
+  "actorSpecification": 1,
+  "name": "smb-lead-pixel-tech-enricher",
+  "title": "SMB Ad Pixel, Booking Tech & Contact Enricher (Clay / MCP)",
+  "description": "Enriches local business & SMB domains with Meta/Google/TikTok ad pixels, ServiceTitan/Jobber/Mindbody/Calendly booking widgets, GoHighLevel/Podium chat, verified emails, phones, and cold-email pitch angles.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "dockerfile": "./Dockerfile",
+  "readme": "./README.md",
+  "input": "./input_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

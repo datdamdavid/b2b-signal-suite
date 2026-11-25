@@ -1,0 +1,37 @@
+{
+  "title": "SaaS Pricing Extractor & Diff Monitor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "pricingUrls": {
+      "title": "Competitor SaaS Pricing URLs",
+      "type": "array",
+      "description": "Pricing page URLs to parse into normalized plan tiers and compare against the previous saved snapshot.",
+      "editor": "stringList",
+      "default": [
+        "https://linear.app/pricing"
+      ],
+      "prefill": [
+        "https://linear.app/pricing"
+      ]
+    },
+    "stateStoreName": {
+      "title": "Persistent Snapshot Store Name",
+      "type": "string",
+      "description": "Named Apify Key-Value Store used to persist baseline snapshots across scheduled daily/weekly runs.",
+      "default": "saas-pricing-snapshots"
+    },
+    "onlyEmitChanges": {
+      "title": "Only Output Pages With Detected Changes",
+      "type": "boolean",
+      "description": "When enabled on scheduled runs, only pushes records when a price, plan, or feature diff is detected.",
+      "default": false
+    },
+    "webhookUrl": {
+      "title": "Slack / Webhook Alert URL (Optional)",
+      "type": "string",
+      "description": "Optional webhook URL notified via HTTP POST whenever a pricing diff is detected."
+    }
+  },
+  "required": ["pricingUrls"]
+}

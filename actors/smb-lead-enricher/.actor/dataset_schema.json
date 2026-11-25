@@ -1,0 +1,36 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "Agency Lead Signals Overview",
+      "transformation": {
+        "fields": [
+          "domain",
+          "emails",
+          "phones",
+          "salesSignals.leadScore",
+          "salesSignals.runningPaidAds",
+          "salesSignals.missingChatWidget",
+          "adPixels.metaPixelIds",
+          "adPixels.googleAdsIds",
+          "techStack.verticalSmbTools",
+          "techStack.bookingAndScheduling",
+          "salesSignals.pitchAngles"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "domain": { "label": "Domain", "format": "text" },
+          "emails": { "label": "Verified Emails", "format": "array" },
+          "phones": { "label": "Phones", "format": "array" },
+          "salesSignals.leadScore": { "label": "Lead Score", "format": "number" },
+          "salesSignals.runningPaidAds": { "label": "Running Paid Ads", "format": "boolean" },
+          "salesSignals.missingChatWidget": { "label": "Missing Chat", "format": "boolean" },
+          "salesSignals.pitchAngles": { "label": "Outreach Pitch Angles", "format": "array" }
+        }
+      }
+    }
+  }
+}

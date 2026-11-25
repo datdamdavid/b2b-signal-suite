@@ -1,0 +1,462 @@
+{
+  "name": "Google Maps to Cold Email Signals (SMB Lead Enricher)",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "62c7df0c-5fc7-4bf2-bce5-62bb91612708",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 8,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "0787a9b5-ac83-42a0-9651-7583b5088d68",
+      "name": "Schedule Trigger (optional daily)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -220,
+        220
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://api.apify.com/v2/datasets/YOUR_DATASET_ID/items",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "clean",
+              "value": "true"
+            },
+            {
+              "name": "format",
+              "value": "json"
+            },
+            {
+              "name": "token",
+              "value": "YOUR_APIFY_TOKEN"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ce63aec3-bab5-46de-bb43-c527c434f210",
+      "name": "Apify Google Maps Dataset",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const first = $input.first().json; const rows = Array.isArray(first) ? first : $input.all().map(i => i.json); return rows.map((row) => { const raw = row.domain || row.website || row.url || row.websiteUrl || row.site || ''; if (!raw) return null; let domain = String(raw).trim(); domain = domain.replace('https://', '').replace('http://', '').replace('www.', '').split('/')[0]; return { json: { domain, companyName: row.title || row.name || row.companyName || domain, source: 'apify-google-maps' } }; }).filter(Boolean);"
+      },
+      "id": "d3d04255-3dab-4c96-a961-5889e57e2b61",
+      "name": "Normalize Domain Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return ['calendly.com', 'getjobber.com', 'mindbodyonline.com', 'servicetitan.com'].map((domain) => ({ json: { domain, companyName: domain, source: 'sample-list' } }));"
+      },
+      "id": "20e732d2-890f-45d7-9d77-3d2a486b715f",
+      "name": "Sample Domain List (Fallback)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        220
+      ],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "id": "e8e070b8-11de-4cc9-9e31-8d80087209b1",
+      "name": "Split In Batches",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://YOUR_WORKER.workers.dev/v1/enrich/domain",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "YOUR_API_KEY"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ domain: $json.domain, maxInternalPages: 2 }) }}",
+        "options": {}
+      },
+      "id": "26a65086-dc7c-4a01-8847-92f95a21480d",
+      "name": "Enrich Domain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1f7b6a2-4e6d-4f4e-9b3a-1a2b3c4d5e6f",
+              "leftValue": "={{ $json.salesSignals.leadScore ?? 0 }}",
+              "rightValue": 70,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b5625edc-f01b-459b-8656-5896663b183d",
+      "name": "IF Lead Score >= 70",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "11111111-1111-4111-8111-111111111111",
+              "name": "companyDomain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "22222222-2222-4222-8222-222222222222",
+              "name": "companyName",
+              "value": "={{ $json.title || $json.companyName || $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "33333333-3333-4333-8333-333333333333",
+              "name": "email",
+              "value": "={{ $json.emails?.[0] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "44444444-4444-4444-8444-444444444444",
+              "name": "phone",
+              "value": "={{ $json.phones?.[0] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "55555555-5555-4555-8555-555555555555",
+              "name": "adPixels",
+              "value": "={{ $json.adPixels }}",
+              "type": "object"
+            },
+            {
+              "id": "66666666-6666-4666-8666-666666666666",
+              "name": "adPixelsSummary",
+              "value": "={{ ['Meta Pixel: ' + ($json.adPixels?.metaPixel ? 'yes' : 'no'), 'Google Ads: ' + ($json.adPixels?.googleAds ? 'yes' : 'no'), 'GTM: ' + ($json.adPixels?.googleTagManager ? 'yes' : 'no'), 'TikTok: ' + ($json.adPixels?.tiktokPixel ? 'yes' : 'no')].join(' | ') }}",
+              "type": "string"
+            },
+            {
+              "id": "77777777-7777-4777-8777-777777777777",
+              "name": "pitchAngle",
+              "value": "={{ $json.salesSignals.pitchAngles[0] ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "88888888-8888-4888-8888-888888888888",
+              "name": "allPitchAngles",
+              "value": "={{ $json.salesSignals.pitchAngles ?? [] }}",
+              "type": "array"
+            },
+            {
+              "id": "99999999-9999-4999-8999-999999999999",
+              "name": "leadScore",
+              "value": "={{ $json.salesSignals.leadScore ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+              "name": "runningPaidAds",
+              "value": "={{ $json.salesSignals.runningPaidAds ?? false }}",
+              "type": "boolean"
+            },
+            {
+              "id": "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+              "name": "bookingStack",
+              "value": "={{ ($json.techStack?.bookingAndScheduling ?? []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "cccccccc-cccc-4ccc-8ccc-cccccccccccc",
+              "name": "verticalSmbTools",
+              "value": "={{ ($json.techStack?.verticalSmbTools ?? []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+              "name": "crmStack",
+              "value": "={{ ($json.techStack?.crmAndMarketing ?? []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+              "name": "outreachStatus",
+              "value": "READY_FOR_CRM",
+              "type": "string"
+            },
+            {
+              "id": "ffffffff-ffff-4fff-8fff-ffffffffffff",
+              "name": "enrichedAt",
+              "value": "={{ $json.enrichedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "d86d6e5c-6972-48a0-9dc8-9acf4048c1f7",
+      "name": "Format Outreach Row",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1100,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "35af03fe-12c1-481d-9d83-5c71ac4e98f0",
+      "name": "Skip (Score < 70)",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1100,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "4a003c5e-6120-4458-8ed0-aa4d85cd4b01",
+      "name": "Batch Complete",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        440,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "content": "SETUP: 1) Replace YOUR_WORKER and YOUR_API_KEY. 2) Set YOUR_DATASET_ID and YOUR_APIFY_TOKEN from an Apify Google Maps Scraper run. 3) No Apify? Disable 'Apify Google Maps Dataset' and 'Normalize Domain Items', then connect 'Sample Domain List (Fallback)' to 'Split In Batches'. 4) IF keeps only salesSignals.leadScore >= 70. 5) 'Format Outreach Row' is ready for HubSpot, Salesforce, Google Sheets, or Clay.",
+        "height": 240,
+        "width": 520,
+        "color": 5
+      },
+      "id": "dd826fe1-d63d-46ce-91f7-6953859d58d7",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -220,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "content": "OUTREACH FIELDS: email = emails[0] | phone = phones[0] | adPixels = full pixel object | adPixelsSummary = flat string | pitchAngle = salesSignals.pitchAngles[0] | leadScore = salesSignals.leadScore | bookingStack + verticalSmbTools = techStack arrays flattened. Map these fields directly into your CRM or Sheets columns.",
+        "height": 200,
+        "width": 520,
+        "color": 4
+      },
+      "id": "3c88172c-ecdc-484b-bd4b-26db57487829",
+      "name": "Field Map Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        260
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Apify Google Maps Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger (optional daily)": {
+      "main": [
+        [
+          {
+            "node": "Apify Google Maps Dataset",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Apify Google Maps Dataset": {
+      "main": [
+        [
+          {
+            "node": "Normalize Domain Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Domain Items": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split In Batches": {
+      "main": [
+        [
+          {
+            "node": "Batch Complete",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enrich Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Domain": {
+      "main": [
+        [
+          {
+            "node": "IF Lead Score >= 70",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Lead Score >= 70": {
+      "main": [
+        [
+          {
+            "node": "Format Outreach Row",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip (Score < 70)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Outreach Row": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip (Score < 70)": {
+      "main": [
+        [
+          {
+            "node": "Split In Batches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4d089460-373c-41a6-9b30-9fbccb958999",
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [],
+  "pinData": {}
+}

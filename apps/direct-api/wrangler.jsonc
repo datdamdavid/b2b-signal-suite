@@ -1,0 +1,18 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "signal-suite-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "vars": {
+    "PUBLIC_BRAND_NAME": "SignalFoundry API",
+    "MONTHLY_PRICE_USD": "29",
+    "POLAR_CHECKOUT_URL": "https://buy.polar.sh/polar_cl_REPLACE_ME",
+    "APIFY_STORE_PROFILE_URL": "https://apify.com/store"
+  }
+  // Once you create your free KV namespaces via `npx wrangler kv namespace create API_KEYS`,
+  // uncomment and paste the IDs below:
+  // "kv_namespaces": [
+  //   { "binding": "API_KEYS", "id": "REPLACE_WITH_KV_ID" },
+  //   { "binding": "PRICING_SNAPSHOTS", "id": "REPLACE_WITH_KV_ID" }
+  // ]
+}

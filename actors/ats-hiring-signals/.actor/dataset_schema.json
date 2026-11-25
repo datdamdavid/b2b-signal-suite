@@ -1,0 +1,32 @@
+{
+  "actorSpecification": 1,
+  "fields": {},
+  "views": {
+    "overview": {
+      "title": "B2B Hiring Intent Overview",
+      "transformation": {
+        "fields": [
+          "companySlug",
+          "ats",
+          "totalOpenRoles",
+          "rolesPostedLast14Days",
+          "remoteRoleCount",
+          "salaryDisclosedCount",
+          "companyTechStack",
+          "buyingSignals"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "companySlug": { "label": "Company", "format": "text" },
+          "ats": { "label": "ATS", "format": "text" },
+          "totalOpenRoles": { "label": "Total Open Roles", "format": "number" },
+          "rolesPostedLast14Days": { "label": "New (14d)", "format": "number" },
+          "companyTechStack": { "label": "Detected Tech Stack", "format": "array" },
+          "buyingSignals": { "label": "SDR Buying Signals", "format": "array" }
+        }
+      }
+    }
+  }
+}

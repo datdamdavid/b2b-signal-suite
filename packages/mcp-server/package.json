@@ -5,7 +5,7 @@
   "description": "SignalFoundry MCP server for B2B enrichment, hiring, SaaS pricing, AI-search readiness, and API credit usage.",
   "mcpName": "io.github.signalfoundry/signalfoundry-mcp",
   "bin": {
-    "signalfoundry-mcp": "./dist/index.js"
+    "signalfoundry-mcp": "dist/index.js"
   },
   "files": [
     "dist",
@@ -32,7 +32,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/signalfoundry/b2b-signal-suite.git",
+    "url": "git+https://github.com/signalfoundry/b2b-signal-suite.git",
     "directory": "packages/mcp-server"
   },
   "engines": {

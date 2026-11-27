@@ -151,6 +151,34 @@ export function buildOpenApiSpec(baseUrl: string, brandName: string) {
           },
         },
       },
+      '/v1/validate/email': {
+        post: {
+          operationId: 'validateEmailDeliverability',
+          summary: 'Validate email syntax, check 5,000+ disposable domains, verify Cloudflare DoH MX records, detect typos, and score deliverability',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    email: { type: 'string', example: 'alex@company.com' },
+                    emails: {
+                      type: 'array',
+                      items: { type: 'string' },
+                      maxItems: 20,
+                      description: 'Batch of up to 20 emails',
+                    },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Email deliverability, DoH MX records, and quality score payload' },
+          },
+        },
+      },
       '/v1/account/usage': {
         get: {
           operationId: 'getAccountUsage',

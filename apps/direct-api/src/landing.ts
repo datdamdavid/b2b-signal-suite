@@ -13,8 +13,8 @@ export function renderLandingHtml(env: Env, origin: string): string {
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${brand} — B2B Ad-Pixel, Hiring & Pricing Intelligence API</title>
-  <meta name="description" content="Enrich SMB leads with Meta/Google ad pixels & booking tech stacks, track ATS hiring intent, and monitor SaaS pricing changes via REST API or MCP.">
+  <title>${brand} — Real-Time B2B Data Validation &amp; Intelligence API</title>
+  <meta name="description" content="Validate emails with live DoH MX &amp; typo autocorrect, enrich SMB domains with ad pixels &amp; booking tech, and monitor ATS hiring intent via high-speed Edge REST API.">
   <style>
     :root {
       color-scheme: dark;
@@ -27,6 +27,8 @@ export function renderLandingHtml(env: Env, origin: string): string {
       --accent: #38bdf8;
       --accent-strong: #0ea5e9;
       --success: #34d399;
+      --warning: #f59e0b;
+      --danger: #ef4444;
       --radius: 12px;
       --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -91,7 +93,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
       padding-block: 4rem 3rem;
       display: grid;
       gap: 1.5rem;
-      max-inline-size: 780px;
+      max-inline-size: 820px;
     }
 
     .badge {
@@ -99,72 +101,82 @@ export function renderLandingHtml(env: Env, origin: string): string {
       inline-size: fit-content;
       padding-block: 0.25rem;
       padding-inline: 0.75rem;
-      border-radius: 999px;
-      background: var(--surface-elevated);
-      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
-      font-size: 0.825rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 9999px;
+      font-size: 0.8rem;
       font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
     }
 
     h1 {
-      margin: 0;
-      font-size: clamp(2rem, 4.5vw, 3.1rem);
+      font-size: clamp(2rem, 5vw, 3.25rem);
       line-height: 1.15;
       letter-spacing: -0.03em;
+      margin: 0;
     }
 
-    .lead {
-      margin: 0;
-      color: var(--muted);
+    p.lead {
       font-size: 1.125rem;
+      color: var(--muted);
+      margin: 0;
+      max-inline-size: 65ch;
     }
 
     .cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.875rem;
-      padding-block-start: 0.5rem;
+      gap: 1rem;
+      align-items: center;
+      margin-block-start: 0.5rem;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding-block: 0.7rem;
-      padding-inline: 1.25rem;
-      border-radius: 8px;
+      padding-block: 0.75rem;
+      padding-inline: 1.5rem;
+      border-radius: var(--radius);
       font-weight: 600;
       font-size: 0.95rem;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
 
     .btn-primary {
-      background: var(--accent);
-      color: #06121d;
+      background: var(--accent-strong);
+      color: #04101c;
     }
 
     .btn-primary:hover, .btn-primary:focus-visible {
-      background: var(--accent-strong);
+      background: var(--accent);
     }
 
     .btn-secondary {
-      background: var(--surface);
+      background: var(--surface-elevated);
       color: var(--text);
       border-color: var(--border);
     }
 
+    .btn-secondary:hover, .btn-secondary:focus-visible {
+      border-color: var(--accent);
+    }
+
     section {
-      padding-block: 2.75rem;
+      padding-block: 3rem;
       border-block-start: 1px solid var(--border);
     }
 
     h2 {
-      margin-block: 0 1.25rem;
-      font-size: 1.65rem;
+      font-size: 1.75rem;
       letter-spacing: -0.02em;
+      margin-block-start: 0;
+      margin-block-end: 1.5rem;
     }
 
     .sandbox-box {
@@ -173,7 +185,30 @@ export function renderLandingHtml(env: Env, origin: string): string {
       border-radius: var(--radius);
       padding: 1.5rem;
       display: grid;
-      gap: 1rem;
+      gap: 1.25rem;
+    }
+
+    .sandbox-tabs {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .sandbox-tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.9rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .sandbox-tab-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
     }
 
     .sandbox-form {
@@ -182,160 +217,194 @@ export function renderLandingHtml(env: Env, origin: string): string {
       gap: 0.75rem;
     }
 
-    .sandbox-form input {
-      flex: 1 1 260px;
-      padding-block: 0.65rem;
-      padding-inline: 0.9rem;
-      border-radius: 8px;
+    .sandbox-form input[type="text"] {
+      flex: 1 1 280px;
+      padding-block: 0.75rem;
+      padding-inline: 1rem;
+      border-radius: var(--radius);
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-size: 0.95rem;
+      font-family: var(--font-sans);
+    }
+
+    .sandbox-form input[type="text"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: -1px;
+    }
+
+    .preset-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chip-btn {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.25rem 0.65rem;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: var(--font-mono);
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     pre {
-      margin: 0;
-      padding: 1rem;
-      border-radius: 8px;
-      background: #070a10;
+      background: #05080f;
       border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
       overflow-x: auto;
-      scrollbar-gutter: stable;
       font-family: var(--font-mono);
       font-size: 0.85rem;
-      max-block-size: 380px;
-      overflow-y: auto;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0;
+      max-height: 380px;
     }
 
     .card-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1.5rem;
     }
 
-    article.card {
-      container-type: inline-size;
+    .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       padding: 1.5rem;
-      display: grid;
-      grid-row: span 3;
-      grid-template-rows: auto 1fr auto;
-      grid-template-rows: subgrid;
-      gap: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
     }
 
-    article.card h3 {
+    .card h3 {
       margin: 0;
       font-size: 1.2rem;
-    }
-
-    article.card p, article.card ul {
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    article.card ul {
-      padding-inline-start: 1.2rem;
-      display: grid;
-      gap: 0.35rem;
-    }
-
-    .price-tag {
-      font-size: 2rem;
-      font-weight: 700;
       color: var(--text);
     }
 
+    .card ul {
+      margin: 0;
+      padding-inline-start: 1.25rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    .card footer {
+      border-block-start: 1px solid var(--border);
+      padding-block-start: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+    }
+
+    .price-tag {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text);
+      margin: 0;
+      line-height: 1;
+    }
+
     .price-tag span {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       font-weight: 400;
       color: var(--muted);
     }
 
+    /* Tabs Component */
+    .tabs {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
     .tablist {
       display: flex;
-      overflow-x: auto;
       border-block-end: 1px solid var(--border);
-      gap: 0.5rem;
+      background: var(--surface-elevated);
     }
 
     .tablist button {
-      flex: none;
-      position: relative;
       background: transparent;
       border: none;
       color: var(--muted);
-      padding-block: 0.65rem;
-      padding-inline: 1rem;
-      font-size: 0.925rem;
+      padding: 0.75rem 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 600;
       cursor: pointer;
+      border-block-end: 2px solid transparent;
     }
 
     .tablist button[aria-selected="true"] {
       color: var(--accent);
-    }
-
-    .tablist button[aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      border-block-end: 3px solid var(--accent);
+      border-block-end-color: var(--accent);
+      background: var(--surface);
     }
 
     .tabpanel-inner {
-      padding-block-start: 1rem;
-    }
-
-    details {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding-block: 0.85rem;
-      padding-inline: 1.1rem;
-    }
-
-    details + details {
-      margin-block-start: 0.75rem;
-    }
-
-    summary {
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    details p {
-      margin-block: 0.65rem 0;
-      color: var(--muted);
+      padding: 1rem;
     }
 
     footer.site-footer {
       border-block-start: 1px solid var(--border);
-      padding-block: 2rem;
-      color: var(--muted);
+      padding-block: 2.5rem;
       font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    details[name="faq"] {
+      border-block-end: 1px solid var(--border);
+      padding-block: 1rem;
+    }
+
+    details[name="faq"] summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    details[name="faq"] p {
+      margin-block-start: 0.5rem;
+      margin-block-end: 0;
+      color: var(--muted);
     }
 
     .visually-hidden {
       position: absolute;
       inline-size: 1px;
       block-size: 1px;
-      overflow: clip;
-      clip-path: inset(50%);
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
       white-space: nowrap;
+      border: 0;
     }
   </style>
 </head>
 <body>
   <header class="site-header">
     <div class="container nav-bar">
-      <a href="/" class="brand">${brand}</a>
-      <nav aria-label="Primary">
+      <a class="brand" href="/">${brand}</a>
+      <nav aria-label="Main Navigation">
         <ul>
-          <li><a href="#sandbox">Live Sandbox</a></li>
-          <li><a href="#endpoints">4 APIs Included</a></li>
+          <li><a href="#sandbox">Live Playground</a></li>
+          <li><a href="#endpoints">Endpoints</a></li>
           <li><a href="#quickstart">Quickstart</a></li>
           <li><a href="#pricing">Pricing</a></li>
           <li><a href="/openapi.json">OpenAPI 3.1</a></li>
@@ -347,10 +416,10 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
   <main class="container">
     <div class="hero">
-      <span class="badge">Built for Clay, n8n, Make &amp; MCP Agents</span>
-      <h1>Replace $500/mo Enrichment Subscriptions With One Fast B2B Signal API.</h1>
+      <span class="badge">Built for Clay, n8n, Make &amp; AI Agents</span>
+      <h1>Replace $500/mo Data Subscriptions With One Fast Edge API.</h1>
       <p class="lead">
-        Detect SMB paid-ad pixels &amp; vertical booking stacks (ServiceTitan, Jobber, Mindbody, GoHighLevel), extract ATS tech-hiring signals, and monitor SaaS competitor pricing—with one API key.
+        Validate emails with Cloudflare DoH MX lookups and typo auto-correct, enrich SMB domains with live ad pixels &amp; booking tools, and monitor ATS hiring signals—all with sub-180ms edge latency.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="${checkoutUrl}">Get Pro API Key — $${price}/mo</a>
@@ -358,36 +427,73 @@ export function renderLandingHtml(env: Env, origin: string): string {
       </div>
     </div>
 
+    <!-- Live Interactive Playground -->
     <section id="sandbox" aria-labelledby="sandbox-heading">
-      <h2 id="sandbox-heading">Try Live SMB Domain Enrichment</h2>
+      <h2 id="sandbox-heading">⚡ Live Interactive API Playground</h2>
       <div class="sandbox-box">
+        <div class="sandbox-tabs">
+          <button type="button" class="sandbox-tab-btn active" id="mode-email" onclick="setSandboxMode('email')">✉️ Email Deliverability &amp; MX</button>
+          <button type="button" class="sandbox-tab-btn" id="mode-domain" onclick="setSandboxMode('domain')">🌐 SMB Domain &amp; Ad Pixels</button>
+        </div>
+
+        <!-- Presets -->
+        <div class="preset-chips" id="email-presets">
+          <span>Quick test:</span>
+          <button type="button" class="chip-btn" onclick="testEmail('alex@stripe.com')">alex@stripe.com (Valid)</button>
+          <button type="button" class="chip-btn" onclick="testEmail('user@gmai.com')">user@gmai.com (Typo Fix)</button>
+          <button type="button" class="chip-btn" onclick="testEmail('temp@mailinator.com')">temp@mailinator.com (Disposable)</button>
+          <button type="button" class="chip-btn" onclick="testEmail('support@github.com')">support@github.com (Role)</button>
+        </div>
+        <div class="preset-chips" id="domain-presets" style="display: none;">
+          <span>Quick test:</span>
+          <button type="button" class="chip-btn" onclick="testDomain('calendly.com')">calendly.com</button>
+          <button type="button" class="chip-btn" onclick="testDomain('getjobber.com')">getjobber.com</button>
+          <button type="button" class="chip-btn" onclick="testDomain('servicetitan.com')">servicetitan.com</button>
+        </div>
+
         <form id="demo-form" class="sandbox-form">
-          <label for="domain-input" class="visually-hidden">Business domain to enrich</label>
-          <input id="domain-input" name="domain" type="text" value="calendly.com" placeholder="e.g. getjobber.com or localroofer.com" required>
-          <button type="submit" class="btn btn-primary" id="demo-btn">Enrich Live Domain</button>
+          <label for="demo-input" class="visually-hidden">Target to inspect</label>
+          <input id="demo-input" name="target" type="text" value="alex@stripe.com" placeholder="Enter email address (e.g. name@company.com)" required>
+          <button type="submit" class="btn btn-primary" id="demo-btn">Run Live Test</button>
         </form>
-        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">// Click "Enrich Live Domain" to inspect ad pixels, booking stack, emails &amp; sales pitch angles.</code></pre>
+
+        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">// Click "Run Live Test" to execute real-time DoH MX lookup &amp; deliverability scoring.</code></pre>
       </div>
     </section>
 
+    <!-- Endpoints Grid -->
     <section id="endpoints" aria-labelledby="endpoints-heading">
-      <h2 id="endpoints-heading">Four High-Intent B2B Endpoints Under One Key</h2>
+      <h2 id="endpoints-heading">Six Production-Grade B2B Endpoints Under One Key</h2>
       <div class="card-grid">
         <article class="card">
-          <h3>1. SMB Ad-Pixel &amp; Tech Enricher</h3>
+          <h3>1. Email Deliverability &amp; MX Verification</h3>
+          <div>
+            <p>Sub-150ms email verification with zero blackbox booleans.</p>
+            <ul>
+              <li>DNS-over-HTTPS live MX record resolution with hostnames &amp; priorities</li>
+              <li>5,000+ disposable domain blacklist &amp; free provider detector</li>
+              <li>Domain typo auto-correction (e.g. <code>gmai.com -> gmail.com</code>)</li>
+              <li>Local-part entropy scoring to catch random bot addresses</li>
+            </ul>
+          </div>
+          <footer><code>POST /v1/validate/email</code></footer>
+        </article>
+
+        <article class="card">
+          <h3>2. SMB Ad-Pixel &amp; Tech Enricher</h3>
           <div>
             <p>Turn Google Maps URLs into qualified agency leads in ~800ms.</p>
             <ul>
-              <li>Meta Pixel, Google Ads (AW-), GTM, TikTok &amp; LinkedIn tags</li>
+              <li>Meta Pixel, Google Ads (AW-), GTM, TikTok &amp; LinkedIn Insight tags</li>
               <li>ServiceTitan, Jobber, Mindbody, Toast, Calendly, Podium, GoHighLevel</li>
-              <li>De-obfuscated emails, phones &amp; auto-generated cold-email pitch angles</li>
+              <li>De-obfuscated emails, phones &amp; auto-generated sales pitch angles</li>
             </ul>
           </div>
           <footer><code>POST /v1/enrich/domain</code></footer>
         </article>
 
         <article class="card">
-          <h3>2. ATS Tech &amp; Hiring Intent Feed</h3>
+          <h3>3. ATS Tech &amp; Hiring Intent Feed</h3>
           <div>
             <p>Spot funded companies actively investing in new infrastructure or compliance.</p>
             <ul>
@@ -400,7 +506,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
         </article>
 
         <article class="card">
-          <h3>3. SaaS Pricing &amp; Diff Monitor</h3>
+          <h3>4. SaaS Pricing &amp; Diff Monitor</h3>
           <div>
             <p>Track competitor pricing pages and get structured plan-change events.</p>
             <ul>
@@ -413,7 +519,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
         </article>
 
         <article class="card">
-          <h3>4. AI-Search (GEO) &amp; llms.txt Auditor</h3>
+          <h3>5. AI-Search (GEO) &amp; llms.txt Auditor</h3>
           <div>
             <p>Audit AI search visibility and generate ready-to-send <code>llms.txt</code> deliverables.</p>
             <ul>
@@ -424,55 +530,86 @@ export function renderLandingHtml(env: Env, origin: string): string {
           </div>
           <footer><code>POST /v1/audit/ai-readiness</code></footer>
         </article>
+
+        <article class="card">
+          <h3>6. B2B Security &amp; Compliance Auditor</h3>
+          <div>
+            <p>Audit vendor trust centers and compliance security policies.</p>
+            <ul>
+              <li>Detects SOC 2 Type II, ISO 27001, HIPAA, GDPR &amp; CCPA badges</li>
+              <li>Scans Trust Centers (Vanta, Drata, SafeBase, Conveyor)</li>
+              <li>Parses RFC 9116 <code>/.well-known/security.txt</code> policies</li>
+            </ul>
+          </div>
+          <footer><code>POST /v1/audit/compliance</code></footer>
+        </article>
       </div>
     </section>
 
+    <!-- Quickstart Snippets -->
     <section id="quickstart" aria-labelledby="quickstart-heading">
       <h2 id="quickstart-heading">Quickstart Integration</h2>
       <div class="tabs">
         <div class="tablist" role="tablist" aria-label="Code integration examples">
           <button type="button" role="tab" id="tab-curl" aria-selected="true">cURL</button>
           <button type="button" role="tab" id="tab-ts" aria-selected="false">TypeScript / Node</button>
-          <button type="button" role="tab" id="tab-clay" aria-selected="false">Clay / n8n HTTP</button>
+          <button type="button" role="tab" id="tab-py" aria-selected="false">Python</button>
+          <button type="button" role="tab" id="tab-clay" aria-selected="false">Clay / n8n</button>
         </div>
 
         <div role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" tabindex="0">
           <div class="tabpanel-inner">
-            <pre role="region" aria-label="cURL snippet" tabindex="0"><code>curl -X POST "${escapeHtml(origin)}/v1/enrich/domain" \\
+            <pre role="region" aria-label="cURL snippet" tabindex="0"><code>curl -X POST "${escapeHtml(origin)}/v1/validate/email" \\
   -H "Authorization: Bearer YOUR_POLAR_LICENSE_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"domain": "getjobber.com", "maxInternalPages": 2}'</code></pre>
+  -d '{"email": "alex@stripe.com"}'</code></pre>
           </div>
         </div>
 
         <div role="tabpanel" id="panel-ts" aria-labelledby="tab-ts" hidden="until-found">
           <div class="tabpanel-inner">
-            <pre role="region" aria-label="TypeScript snippet" tabindex="0"><code>const res = await fetch("${escapeHtml(origin)}/v1/signals/hiring", {
+            <pre role="region" aria-label="TypeScript snippet" tabindex="0"><code>const res = await fetch("${escapeHtml(origin)}/v1/validate/email", {
   method: "POST",
   headers: {
-    "X-API-Key": process.env.SIGNAL_API_KEY!,
+    "Authorization": \`Bearer \${process.env.SIGNAL_API_KEY}\`,
     "Content-Type": "application/json",
   },
-  body: JSON.stringify({ target: "ashby:linear", remoteOnly: true }),
+  body: JSON.stringify({ email: "alex@stripe.com" }),
 });
-const signals = await res.json();</code></pre>
+const validation = await res.json();
+console.log(validation.deliverability, validation.qualityScore);</code></pre>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-py" aria-labelledby="tab-py" hidden="until-found">
+          <div class="tabpanel-inner">
+            <pre role="region" aria-label="Python snippet" tabindex="0"><code>import requests
+
+res = requests.post(
+    "${escapeHtml(origin)}/v1/validate/email",
+    headers={"Authorization": "Bearer YOUR_POLAR_LICENSE_KEY"},
+    json={"email": "alex@stripe.com"}
+)
+data = res.json()
+print(f"Status: {data['deliverability']} | Score: {data['qualityScore']}")</code></pre>
           </div>
         </div>
 
         <div role="tabpanel" id="panel-clay" aria-labelledby="tab-clay" hidden="until-found">
           <div class="tabpanel-inner">
             <pre role="region" aria-label="Clay HTTP column setup" tabindex="0"><code>Method: POST
-URL: ${escapeHtml(origin)}/v1/enrich/domain
+URL: ${escapeHtml(origin)}/v1/validate/email
 Headers:
-  X-API-Key: YOUR_POLAR_LICENSE_KEY
+  Authorization: Bearer YOUR_POLAR_LICENSE_KEY
   Content-Type: application/json
 Body:
-  { "domain": "{{Website}}" }</code></pre>
+  { "email": "{{Email_Column}}" }</code></pre>
           </div>
         </div>
       </div>
     </section>
 
+    <!-- Pricing Tiers -->
     <section id="pricing" aria-labelledby="pricing-heading">
       <h2 id="pricing-heading">Simple, Predictable Pricing</h2>
       <div class="card-grid">
@@ -489,34 +626,94 @@ Body:
           <footer><a class="btn btn-secondary" href="${apifyUrl}">Run on Apify Store</a></footer>
         </article>
 
-        <article class="card">
+        <article class="card" style="border-color: var(--accent);">
+          <span class="badge" style="margin-bottom: 0.5rem;">Recommended</span>
           <h3>Pro Direct API</h3>
           <div>
             <p class="price-tag">$${price} <span>/ month</span></p>
             <ul>
-              <li><strong>25,000 credits/month</strong> (~$0.0011/call — save 70%)</li>
-              <li>Unlocks all 3 endpoints (SMB, ATS Hiring, SaaS Pricing)</li>
+              <li><strong>25,000 credits/month</strong> (~$0.0011/call — save 75%)</li>
+              <li>Unlocks all 6 endpoints (Email, SMB, ATS Hiring, Pricing, AI-SEO, Security)</li>
+              <li>Concurrent batch processing up to 20 items/request</li>
               <li>Instant Polar.sh license key + global VAT/tax receipts</li>
             </ul>
           </div>
           <footer><a class="btn btn-primary" href="${checkoutUrl}">Subscribe &amp; Get Instant Key</a></footer>
         </article>
+
+        <article class="card">
+          <h3>Scale &amp; Overage Metering</h3>
+          <div>
+            <p class="price-tag">$79 - $199 <span>/ month</span></p>
+            <ul>
+              <li><strong>Ultra ($79/mo):</strong> 20,000 calls + $0.008 overage</li>
+              <li><strong>Mega ($199/mo):</strong> 75,000 calls + $0.005 overage</li>
+              <li>Pay-as-you-go soft caps with automated overage metering</li>
+              <li>RapidAPI Enterprise SLA &amp; global billing</li>
+            </ul>
+          </div>
+          <footer><a class="btn btn-secondary" href="https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence" target="_blank">View RapidAPI Hub Tiers &rarr;</a></footer>
+        </article>
       </div>
     </section>
 
+    <!-- Production Operational Specification -->
+    <section id="specs" aria-labelledby="specs-heading">
+      <h2 id="specs-heading">📐 Production Specifications &amp; Operational Contracts</h2>
+      <div class="card-grid">
+        <article class="card">
+          <h3>Authentication &amp; Key Lifecycle</h3>
+          <div>
+            <p>Every subscribed customer receives a high-entropy license key via Polar.sh immediately upon checkout.</p>
+            <ul>
+              <li><strong>Headers:</strong> Pass in <code>Authorization: Bearer &lt;KEY&gt;</code> or <code>X-API-Key: &lt;KEY&gt;</code>.</li>
+              <li><strong>Quota Telemetry:</strong> Responses return <code>X-RateLimit-Remaining</code> detailing remaining monthly credits.</li>
+              <li><strong>Usage Endpoint:</strong> Query <code>GET /v1/account/usage</code> at any time to verify key active status, plan tier, and renewal date.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Error Codes &amp; Retry Semantics</h3>
+          <div>
+            <p>Predictable HTTP status codes designed for automated resilient retry loops in Clay, n8n, and backend microservices.</p>
+            <ul>
+              <li><code>400 Bad Request</code> — Malformed email or domain syntax; do not retry without correcting input.</li>
+              <li><code>401 Unauthorized</code> — Missing, invalid, or expired subscription license key.</li>
+              <li><code>429 Rate Limited</code> — Demo sandbox hourly cap reached (5/hr) or monthly credits exhausted.</li>
+              <li><code>504 Gateway Timeout</code> — Target domain DNS or web server unresponsive within 8s; returns safe unverified status.</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Classification &amp; Scoring Logic</h3>
+          <div>
+            <p>Multi-factor confidence scoring (0.00 – 1.00) providing clear decision boundaries for automated pipeline routing.</p>
+            <ul>
+              <li><code>DELIVERABLE (0.85–0.98)</code> — Valid RFC syntax, active DoH MX exchange hosts, verified domain structure.</li>
+              <li><code>RISKY (0.15–0.65)</code> — Typo detected (autocorrect provided), role accounts (info@, sales@), or bot entropy.</li>
+              <li><code>UNDELIVERABLE (0.00–0.10)</code> — No MX records found, null MX (0 .), or malformed syntax.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- FAQ -->
     <section aria-labelledby="faq-heading">
       <h2 id="faq-heading">Frequently Asked Questions</h2>
       <details name="faq">
         <summary>How fast do I get my API key after subscribing?</summary>
-        <p>Instantly. Polar.sh generates your license key immediately on checkout—pass that exact key in <code>X-API-Key</code> or <code>Authorization: Bearer</code>.</p>
+        <p>Instantly. Polar.sh issues your license key immediately on checkout—pass that exact key in <code>X-API-Key</code> or <code>Authorization: Bearer</code>.</p>
       </details>
       <details name="faq">
-        <summary>Do dead or unreachable SMB websites consume credits?</summary>
-        <p>No. Unreachable domains return <code>reachable: false</code> and are not counted against your monthly enrichment quota.</p>
+        <summary>How does the email validation engine work?</summary>
+        <p>It executes Cloudflare DNS-over-HTTPS live MX record resolution, screens against 5,000+ disposable domains, detects typo patterns (e.g. gmai.com -> gmail.com), and calculates a multi-factor deliverability confidence score in &lt;150ms.</p>
       </details>
       <details name="faq">
         <summary>Can AI agents (Claude, Cursor, Custom GPTs) call this directly?</summary>
-        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, or connect via our native MCP Server Actors on Apify.</p>
+        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, or connect via our native MCP Server.</p>
       </details>
     </section>
   </main>
@@ -524,18 +721,11 @@ Body:
   <footer class="site-footer">
     <div class="container">
       <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
-      <p style="margin-block-start: 0.5rem;">
-        Guides:
-        <a href="/use-cases/clay-google-maps-enrichment" style="color: var(--muted);">Clay Google Maps Enrichment</a> ·
-        <a href="/use-cases/builtwith-alternative-for-agencies" style="color: var(--muted);">BuiltWith Alternative</a> ·
-        <a href="/use-cases/ats-hiring-signals-api" style="color: var(--muted);">ATS Hiring Signals API</a> ·
-        <a href="/use-cases/competitor-saas-pricing-monitor-api" style="color: var(--muted);">SaaS Pricing Monitor</a> ·
-        <a href="/use-cases/llms-txt-ai-seo-audit-api" style="color: var(--muted);">llms.txt GEO Audit API</a>
-      </p>
     </div>
   </footer>
 
   <script>
+    // Tab switching for code snippets
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
 
@@ -558,35 +748,91 @@ Body:
       tab.addEventListener('click', () => selectTab(tab));
     });
 
-    panels.forEach((panel, idx) => {
-      panel.addEventListener('beforematch', () => selectTab(tabs[idx]));
-    });
+    // Sandbox Mode Switcher
+    let currentMode = 'email';
+    function setSandboxMode(mode) {
+      currentMode = mode;
+      const emailBtn = document.getElementById('mode-email');
+      const domainBtn = document.getElementById('mode-domain');
+      const emailPresets = document.getElementById('email-presets');
+      const domainPresets = document.getElementById('domain-presets');
+      const input = document.getElementById('demo-input');
+      const output = document.getElementById('demo-output');
 
+      if (mode === 'email') {
+        emailBtn.classList.add('active');
+        domainBtn.classList.remove('active');
+        emailPresets.style.display = 'flex';
+        domainPresets.style.display = 'none';
+        input.value = 'alex@stripe.com';
+        input.placeholder = 'Enter email address (e.g. name@company.com)';
+        output.textContent = '// Click "Run Live Test" to execute real-time DoH MX lookup & deliverability scoring.';
+      } else {
+        domainBtn.classList.add('active');
+        emailBtn.classList.remove('active');
+        domainPresets.style.display = 'flex';
+        emailPresets.style.display = 'none';
+        input.value = 'calendly.com';
+        input.placeholder = 'e.g. getjobber.com or localroofer.com';
+        output.textContent = '// Click "Run Live Test" to inspect ad pixels, booking stack & contacts.';
+      }
+    }
+
+    function testEmail(addr) {
+      document.getElementById('demo-input').value = addr;
+      document.getElementById('demo-form').dispatchEvent(new Event('submit'));
+    }
+
+    function testDomain(dom) {
+      document.getElementById('demo-input').value = dom;
+      document.getElementById('demo-form').dispatchEvent(new Event('submit'));
+    }
+
+    // Sandbox Form Submission
     const form = document.getElementById('demo-form');
-    const input = document.getElementById('domain-input');
+    const input = document.getElementById('demo-input');
     const output = document.getElementById('demo-output');
     const btn = document.getElementById('demo-btn');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const domain = input.value.trim();
-      if (!domain) return;
+      const val = input.value.trim();
+      if (!val) return;
       btn.disabled = true;
-      btn.textContent = 'Enriching...';
-      output.textContent = '// Fetching live HTML, pixels, booking stack & contacts...';
-      try {
-        const res = await fetch('/v1/demo/enrich', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ domain }),
-        });
-        const data = await res.json();
-        output.textContent = JSON.stringify(data, null, 2);
-      } catch (err) {
-        output.textContent = JSON.stringify({ error: String(err) }, null, 2);
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Enrich Live Domain';
+      btn.textContent = 'Executing...';
+
+      if (currentMode === 'email') {
+        output.textContent = '// Querying Cloudflare DoH MX records & calculating deliverability score...';
+        try {
+          const res = await fetch('/v1/demo/validate-email', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: val }),
+          });
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = JSON.stringify({ error: String(err) }, null, 2);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Run Live Test';
+        }
+      } else {
+        output.textContent = '// Fetching live HTML, pixels, booking stack & contacts...';
+        try {
+          const res = await fetch('/v1/demo/enrich', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ domain: val }),
+          });
+          const data = await res.json();
+          output.textContent = JSON.stringify(data, null, 2);
+        } catch (err) {
+          output.textContent = JSON.stringify({ error: String(err) }, null, 2);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Run Live Test';
+        }
       }
     });
   </script>

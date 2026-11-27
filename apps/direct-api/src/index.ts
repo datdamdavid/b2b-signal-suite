@@ -6,6 +6,7 @@ import {
   enrichSmbDomain,
   fetchCompanyHiringSignals,
   mapConcurrent,
+  validateEmail,
   type PricingPageSnapshot,
 } from '@signal-suite/core';
 import {
@@ -133,6 +134,29 @@ export default {
         return jsonResponse({ error: 'Provide { "domain": "example.com" }' }, 400);
       }
       const result = await enrichSmbDomain(body.domain, { maxInternalPages: 1, timeoutMs: 8_000 });
+      return jsonResponse({ demoRemainingThisHour: rate.remaining, result });
+    }
+
+    // Live rate-limited demo endpoint for email validation
+    if ((req.method === 'POST' || req.method === 'GET') && url.pathname === '/v1/demo/validate-email') {
+      const rate = await checkDemoIpRateLimit(req, env.API_KEYS);
+      if (!rate.allowed) {
+        return jsonResponse(
+          {
+            error: 'Free sandbox hourly limit reached (5/hr). Subscribe for 25,000 monthly credits.',
+          },
+          429
+        );
+      }
+      let targetEmail = url.searchParams.get('email');
+      if (!targetEmail && req.method === 'POST') {
+        const body = (await safeJson(req)) as { email?: string };
+        targetEmail = body?.email;
+      }
+      if (!targetEmail || typeof targetEmail !== 'string') {
+        return jsonResponse({ error: 'Provide email via query param ?email=... or JSON body { "email": "..." }' }, 400);
+      }
+      const result = await validateEmail(targetEmail);
       return jsonResponse({ demoRemainingThisHour: rate.remaining, result });
     }
 
@@ -297,6 +321,41 @@ export default {
 
       const audit = await auditCompanyCompliance(target);
       return jsonResponse(audit, 200, auth.remainingQuota !== undefined ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) } : {});
+    }
+
+    // Paid Endpoint #6: Email Deliverability, Typo Autocorrect & MX Verification
+    if ((req.method === 'POST' || req.method === 'GET') && url.pathname === '/v1/validate/email') {
+      let targets: string[] = [];
+      const queryEmail = url.searchParams.get('email');
+      let body: { email?: string; emails?: string[] } | null = null;
+
+      if (req.method === 'POST') {
+        body = (await safeJson(req)) as { email?: string; emails?: string[] };
+      }
+
+      if (Array.isArray(body?.emails)) {
+        targets = body.emails.filter((e): e is string => typeof e === 'string' && e.trim().length > 0).slice(0, 20);
+      } else if (body?.email && typeof body.email === 'string') {
+        targets = [body.email];
+      } else if (queryEmail) {
+        targets = [queryEmail];
+      }
+
+      if (targets.length === 0) {
+        return jsonResponse({ error: 'Provide "email" (string) or "emails" (array up to 20).' }, 400);
+      }
+
+      const auth = await authenticateRequest(req, env, targets.length);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const results = await mapConcurrent(targets, 5, (e) => validateEmail(e));
+      return jsonResponse(
+        Array.isArray(body?.emails) ? { count: results.length, results } : results[0],
+        200,
+        auth.remainingQuota !== undefined ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) } : {}
+      );
     }
 
     return jsonResponse({ error: `Route not found: ${req.method} ${url.pathname}` }, 404);

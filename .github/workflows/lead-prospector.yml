@@ -1,0 +1,46 @@
+name: Daily Client Lead Prospector
+
+on:
+  schedule:
+    - cron: '0 7 * * 1-5' # Every weekday (Mon-Fri) at 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  prospect-leads:
+    name: Aggregate & Enrich Fresh Client Leads
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build workspaces
+        run: npm run build
+
+      - name: Run autonomous lead generator daemon
+        run: npm run leads:find
+
+      - name: Commit and push updated leads pipeline
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+          git add distribution/leads/
+          if git diff --staged --quiet; then
+            echo "No new leads detected. Skipping commit."
+          else
+            git commit -m "chore(leads): refresh daily client acquisition pipeline [skip ci]"
+            git push
+          fi

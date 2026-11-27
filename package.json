@@ -19,7 +19,8 @@
     "monitor": "node scripts/health-monitor.mjs",
     "setup:polar": "node scripts/setup-polar.mjs",
     "monetize:apify": "node scripts/enable-apify-monetization.mjs",
-    "data:generate": "tsx scripts/generate-data-drops.ts"
+    "data:generate": "tsx scripts/generate-data-drops.ts",
+    "leads:find": "tsx scripts/lead-generator-daemon.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",

@@ -1,0 +1,23 @@
+# Smithery configuration file: https://smithery.ai/docs/config#smitheryyaml
+startCommand:
+  type: stdio
+
+configSchema:
+  type: object
+  properties:
+    apiKey:
+      type: string
+      title: "SignalFoundry API Key"
+      description: "Polar.sh license key for paid API access (optional for free demo enrichment)."
+
+commandFunction: |-
+  (config) => ({
+    command: 'npx',
+    args: ['-y', 'signalfoundry-mcp'],
+    env: {
+      ...(config?.apiKey ? { SIGNALFOUNDRY_API_KEY: config.apiKey } : {})
+    }
+  })
+
+exampleConfig:
+  apiKey: "SF-demo-key-12345"

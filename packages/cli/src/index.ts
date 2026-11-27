@@ -52,7 +52,7 @@ async function apiRequest(endpoint: string, body?: Record<string, unknown>, key?
   const activeKey = key || getArg('--key') || API_KEY;
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
-    'User-Agent': 'signalfoundry-cli/1.0.0',
+    'User-Agent': 'signalfoundry-cli/1.0.1',
   };
   if (activeKey) {
     headers['X-API-Key'] = activeKey;
@@ -65,7 +65,9 @@ async function apiRequest(endpoint: string, body?: Record<string, unknown>, key?
       headers,
       body: body ? JSON.stringify(body) : undefined,
     });
-    const data = await res.json() as Record<string, unknown>;
+    const txt = await res.text();
+    let data: Record<string, unknown>;
+    try { data = JSON.parse(txt); } catch { data = { error: res.status === 429 ? 'Rate limited. Get an API key: ' + UPGRADE_URL : 'Unexpected non-JSON response (HTTP ' + res.status + ')' }; }
     return { ok: res.ok, status: res.status, data };
   } catch (err) {
     return { ok: false, status: 0, data: { error: (err as Error).message } };
@@ -98,17 +100,21 @@ async function handleEnrich(domain: string, isJson: boolean) {
     return;
   }
 
-  const d = res.data as Record<string, any>;
+  const raw = res.data as Record<string, any>;
+  const d = (raw.result || raw) as Record<string, any>;
+  const pixels = Object.entries({ 'Meta Pixel': d.adPixels?.metaPixel, 'Google Ads': d.adPixels?.googleAds, GTM: d.adPixels?.googleTagManager, GA4: d.adPixels?.googleAnalytics4, TikTok: d.adPixels?.tiktokPixel, LinkedIn: d.adPixels?.linkedinInsight }).filter(([, v]) => v).map(([k]) => k);
+  const t = d.techStack || {};
+  const join = (a?: string[]) => (a && a.length ? a.join(', ') : 'None detected');
   console.log('\n\x1b[32m✔ Enrichment Complete\x1b[0m');
   console.log(`\x1b[1mDomain:\x1b[0m           ${d.domain || domain}`);
   console.log(`\x1b[1mTitle:\x1b[0m            ${d.title || 'N/A'}`);
   console.log(`\x1b[1mOutbound Score:\x1b[0m   ${d.salesSignals?.leadScore ?? 'N/A'}/100`);
-  console.log(`\x1b[1mAd Pixels:\x1b[0m        ${d.detectedAdPixels?.length ? d.detectedAdPixels.join(', ') : 'None detected'}`);
-  console.log(`\x1b[1mBooking Stack:\x1b[0m    ${d.techStack?.verticalSmbTools?.length ? d.techStack.verticalSmbTools.join(', ') : 'None detected'}`);
-  console.log(`\x1b[1mCRM & Chat:\x1b[0m       ${d.techStack?.crmAndChatTools?.length ? d.techStack.crmAndChatTools.join(', ') : 'None detected'}`);
+  console.log(`\x1b[1mAd Pixels:\x1b[0m        ${join(pixels)}`);
+  console.log(`\x1b[1mBooking Stack:\x1b[0m    ${join([...(t.bookingAndScheduling || []), ...(t.verticalSmbTools || [])])}`);
+  console.log(`\x1b[1mCRM & Chat:\x1b[0m       ${join([...(t.crmAndMarketing || []), ...(t.chatAndSupport || [])])}`);
   console.log(`\x1b[1mPitch Angle:\x1b[0m      ${d.salesSignals?.pitchAngles?.[0] || 'Standard Tech Outreach'}`);
-  console.log(`\x1b[1mEmails:\x1b[0m           ${d.contacts?.emails?.join(', ') || 'None found'}`);
-  console.log(`\x1b[1mPhones:\x1b[0m           ${d.contacts?.phones?.join(', ') || 'None found'}`);
+  console.log(`\x1b[1mEmails:\x1b[0m           ${join(d.emails)}`);
+  console.log(`\x1b[1mPhones:\x1b[0m           ${join(d.phones)}`);
 
   if (!activeKey) {
     console.log(`\n\x1b[36mUpgrade for 25,000 monthly checks across all APIs: ${UPGRADE_URL}\x1b[0m`);

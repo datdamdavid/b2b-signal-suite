@@ -1,6 +1,6 @@
 {
   "name": "signalfoundry-cli",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Official SignalFoundry CLI for B2B lead enrichment, ATS hiring signals, and SaaS pricing monitors",
   "type": "module",
   "bin": {

@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "websiteUrl": "https://signal-suite-api.signalfoundry-labs.workers.dev",
   "repository": {
-    "url": "https://github.com/signalfoundry/b2b-signal-suite",
+    "url": "https://github.com/datdamdavid/b2b-signal-suite",
     "source": "github",
     "subfolder": "packages/mcp-server"
   },

@@ -32,7 +32,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/signalfoundry/b2b-signal-suite.git",
+    "url": "git+https://github.com/datdamdavid/b2b-signal-suite.git",
     "directory": "packages/mcp-server"
   },
   "engines": {

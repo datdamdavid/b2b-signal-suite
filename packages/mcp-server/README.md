@@ -23,9 +23,9 @@ The published package is standalone. It has no workspace runtime dependencies an
 | Variable | Required | Description |
 | --- | --- | --- |
 | `SIGNALFOUNDRY_API_KEY` | No | Polar.sh license key for the paid API. Optional for the free demo enrichment tool. |
-| `SIGNALFOUNDRY_API_URL` | No | Base URL of the SignalFoundry API. Defaults to `https://signal-suite-api.workers.dev`. |
+| `SIGNALFOUNDRY_API_URL` | No | Base URL of the SignalFoundry API. Defaults to `https://signal-suite-api.signalfoundry-labs.workers.dev`. |
 
-Get a key with 25,000 monthly credits across all endpoints at <https://polar.sh/signalfoundry>.
+Get a key with 25,000 monthly credits across all endpoints at <https://buy.polar.sh/polar_cl_GRyBbyH83H9dHUTOB3oemZZZVwOGV2OFZEjpl4Wk9tQ>.
 
 ## Tools
 

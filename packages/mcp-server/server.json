@@ -4,7 +4,7 @@
   "title": "SignalFoundry MCP",
   "description": "B2B lead, hiring, SaaS pricing, and AI-search intelligence tools.",
   "version": "1.0.0",
-  "websiteUrl": "https://signal-suite-api.workers.dev",
+  "websiteUrl": "https://signal-suite-api.signalfoundry-labs.workers.dev",
   "repository": {
     "url": "https://github.com/signalfoundry/b2b-signal-suite",
     "source": "github",
@@ -32,7 +32,7 @@
           "format": "string",
           "isRequired": false,
           "isSecret": false,
-          "default": "https://signal-suite-api.workers.dev"
+          "default": "https://signal-suite-api.signalfoundry-labs.workers.dev"
         }
       ]
     }

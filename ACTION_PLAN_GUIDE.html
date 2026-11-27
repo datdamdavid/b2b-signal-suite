@@ -346,31 +346,25 @@
       </p>
 
       <!-- Task 1: RapidAPI Payout -->
-      <div class="action-item">
+      <div class="action-item" style="border-left: 3px solid var(--success);">
         <div class="action-header">
           <div class="action-title">1. Link Payout Account on RapidAPI</div>
-          <span class="badge-urgent">Action Required for Payouts</span>
+          <span class="status-pill" style="padding: 2px 8px; font-size: 11px;">Completed (PayPal Connected)</span>
         </div>
         <div class="action-desc">
-          Your RapidAPI Hub listing is live with Basic ($0), Pro ($19), Ultra ($79), and Mega ($199) tiers. RapidAPI will collect revenue from subscribers immediately, but requires you to connect your PayPal or bank account to disburse payouts.
+          Your RapidAPI Hub listing is live with Basic ($0), Pro ($19), Ultra ($79), and Mega ($199) tiers. Payouts are active and routed to PayPal.
         </div>
-        <a href="https://rapidapi.com/provider/7051524/payment-settings" target="_blank" class="btn">
-          Go to RapidAPI Payment Settings &rarr;
-        </a>
       </div>
 
-      <!-- Task 2: Revoke Pasted npm Token -->
-      <div class="action-item">
+      <!-- Task 2: npm Token -->
+      <div class="action-item" style="border-left: 3px solid var(--success);">
         <div class="action-header">
-          <div class="action-title">2. Revoke Temporary npm Token</div>
-          <span class="badge-urgent">Security Recommendation</span>
+          <div class="action-title">2. npm Automation Token</div>
+          <span class="status-pill" style="padding: 2px 8px; font-size: 11px;">Configured in ~/.npmrc</span>
         </div>
         <div class="action-desc">
-          Both <code>signalfoundry-mcp@1.1.0</code> and <code>signalfoundry-cli@1.0.1</code> were successfully published using the granular token you generated. Because tokens pasted into chat transcripts should never remain permanent, revoke it now on npmjs.com.
+          Token is saved locally with 0600 permissions. All future package releases (<code>signalfoundry-cli</code> and <code>signalfoundry-mcp</code>) will publish completely unattended without requiring 2FA OTP prompts.
         </div>
-        <a href="https://www.npmjs.com/settings/dkifer/tokens" target="_blank" class="btn btn-secondary">
-          Manage npm Tokens &rarr;
-        </a>
       </div>
 
       <!-- Task 3: Launch Copy Posting -->

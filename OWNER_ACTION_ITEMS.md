@@ -38,8 +38,8 @@ All infrastructure, billing, store listings, and packages are fully deployed, ve
 ### D. Alternate Automated Revenue Streams
 1. **Programmatic Data Products (`distribution/data-products/`):** Automated weekly CSV/JSON data drops ($49/drop or $79/mo) with 1-command generation via `npm run data:generate` and scheduled Monday GitHub Actions.
 2. **Self-Hosted Docker Engine (`packages/self-hosted-engine/`):** Turnkey private container deployment for enterprise compliance ($49 one-off / $19/mo via Polar license keys).
-3. **RapidAPI Hub Gateway (LIVE ON HUB):** Public listing at [rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence](https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence) with Basic ($0), Pro ($19/mo), Ultra ($79/mo), and Mega ($199/mo) plans live and `RAPIDAPI_PROXY_SECRET` verified on Cloudflare.
-4. **Growth & Outbound CLI (`packages/cli/`):** Published CLI tool (`signalfoundry-cli@1.0.1` on npm) driving users to the $29/mo Pro API.
+3. **RapidAPI Hub Gateway (LIVE ON HUB):** Public listing at [rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence](https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence) with Basic ($0), Pro ($19/mo), Ultra ($79/mo), and Mega ($199/mo) plans live, `RAPIDAPI_PROXY_SECRET` verified on Cloudflare, and PayPal payout account connected.
+4. **Growth & Outbound CLI (`packages/cli/`):** Published CLI tool (`signalfoundry-cli@1.0.1` on npm with permanent token in `~/.npmrc`) driving users to the $29/mo Pro API.
 5. **Apify Actor 5 (Security & Compliance):** Live on Apify Store charging `$0.025` per audit event.
 
 ### E. npm Registry & MCP Ecosystem

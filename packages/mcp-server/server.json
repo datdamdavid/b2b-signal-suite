@@ -55,6 +55,10 @@
       "description": "Audit domains for AI-search readiness, AI crawler robots.txt rules, llms.txt presence, and generate a suggested llms.txt draft."
     },
     {
+      "name": "audit_company_compliance",
+      "description": "Audit company websites for SOC 2 Type II, ISO 27001, HIPAA certs, Trust Center portals (Vanta, Drata, SafeBase), and RFC 9116 security.txt policies."
+    },
+    {
       "name": "check_api_credit_usage",
       "description": "Inspect active API key status, current billing period, monthly quota, used credits, and remaining credits."
     }

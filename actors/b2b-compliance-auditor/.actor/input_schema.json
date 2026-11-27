@@ -1,0 +1,23 @@
+{
+  "title": "B2B Security & Compliance Auditor Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "domains": {
+      "title": "Target Domains or URLs",
+      "type": "array",
+      "description": "List of company domains or URLs to audit for compliance, trust centers, and security policies.",
+      "editor": "json",
+      "prefill": ["https://cloudflare.com", "https://linear.app", "https://calendly.com"]
+    },
+    "concurrency": {
+      "title": "Concurrency",
+      "type": "integer",
+      "description": "Number of concurrent websites to audit simultaneously (1 - 20).",
+      "default": 10,
+      "minimum": 1,
+      "maximum": 20
+    }
+  },
+  "required": ["domains"]
+}

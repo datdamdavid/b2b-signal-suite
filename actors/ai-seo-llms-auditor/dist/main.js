@@ -655,6 +655,9 @@ function emptyAuditResult(rawUrl, error) {
   };
 }
 
+// ../../packages/core/src/compliance-auditor.ts
+import * as cheerio5 from "cheerio";
+
 // src/main.ts
 var PPE_EVENT_SITE_AI_AUDITED = "site-ai-audited";
 var DEFAULT_URLS = ["https://cloudflare.com", "https://calendly.com"];

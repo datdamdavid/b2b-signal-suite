@@ -12,6 +12,7 @@ const CORE_DIST = path.join(ROOT, 'packages', 'core', 'dist', 'index.js');
 const SMB_TARGET = 'https://calendly.com';
 const PRICING_TARGET = 'https://linear.app/pricing';
 const AI_SEO_TARGET = 'https://cloudflare.com';
+const COMPLIANCE_TARGET = 'https://linear.app';
 const ATS_TARGETS = [
   { ats: 'greenhouse', target: 'greenhouse:figma' },
   { ats: 'lever', target: 'lever:spotify' },
@@ -299,11 +300,35 @@ async function runAiSeo(core) {
   ];
 }
 
+async function runCompliance(core) {
+  const started = Date.now();
+  const audit = await withTimeout(
+    core.auditCompanyCompliance(COMPLIANCE_TARGET, { timeoutMs: 20_000 }),
+    45_000,
+    'Compliance auditor'
+  );
+  const latencyMs = Date.now() - started;
+  const ok = Boolean(audit.accessible && !audit.error && typeof audit.securityScore === 'number');
+
+  return [
+    {
+      name: 'auditCompanyCompliance',
+      target: COMPLIANCE_TARGET,
+      ok,
+      latencyMs,
+      detail: ok
+        ? `score=${audit.securityScore}; trustCenter=${audit.trustCenter?.hasTrustCenter}; securityTxt=${audit.securityTxt?.exists}`
+        : `accessible=${audit.accessible}; error=${audit.error ?? 'audit failed'}`,
+    },
+  ];
+}
+
 const PRODUCT_DEFS = [
   { product: 'smb-lead-enricher', run: runSmb },
   { product: 'ats-hiring-signals', run: runAts },
   { product: 'saas-pricing-monitor', run: runPricing },
   { product: 'ai-seo-llms-auditor', run: runAiSeo },
+  { product: 'b2b-compliance-auditor', run: runCompliance },
 ];
 
 async function runProduct(definition, core) {

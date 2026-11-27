@@ -21,9 +21,14 @@ A self-hosted and cloud-monetized B2B recurring-revenue intelligence suite engin
 | **ATS Hiring Intent & Tech Scraper** | [apify.com/signalfoundry-labs/ats-tech-hiring-intent-signals](https://apify.com/signalfoundry-labs/ats-tech-hiring-intent-signals) | `$0.015` / board PPE + `/mcp` | **LIVE (Public)** |
 | **SaaS Pricing Tier Diff Monitor** | [apify.com/signalfoundry-labs/saas-pricing-tier-diff-monitor](https://apify.com/signalfoundry-labs/saas-pricing-tier-diff-monitor) | `$0.020` / page PPE + `/mcp` | **LIVE (Public)** |
 | **AI SEO & llms.txt GEO Auditor** | [apify.com/signalfoundry-labs/ai-seo-llms-txt-geo-auditor](https://apify.com/signalfoundry-labs/ai-seo-llms-txt-geo-auditor) | `$0.006` / site PPE + `/mcp` | **LIVE (Public)** |
+| **B2B Security & Compliance Auditor** | [apify.com/signalfoundry-labs/b2b-security-compliance-auditor](https://apify.com/signalfoundry-labs/b2b-security-compliance-auditor) | `$0.025` / audit PPE + `/mcp` | **LIVE (Public)** |
 | **Unified Pro REST API** | [signal-suite-api.signalfoundry-labs.workers.dev](https://signal-suite-api.signalfoundry-labs.workers.dev) | `$29/mo` Polar.sh License Keys (~95% net) | **LIVE in Production** |
 | **Official Polar Checkout** | [buy.polar.sh/polar_cl_GRyBbyH83H9dHUTOB3oemZZZVwOGV2OFZEjpl4Wk9tQ](https://buy.polar.sh/polar_cl_GRyBbyH83H9dHUTOB3oemZZZVwOGV2OFZEjpl4Wk9tQ) | Direct checkout & webhook | **LIVE in Production** |
 | **Official MCP Package** | `npx -y signalfoundry-mcp` ([npm](https://www.npmjs.com/package/signalfoundry-mcp)) | Free demo -> Pro upgrade | **LIVE on npm** |
+| **Growth & Outbound CLI** | `npx -y signalfoundry-cli` ([npm](https://www.npmjs.com/package/signalfoundry-cli)) | Terminal B2B intelligence | **BUILT & TESTED** |
+| **Self-Hosted Docker Engine** | `packages/self-hosted-engine` | $49 one-off / $19/mo self-hosted | **DOCKER-READY** |
+| **Curated B2B Data Drops** | `distribution/data-products/` | $49/drop or $79/mo data feeds | **AUTOMATED (CSV/JSON)** |
+| **RapidAPI Hub Gateway** | `distribution/rapidapi/` | $19–$199/mo marketplace tiers | **CONFIGURED & PREPPED** |
 | **Glama Integration** | [glama.ai](https://glama.ai) (via `glama.json` + GitHub App) | Verified maintainer ownership | **CONNECTED** |
 
 ---

@@ -33,8 +33,16 @@ All infrastructure, billing, store listings, and packages are fully deployed, ve
 * **Actor 2 (ATS Signals):** [apify.com/signalfoundry-labs/ats-tech-hiring-intent-signals](https://apify.com/signalfoundry-labs/ats-tech-hiring-intent-signals) (`$0.015` / board)
 * **Actor 3 (Pricing Monitor):** [apify.com/signalfoundry-labs/saas-pricing-tier-diff-monitor](https://apify.com/signalfoundry-labs/saas-pricing-tier-diff-monitor) (`$0.020` / page)
 * **Actor 4 (AI SEO Auditor):** [apify.com/signalfoundry-labs/ai-seo-llms-txt-geo-auditor](https://apify.com/signalfoundry-labs/ai-seo-llms-txt-geo-auditor) (`$0.006` / site)
+* **Actor 5 (Compliance Auditor):** [apify.com/signalfoundry-labs/b2b-security-compliance-auditor](https://apify.com/signalfoundry-labs/b2b-security-compliance-auditor) (`$0.025` / audit)
 
-### D. npm Registry & MCP Ecosystem
+### D. Alternate Automated Revenue Streams
+1. **Programmatic Data Products (`distribution/data-products/`):** Automated weekly CSV/JSON data drops ($49/drop or $79/mo) with 1-command generation via `npm run data:generate`.
+2. **Self-Hosted Docker Engine (`packages/self-hosted-engine/`):** Turnkey private container deployment for enterprise compliance ($49 one-off / $19/mo via Polar license keys).
+3. **RapidAPI Hub Gateway (`distribution/rapidapi/`):** Pre-configured `rapidapi-openapi.json` and native `X-RapidAPI-Proxy-Secret` authentication.
+4. **Growth & Outbound CLI (`packages/cli/`):** Published CLI tool (`npx signalfoundry-cli`) driving users to the $29/mo Pro API.
+5. **Apify Actor 5 (Security & Compliance):** Live on Apify Store charging `$0.025` per audit event.
+
+### E. npm Registry & MCP Ecosystem
 * **Package Name:** `signalfoundry-mcp` (Version `1.0.0`, published by `dkifer`)
 * **Install Command:** `npx -y signalfoundry-mcp`
 * **GitHub Repository:** [github.com/datdamdavid/b2b-signal-suite](https://github.com/datdamdavid/b2b-signal-suite)

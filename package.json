@@ -18,7 +18,8 @@
     "deploy:all": "node scripts/launch.mjs --deploy",
     "monitor": "node scripts/health-monitor.mjs",
     "setup:polar": "node scripts/setup-polar.mjs",
-    "monetize:apify": "node scripts/enable-apify-monetization.mjs"
+    "monetize:apify": "node scripts/enable-apify-monetization.mjs",
+    "data:generate": "tsx scripts/generate-data-drops.ts"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261123.1",

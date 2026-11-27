@@ -255,6 +255,19 @@ server.tool(
 );
 
 server.tool(
+  'audit_company_compliance',
+  'Audit a company website for SOC 2 Type II, ISO 27001, HIPAA certs, Trust Center portals (Vanta, Drata, SafeBase), and RFC 9116 security.txt policies.',
+  {
+    domain: z.string().min(1).describe('Company domain or website URL, e.g. "linear.app" or "https://cloudflare.com".'),
+  },
+  async ({ domain }) => {
+    if (!API_KEY) return setupInstructions();
+    const response = await request('/v1/audit/compliance', 'POST', { domain });
+    return apiResult(response);
+  }
+);
+
+server.tool(
   'check_api_credit_usage',
   'Inspect the active API key status, current billing period, monthly quota, used credits, and remaining credits.',
   {},

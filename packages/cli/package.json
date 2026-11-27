@@ -1,0 +1,39 @@
+{
+  "name": "signalfoundry-cli",
+  "version": "1.0.0",
+  "description": "Official SignalFoundry CLI for B2B lead enrichment, ATS hiring signals, and SaaS pricing monitors",
+  "type": "module",
+  "bin": {
+    "signalfoundry": "dist/index.js",
+    "signalfoundry-cli": "dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --target node22 --clean"
+  },
+  "keywords": [
+    "b2b",
+    "lead-enrichment",
+    "cold-email",
+    "ad-pixels",
+    "hiring-signals",
+    "saas-pricing",
+    "mcp",
+    "cli"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/datdamdavid/b2b-signal-suite.git",
+    "directory": "packages/cli"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

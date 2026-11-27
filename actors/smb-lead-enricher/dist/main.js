@@ -659,6 +659,9 @@ import * as cheerio3 from "cheerio";
 // ../../packages/core/src/ai-seo-auditor.ts
 import * as cheerio4 from "cheerio";
 
+// ../../packages/core/src/compliance-auditor.ts
+import * as cheerio5 from "cheerio";
+
 // src/main.ts
 var PPE_EVENT_DOMAIN_ENRICHED = "domain-enriched";
 async function chargeSafely(eventName, count = 1) {

@@ -1,0 +1,17 @@
+{
+  "name": "@signal-suite/self-hosted-engine",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turnkey self-hosted B2B intelligence and signal extraction microservice",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsup src/server.ts --format esm --target node22 --clean",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "express": "^5.0.1",
+    "zod": "^3.24.2"
+  }
+}

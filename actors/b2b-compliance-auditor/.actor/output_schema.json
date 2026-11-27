@@ -1,0 +1,14 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "B2B Security & Compliance Auditor Output",
+  "description": "Audited domain records containing SOC 2, ISO 27001, HIPAA compliance certifications, Trust Centers, and RFC 9116 security.txt policies.",
+  "type": "object",
+  "properties": {
+    "results": {
+      "type": "string",
+      "title": "Compliance Audit Dataset",
+      "description": "Dataset items containing audited security and compliance signals.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}

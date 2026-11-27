@@ -1,0 +1,18 @@
+{
+  "name": "b2b-compliance-auditor",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "B2B Security, Trust Center & Compliance Certification Auditor (SOC 2, ISO 27001, HIPAA, Vanta, Drata)",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsup src/main.ts --format esm --target node22 --clean",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.11.0",
+    "apify": "^3.4.0",
+    "cheerio": "^1.0.0",
+    "express": "^5.0.1",
+    "zod": "^3.24.2"
+  }
+}

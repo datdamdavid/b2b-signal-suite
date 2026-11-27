@@ -1,6 +1,7 @@
 import {
   analyzePricingPage,
   auditAiSearchReadiness,
+  auditCompanyCompliance,
   diffPricingSnapshots,
   enrichSmbDomain,
   fetchCompanyHiringSignals,
@@ -276,6 +277,26 @@ export default {
           ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
           : {}
       );
+    }
+
+    // Paid Endpoint #5: B2B Security, Trust Center & Compliance Auditor
+    if (req.method === 'POST' && url.pathname === '/v1/audit/compliance') {
+      const auth = await authenticateRequest(req, env, 1);
+      if (!auth.authorized) {
+        return jsonResponse({ error: auth.reason }, 401);
+      }
+
+      const body = (await safeJson(req)) as {
+        domain?: string;
+        url?: string;
+      };
+      const target = body?.domain || body?.url;
+      if (!target || typeof target !== 'string') {
+        return jsonResponse({ error: 'Provide "domain" or "url" (e.g., "https://linear.app").' }, 400);
+      }
+
+      const audit = await auditCompanyCompliance(target);
+      return jsonResponse(audit, 200, auth.remainingQuota !== undefined ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) } : {});
     }
 
     return jsonResponse({ error: `Route not found: ${req.method} ${url.pathname}` }, 404);

@@ -1,6 +1,6 @@
 {
   "name": "signalfoundry-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "SignalFoundry MCP server for B2B enrichment, hiring, SaaS pricing, AI-search readiness, and API credit usage.",
   "mcpName": "io.github.signalfoundry/signalfoundry-mcp",

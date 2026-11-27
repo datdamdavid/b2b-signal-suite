@@ -54,6 +54,19 @@ const ACTORS = [
       'Charged per reachable website audited for AI crawler policies, llms.txt, structured data, and draft generation.',
     eventPriceUsd: 0.006,
   },
+  {
+    id: 'yxY6HhrVUP7nwXxVp',
+    slug: 'b2b-security-compliance-auditor',
+    seoTitle: 'B2B Security, Trust Center & Compliance Auditor',
+    seoDescription:
+      'Audit company websites for SOC 2 Type II, ISO 27001, HIPAA compliance certifications, Trust Centers (Vanta, Drata, SafeBase), and RFC 9116 security.txt policies.',
+    categories: ['LEAD_GENERATION', 'DEVELOPER_TOOLS', 'AI'],
+    eventName: 'domain-compliance-audited',
+    eventTitle: 'Domain compliance audited',
+    eventDescription:
+      'Charged per reachable domain audited for SOC 2, ISO 27001, HIPAA, Trust Centers, and security.txt.',
+    eventPriceUsd: 0.025,
+  },
 ];
 
 let failures = 0;

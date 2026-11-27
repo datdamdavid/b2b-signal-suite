@@ -1,0 +1,42 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "domain": {
+      "type": "string",
+      "description": "Company domain audited"
+    },
+    "securityScore": {
+      "type": "integer",
+      "description": "0-100 Security & Compliance score"
+    },
+    "complianceBadges": {
+      "type": "array",
+      "description": "Certifications (SOC 2, ISO 27001, HIPAA, etc.)"
+    },
+    "trustCenter": {
+      "type": "object",
+      "description": "Trust Center details"
+    },
+    "complianceGaps": {
+      "type": "array",
+      "description": "Actionable compliance gaps and pitch angles"
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Compliance & Security Overview",
+      "transformation": {
+        "fields": ["domain", "securityScore", "complianceBadges", "complianceGaps"]
+      },
+      "display": {
+        "component": "table",
+        "columns": [
+          { "field": "domain", "label": "Domain" },
+          { "field": "securityScore", "label": "Score (0-100)" },
+          { "field": "complianceBadges", "label": "Certifications" },
+          { "field": "complianceGaps", "label": "Compliance Gaps" }
+        ]
+      }
+    }
+  }
+}

@@ -129,6 +129,28 @@ export function buildOpenApiSpec(baseUrl: string, brandName: string) {
           },
         },
       },
+      '/v1/audit/compliance': {
+        post: {
+          operationId: 'auditCompanyCompliance',
+          summary: 'Audit company website for SOC 2, ISO 27001, HIPAA certs, Trust Centers & security.txt',
+          requestBody: {
+            required: true,
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    domain: { type: 'string', description: 'Company domain or website URL' },
+                  },
+                },
+              },
+            },
+          },
+          responses: {
+            '200': { description: 'Compliance badges, Trust Center details, security.txt & compliance gaps' },
+          },
+        },
+      },
       '/v1/account/usage': {
         get: {
           operationId: 'getAccountUsage',
@@ -152,12 +174,13 @@ export function buildLlmsTxt(baseUrl: string, brandName: string, priceUsd: strin
 - \`POST ${baseUrl}/v1/signals/hiring\`: Extracts company tech stacks (Snowflake, dbt, OpenAI, SOC 2, Salesforce, Clay), salary bands, and hiring velocity from Greenhouse, Lever, Ashby, and Workable boards.
 - \`POST ${baseUrl}/v1/monitor/pricing\`: Parses SaaS pricing pages into structured plan JSON and detects price/tier diffs over time.
 - \`POST ${baseUrl}/v1/audit/ai-readiness\`: Audits AI crawler policies (GPTBot, ClaudeBot, PerplexityBot), \`/llms.txt\`, JSON-LD, and auto-generates a ready-to-deploy \`llms.txt\` draft.
+- \`POST ${baseUrl}/v1/audit/compliance\`: Audits company websites for SOC 2 Type II, ISO 27001, HIPAA certs, Trust Centers (Vanta, Drata, SafeBase), and RFC 9116 security.txt policies.
 - \`GET ${baseUrl}/v1/account/usage\`: Returns active subscription status and remaining monthly credits.
 
 ## Machine-Readable Schema
 - OpenAPI 3.1 Spec: ${baseUrl}/openapi.json
 
 ## Pricing
-- Pro API Plan: $${priceUsd}/month (25,000 monthly credits across all 4 endpoints, instant Polar.sh license key).
+- Pro API Plan: $${priceUsd}/month (25,000 monthly credits across all 5 endpoints, instant Polar.sh license key).
 `;
 }

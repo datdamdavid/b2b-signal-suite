@@ -1,0 +1,16 @@
+{
+  "actorSpecification": 1,
+  "name": "b2b-security-compliance-auditor",
+  "title": "B2B Security & Compliance Auditor (SOC 2, ISO 27001)",
+  "description": "Audit company websites for SOC 2 Type II, ISO 27001, HIPAA compliance certifications, Trust Center portals (Vanta, Drata, SafeBase), RFC 9116 security.txt vulnerability disclosure, security scores, and enterprise SDR pitch angles.",
+  "version": "1.0",
+  "buildTag": "latest",
+  "usesStandbyMode": true,
+  "dockerfile": "../Dockerfile",
+  "readme": "../README.md",
+  "input": "./input_schema.json",
+  "output": "./output_schema.json",
+  "storages": {
+    "dataset": "./dataset_schema.json"
+  }
+}

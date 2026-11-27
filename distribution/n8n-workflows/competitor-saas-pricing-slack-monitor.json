@@ -42,7 +42,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "https://YOUR_WORKER.workers.dev/v1/monitor/pricing",
+        "url": "https://signal-suite-api.signalfoundry-labs.workers.dev/v1/monitor/pricing",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [

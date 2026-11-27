@@ -976,12 +976,12 @@ Direct links: landing page [LINK], OpenAPI spec [LINK], n8n workflows [LINK], Cl
 Use one UTM pattern per channel:
 
 ```text
-https://YOUR_WORKER.workers.dev/?utm_source=apify&utm_medium=store&utm_campaign=smb_enricher
-https://YOUR_WORKER.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=coldemail_signal_stack
-https://YOUR_WORKER.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=n8n_workflows
-https://YOUR_WORKER.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=clay_recipe
-https://YOUR_WORKER.workers.dev/?utm_source=indiehackers&utm_medium=community&utm_campaign=launch_math
-https://YOUR_WORKER.workers.dev/?utm_source=hn&utm_medium=community&utm_campaign=show_hn
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=apify&utm_medium=store&utm_campaign=smb_enricher
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=coldemail_signal_stack
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=n8n_workflows
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=reddit&utm_medium=community&utm_campaign=clay_recipe
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=indiehackers&utm_medium=community&utm_campaign=launch_math
+https://signal-suite-api.signalfoundry-labs.workers.dev/?utm_source=hn&utm_medium=community&utm_campaign=show_hn
 ```
 
 Track:

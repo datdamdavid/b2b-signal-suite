@@ -7,7 +7,7 @@ Copy-paste setup for turning a Clay table into a B2B signal machine using the Si
 You need:
 
 - A Clay table with at least a `Website` column (company URL or domain).
-- Your Worker base URL: `https://YOUR_WORKER.workers.dev`
+- Your Worker base URL: `https://signal-suite-api.signalfoundry-labs.workers.dev`
 - Your API key from Polar.sh, Stripe, or your admin master key.
 
 All paid routes accept either header:
@@ -38,7 +38,7 @@ Use these settings:
 |---|---|
 | Name | `Domain Enrichment` |
 | Method | `POST` |
-| URL | `https://YOUR_WORKER.workers.dev/v1/enrich/domain` |
+| URL | `https://signal-suite-api.signalfoundry-labs.workers.dev/v1/enrich/domain` |
 | Headers | `X-API-Key: YOUR_API_KEY` |
 | Headers | `Content-Type: application/json` |
 | Body | JSON (see below) |
@@ -113,7 +113,7 @@ In Clay: **Add column -> Enrichment -> HTTP API**.
 |---|---|
 | Name | `ATS Hiring Signals` |
 | Method | `POST` |
-| URL | `https://YOUR_WORKER.workers.dev/v1/signals/hiring` |
+| URL | `https://signal-suite-api.signalfoundry-labs.workers.dev/v1/signals/hiring` |
 | Headers | `X-API-Key: YOUR_API_KEY` |
 | Headers | `Content-Type: application/json` |
 | Body | JSON (see below) |
@@ -177,7 +177,7 @@ In Clay: **Add column -> Enrichment -> HTTP API**.
 |---|---|
 | Name | `Pricing Monitor` |
 | Method | `POST` |
-| URL | `https://YOUR_WORKER.workers.dev/v1/monitor/pricing` |
+| URL | `https://signal-suite-api.signalfoundry-labs.workers.dev/v1/monitor/pricing` |
 | Headers | `X-API-Key: YOUR_API_KEY` |
 | Headers | `Content-Type: application/json` |
 | Body | JSON (see below) |
@@ -236,7 +236,7 @@ In Clay: **Add column -> Enrichment -> HTTP API**.
 |---|---|
 | Name | `AI Readiness Audit` |
 | Method | `POST` |
-| URL | `https://YOUR_WORKER.workers.dev/v1/audit/ai-readiness` |
+| URL | `https://signal-suite-api.signalfoundry-labs.workers.dev/v1/audit/ai-readiness` |
 | Headers | `X-API-Key: YOUR_API_KEY` |
 | Headers | `Content-Type: application/json` |
 | Body | JSON (see below) |

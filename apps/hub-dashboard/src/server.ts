@@ -1,4 +1,5 @@
 import http from 'node:http';
+import net from 'node:net';
 import os from 'node:os';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -496,6 +497,47 @@ const server = http.createServer(async (req, res) => {
     return;
   }
 
+  // VS Code Web IDE Reverse Proxy
+  if (pathname === '/ide' || pathname.startsWith('/ide/')) {
+    if (pathname === '/ide') {
+      res.writeHead(301, { Location: '/ide/' });
+      res.end();
+      return;
+    }
+
+    const proxyReq = http.request({
+      hostname: '127.0.0.1',
+      port: 3801,
+      path: req.url,
+      method: req.method,
+      headers: {
+        ...req.headers,
+        host: '127.0.0.1:3801',
+      }
+    }, (proxyRes) => {
+      const headers = { ...proxyRes.headers };
+      // Allow embedding in iframe
+      delete headers['x-frame-options'];
+      if (headers['content-security-policy']) {
+        headers['content-security-policy'] = (headers['content-security-policy'] as string)
+          .replace(/frame-ancestors\s+[^;]+;?/gi, '');
+      }
+      res.writeHead(proxyRes.statusCode || 200, headers);
+      proxyRes.pipe(res);
+    });
+
+    proxyReq.on('error', (err) => {
+      console.error('[IDE Proxy Error]', err.message);
+      if (!res.headersSent) {
+        res.writeHead(502, { 'Content-Type': 'text/plain' });
+        res.end('VS Code Server Offline or Starting up...');
+      }
+    });
+
+    req.pipe(proxyReq);
+    return;
+  }
+
   // Static files serving
   let filePath = path.join(PUBLIC_DIR, pathname === '/' ? 'index.html' : pathname);
   if (!fs.existsSync(filePath)) {
@@ -522,6 +564,41 @@ const server = http.createServer(async (req, res) => {
       res.end(content);
     }
   });
+});
+
+server.on('upgrade', (req, socket, head) => {
+  const url = req.url || '';
+  if (url === '/ide' || url.startsWith('/ide/')) {
+    const proxySocket = net.connect(3801, '127.0.0.1', () => {
+      proxySocket.write(`${req.method} ${req.url} HTTP/1.1\r\n`);
+      for (let i = 0; i < req.rawHeaders.length; i += 2) {
+        const key = req.rawHeaders[i];
+        let val = req.rawHeaders[i + 1];
+        if (key.toLowerCase() === 'host') {
+          val = '127.0.0.1:3801';
+        }
+        proxySocket.write(`${key}: ${val}\r\n`);
+      }
+      proxySocket.write('\r\n');
+      if (head && head.length > 0) {
+        proxySocket.write(head);
+      }
+      socket.pipe(proxySocket);
+      proxySocket.pipe(socket);
+    });
+
+    proxySocket.on('error', (err) => {
+      console.error('[IDE WS Proxy Error]', err.message);
+      socket.destroy();
+    });
+
+    socket.on('error', (err) => {
+      console.error('[Client WS Error]', err.message);
+      proxySocket.destroy();
+    });
+  } else {
+    socket.destroy();
+  }
 });
 
 server.listen(PORT, '0.0.0.0', () => {

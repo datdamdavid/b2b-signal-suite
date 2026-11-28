@@ -720,6 +720,7 @@
       <button class="tab-item" role="tab" id="tab-tasks" aria-selected="false" onclick="switchTab('tasks')">Tasks & Roadmap</button>
       <button class="tab-item" role="tab" id="tab-docs" aria-selected="false" onclick="switchTab('docs')">Documentation & Guides</button>
       <button class="tab-item" role="tab" id="tab-tunnel" aria-selected="false" onclick="switchTab('tunnel')">Public Access & Tunnel</button>
+      <button class="tab-item" role="tab" id="tab-ide" aria-selected="false" onclick="switchTab('ide')">IDE / Code Studio</button>
     </div>
   </header>
 
@@ -975,6 +976,46 @@
       </div>
     </div>
 
+    <!-- PANEL 6: IDE & CODE STUDIO -->
+    <div id="panel-ide" role="tabpanel" aria-labelledby="tab-ide" style="display: none;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.75rem;">
+        <div>
+          <h2 class="section-title" style="display: flex; align-items: center; gap: 0.5rem;">
+            <span>💻 VS Code Web Studio</span>
+            <span class="badge-env" style="font-size: 0.75rem; padding: 0.1rem 0.5rem;">gamedev.local:3801</span>
+          </h2>
+          <p class="section-desc">Full browser-based VS Code environment rooted at <code>/home/david/projects/b2b-signal-suite</code>.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+          <button class="btn-copy" onclick="copyResumeCommand()" title="Copy command to resume conversation in VS Code terminal">
+            📋 Copy Conversation Resume Cmd
+          </button>
+          <button class="btn-copy" onclick="reloadIdeFrame()">🔄 Reload IDE</button>
+          <a href="/ide/" target="_blank" rel="noopener noreferrer" style="text-decoration: none;">
+            <button class="btn-primary" style="padding: 0.35rem 0.85rem; font-size: 0.8rem; cursor: pointer;">
+              ↗ Open in Full Window
+            </button>
+          </a>
+        </div>
+      </div>
+
+      <!-- Quick Conversation Helper Bar -->
+      <div style="background: var(--surface-2); border: 1px solid var(--border-default); border-radius: var(--radius-sm); padding: 0.6rem 1rem; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; font-size: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span style="color: var(--accent-cyan); font-weight: 600;">Active Mirrored Conversation ID:</span>
+          <code id="active-conv-id" style="font-family: var(--font-mono); background: #000; padding: 0.15rem 0.4rem; border-radius: 3px; border: 1px solid var(--border-subtle); color: var(--accent-green);">f68ca146-4da3-4ce7-894d-2ec2d7166622</code>
+        </div>
+        <div style="color: var(--text-secondary); font-size: 0.8rem;">
+          Terminal Resume: <code style="font-family: var(--font-mono); color: var(--text-primary);">agy -c f68ca146-4da3-4ce7-894d-2ec2d7166622</code>
+        </div>
+      </div>
+
+      <!-- Embed Frame -->
+      <div style="width: 100%; height: calc(100vh - 210px); min-height: 650px; border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; background: #1e1e1e;">
+        <iframe id="ide-frame" src="about:blank" data-src="/ide/" style="width: 100%; height: 100%; border: none; display: block;" allow="clipboard-read; clipboard-write"></iframe>
+      </div>
+    </div>
+
   </main>
 
   <!-- Add Task Modal -->
@@ -1044,11 +1085,17 @@
       document.querySelectorAll('.tab-item').forEach(btn => {
         btn.setAttribute('aria-selected', btn.id === `tab-${tabId}` ? 'true' : 'false');
       });
-      ['overview', 'maintenance', 'tasks', 'docs', 'tunnel'].forEach(id => {
+      ['overview', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].forEach(id => {
         const panel = document.getElementById(`panel-${id}`);
         if (panel) panel.style.display = id === tabId ? 'block' : 'none';
       });
 
+      if (tabId === 'ide') {
+        const frame = document.getElementById('ide-frame');
+        if (frame && (!frame.src || frame.src.includes('about:blank'))) {
+          frame.src = frame.getAttribute('data-src');
+        }
+      }
       if (tabId === 'maintenance') {
         fetchHealth();
         fetchLogs();
@@ -1388,9 +1435,23 @@
 
     // Command palette shortcut
     function openCmdPalette() {
-      const target = prompt('Quick Jump: type "overview", "maintenance", "tasks", "docs", or "tunnel":');
-      if (target && ['overview', 'maintenance', 'tasks', 'docs', 'tunnel'].includes(target.toLowerCase())) {
+      const target = prompt('Quick Jump: type "overview", "maintenance", "tasks", "docs", "tunnel", or "ide":');
+      if (target && ['overview', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].includes(target.toLowerCase())) {
         switchTab(target.toLowerCase());
+      }
+    }
+
+    function copyResumeCommand() {
+      const cmd = 'agy -c f68ca146-4da3-4ce7-894d-2ec2d7166622';
+      navigator.clipboard.writeText(cmd);
+      showToast('Copied: ' + cmd, 'success');
+    }
+
+    function reloadIdeFrame() {
+      const frame = document.getElementById('ide-frame');
+      if (frame) {
+        frame.src = '/ide/?t=' + Date.now();
+        showToast('Reloading IDE Workbench...', 'info');
       }
     }
 

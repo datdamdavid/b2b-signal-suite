@@ -3,6 +3,8 @@ import type { Env } from './auth-billing.js';
 export const SEO_USE_CASE_SLUGS: readonly string[] = [
   'clay-google-maps-enrichment',
   'builtwith-alternative-for-agencies',
+  'abstractapi-alternative',
+  'apollo-enrichment-alternative',
   'ats-hiring-signals-api',
   'competitor-saas-pricing-monitor-api',
   'llms-txt-ai-seo-audit-api',
@@ -343,6 +345,109 @@ const USE_CASE_CONTENT: ReadonlyMap<string, UseCaseContent> = new Map<string, Us
       ],
       curlBody: '{"url": "https://example.com", "generateDraft": true}',
       clayBody: '{ "url": "{{Website}}", "generateDraft": true }',
+    },
+  ],
+  [
+    'abstractapi-alternative',
+    {
+      navLabel: 'Abstract API Alternative',
+      title: 'Abstract API Alternative — Live Edge Email Deliverability & Domain Intelligence',
+      description:
+        'A high-speed, edge-routed alternative to Abstract API. No 1 req/sec throttles, concurrent batch email verification up to 20/call, and 35% lower per-call cost.',
+      badge: 'Zero Rate-Limit Throttles',
+      headline: 'A Modern Abstract API Alternative Built for High-Throughput Pipelines',
+      intro:
+        'Abstract API enforces a hard 1 req/sec rate limit on entry tiers and locks batch processing behind a $99/mo paywall. SignalFoundry provides global Cloudflare Edge routing, sub-120ms DoH MX lookups, typo auto-correct, and 20-email concurrent batching on every plan.',
+      endpoint: '/v1/validate/email',
+      highlights: [
+        'Cloudflare DNS-over-HTTPS live MX record resolution with hostnames and priorities.',
+        '5,000+ disposable domain blacklist plus real-time domain typo auto-correction (gmai.com -> gmail.com).',
+        'Multi-factor deliverability and local-part entropy scoring to catch bot-generated garbage addresses.',
+        'Concurrent batch processing of up to 20 emails per request on standard tiers.',
+        '35% lower per-call pricing: 25,000 monthly credits for $29/mo ($0.0011/call) vs Abstract’s $17/mo for 10k ($0.0017/call).',
+      ],
+      workflow: [
+        {
+          label: 'Submit single or batch emails',
+          detail: 'POST one email or a batch of up to 20 emails to /v1/validate/email.',
+        },
+        {
+          label: 'Inspect live DoH MX & entropy',
+          detail: 'Receive structured deliverability status (DELIVERABLE, RISKY, UNDELIVERABLE), quality score (0.0-1.0), and active MX hosts.',
+        },
+        {
+          label: 'Recover typos & route clean leads',
+          detail: 'Apply suggested typo autocorrect fixes and protect your sender domain reputation before cold outreach.',
+        },
+      ],
+      faqs: [
+        {
+          question: 'How is SignalFoundry different from Abstract API?',
+          answer:
+            'Abstract API restricts entry plans to 1 request/second and reserves batch processing for $99/mo plans. SignalFoundry offers global edge routing, concurrent batching up to 20 items per call, and full MX host diagnostics on every plan.',
+        },
+        {
+          question: 'Can I test without creating an account?',
+          answer:
+            'Yes. Our landing page features an unauthenticated interactive sandbox calling /v1/demo/validate-email in real-time.',
+        },
+        {
+          question: 'Does this check mail exchange records in real-time?',
+          answer:
+            'Yes. It queries Cloudflare 1.1.1.1 DoH (DNS-over-HTTPS) dynamically to return live MX exchange hosts and priority metrics.',
+        },
+      ],
+      curlBody: '{"emails": ["alex@stripe.com", "user@gmai.com"]}',
+      clayBody: '{ "email": "{{Email_Column}}" }',
+    },
+  ],
+  [
+    'apollo-enrichment-alternative',
+    {
+      navLabel: 'Apollo.io Alternative for Agencies',
+      title: 'Apollo.io Alternative for Agencies — Real-Time Live Web Inspection vs Stale Data',
+      description:
+        'Ditch stale 6-month-old Apollo database caches. Inspect live target websites directly in <180ms for active Meta ad pixels, booking tools, and verified contacts.',
+      badge: 'Real-Time Edge Inspection',
+      headline: 'Stop Paying Apollo.io for Stale 6-Month-Old Contact Caches',
+      intro:
+        'Legacy data providers crawl the web on 90-day cycles, leaving your SDRs pitching companies on tech they uninstalled months ago. SignalFoundry queries the live domain at the edge, returning verified ad pixels, booking tools, and current contacts in real time.',
+      endpoint: '/v1/enrich/domain',
+      highlights: [
+        'Live website inspection (<180ms) ensures zero outdated tech signals.',
+        'Detects active Meta Pixel, Google Ads (AW-), TikTok, and LinkedIn Insight tags.',
+        'Identifies vertical booking stacks: ServiceTitan, Jobber, Mindbody, Toast, Calendly, GoHighLevel.',
+        'Generates automated, personalized cold-outreach pitch hooks tailored to each target.',
+        'Cost reduction: $29/mo for 25,000 monthly credits vs Apollo’s $99-$199/seat pricing.',
+      ],
+      workflow: [
+        {
+          label: 'Export target domains',
+          detail: 'Pull target domains from Google Maps, LinkedIn searches, or client CRM lists.',
+        },
+        {
+          label: 'Run live edge enrichment',
+          detail: 'POST domains to /v1/enrich/domain via Clay, n8n, Make, or Python.',
+        },
+        {
+          label: 'Launch personalized outreach',
+          detail: 'Filter for companies with high ad spend and missing booking software, then send pre-written pitch angles.',
+        },
+      ],
+      faqs: [
+        {
+          question: 'Why choose live edge inspection over Apollo.io?',
+          answer:
+            'Apollo sells cached database records that are often months out of date. SignalFoundry inspects the actual live website at runtime, ensuring 100% current ad pixel and booking tech signals.',
+        },
+        {
+          question: 'How much can our agency save?',
+          answer:
+            'A 3-seat Apollo plan costs $300-$600/month. SignalFoundry Pro gives you 25,000 credits for $29/month — saving over 90% on data infrastructure.',
+        },
+      ],
+      curlBody: '{"domain": "laseraway.com", "maxInternalPages": 2}',
+      clayBody: '{ "domain": "{{Website}}" }',
     },
   ],
 ]);

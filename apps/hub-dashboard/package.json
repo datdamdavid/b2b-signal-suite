@@ -1,0 +1,19 @@
+{
+  "name": "@signal-suite/hub-dashboard",
+  "version": "1.0.0",
+  "description": "Operations, Revenue Streams, Maintenance, and Documentation Hub",
+  "type": "module",
+  "main": "dist/server.js",
+  "scripts": {
+    "build": "tsup src/server.ts --format esm --target node22 --clean",
+    "start": "node dist/server.js",
+    "dev": "tsx watch src/server.ts"
+  },
+  "dependencies": {
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "tsup": "^8.5.1",
+    "typescript": "^5.7.3"
+  }
+}

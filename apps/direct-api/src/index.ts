@@ -148,7 +148,7 @@ export default {
           429
         );
       }
-      let targetEmail = url.searchParams.get('email');
+      let targetEmail: string | null | undefined = url.searchParams.get('email');
       if (!targetEmail && req.method === 'POST') {
         const body = (await safeJson(req)) as { email?: string };
         targetEmail = body?.email;

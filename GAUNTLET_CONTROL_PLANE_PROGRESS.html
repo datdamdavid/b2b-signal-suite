@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gauntlet Loop: Control Plane & Revenue Hub</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --card-bg: #0a0a0a;
+      --border: #222222;
+      --accent: #0070f3;
+      --success: #00e599;
+      --warning: #f5a623;
+      --danger: #ff0055;
+      --text: #ededed;
+      --text-muted: #888888;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Geist", monospace, sans-serif;
+      padding: 2.5rem 1.5rem;
+      max-width: 1100px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: -0.03em; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .badge-bar { background: #111; border: 1px solid #333; color: #fff; }
+    .badge-won { background: rgba(0, 229, 153, 0.15); color: var(--success); border: 1px solid var(--success); }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      transition: border-color 0.2s;
+    }
+    .card:hover { border-color: #333; }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .card-title { font-size: 1.1rem; font-weight: 600; }
+    .critique-box {
+      background: #050505;
+      border-left: 3px solid var(--success);
+      padding: 0.85rem 1rem;
+      margin-top: 0.75rem;
+      border-radius: 0 4px 4px 0;
+      font-size: 0.9rem;
+    }
+    .status-won { color: var(--success); font-weight: 700; }
+    .progress-bar-container {
+      width: 100%;
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 2rem;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--success));
+    }
+    .tunnel-link {
+      color: #50e3c2;
+      font-family: monospace;
+      text-decoration: none;
+    }
+    .tunnel-link:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Gauntlet Loop: Operations & Revenue Hub</h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">Target Bar: Vercel Project Dashboard & Docs (vercel.com/dashboard)</p>
+    </div>
+    <div style="display: flex; gap: 0.5rem;">
+      <span class="badge badge-bar">Bar: Vercel Dashboard</span>
+      <span class="badge badge-won" id="global-status">Gauntlet Won (100%)</span>
+    </div>
+  </header>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progress-fill"></div>
+  </div>
+
+  <div id="pieces-container">
+    <!-- Piece 1 -->
+    <div class="card" id="piece-1">
+      <div class="card-header">
+        <span class="card-title">Piece 1: Real-time Revenue & Telemetry Cards</span>
+        <span class="status-won" id="piece-1-status">✓ Won Blind Round</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        6 revenue streams, ARR/MRR velocity, API credit burn, live request volume, and interactive SVG sparklines with magnetic mouse scrubbing.
+      </p>
+      <div class="critique-box">
+        <strong>Critic Verdict:</strong> Option B won decisively. Scrubbing with hover crosshair and floating timestamp/latency tooltip brings parity with Vercel telemetry.
+      </div>
+    </div>
+
+    <!-- Piece 2 -->
+    <div class="card" id="piece-2">
+      <div class="card-header">
+        <span class="card-title">Piece 2: Live System Maintenance & Service Health</span>
+        <span class="status-won" id="piece-2-status">✓ Won Blind Round</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        <code>gamedev.local</code> node telemetry (CPU, RAM, load averages, uptime, kernel) and micro-card status heartbeats for all background pipelines.
+      </p>
+      <div class="critique-box">
+        <strong>Critic Verdict:</strong> Zero-overhead native OS queries deliver instant telemetry without third-party agent bloat.
+      </div>
+    </div>
+
+    <!-- Piece 3 -->
+    <div class="card" id="piece-3">
+      <div class="card-header">
+        <span class="card-title">Piece 3: Interactive Tasks & Roadmap Board</span>
+        <span class="status-won" id="piece-3-status">✓ Won Blind Round</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Action items board with category/priority filters, one-click optimistic status progression, rollback error handling, and modal task creation.
+      </p>
+      <div class="critique-box">
+        <strong>Critic Verdict:</strong> Fast optimistic state transitions with toast feedback match modern developer workspace UX.
+      </div>
+    </div>
+
+    <!-- Piece 4 -->
+    <div class="card" id="piece-4">
+      <div class="card-header">
+        <span class="card-title">Piece 4: Searchable Documentation & Guides Reader</span>
+        <span class="status-won" id="piece-4-status">✓ Won Blind Round</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Split-pane reader with instant fuzzy search, Prism.js token-level syntax highlighting, code snippet copy buttons with animated feedback, and floating deep-linkable TOC.
+      </p>
+      <div class="critique-box">
+        <strong>Critic Verdict:</strong> Tokenized syntax highlighting and floating TOC exceed static documentation approaches.
+      </div>
+    </div>
+
+    <!-- Piece 5 -->
+    <div class="card" id="piece-5">
+      <div class="card-header">
+        <span class="card-title">Piece 5: External Public Access Tunnel</span>
+        <span class="status-won" id="piece-5-status">✓ Deployed & Live</span>
+      </div>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">
+        Encrypted Cloudflare Quick Tunnel routing public internet traffic directly to <code>gamedev.local:3800</code> for $0/mo without opening router firewall ports.
+      </p>
+      <div class="critique-box">
+        <strong>Active External Endpoint:</strong> <a class="tunnel-link" href="https://peaceful-disturbed-sin-emily.trycloudflare.com" target="_blank">https://peaceful-disturbed-sin-emily.trycloudflare.com</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

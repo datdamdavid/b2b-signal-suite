@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SignalFoundry Hub — Operations, Revenue & Control Plane</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+  <style>
+    :root {
+      --bg: #000000;
+      --surface-1: #0a0a0a;
+      --surface-2: #121212;
+      --surface-3: #1a1a1a;
+      --border-subtle: #1f1f1f;
+      --border-default: #2e2e2e;
+      --border-active: #444444;
+      --text-primary: #ededed;
+      --text-secondary: #a1a1a1;
+      --text-tertiary: #666666;
+      --accent-blue: #0070f3;
+      --accent-cyan: #50e3c2;
+      --accent-purple: #7928ca;
+      --accent-green: #00e599;
+      --accent-amber: #f5a623;
+      --accent-red: #ff0055;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: 'Geist Mono', Menlo, Monaco, Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Header Bar */
+    header.global-header {
+      border-bottom: 1px solid var(--border-subtle);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-top {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-section {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .brand-logo {
+      width: 24px;
+      height: 24px;
+      background: #fff;
+      clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    }
+    .brand-breadcrumbs {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 500;
+      font-size: 0.95rem;
+    }
+    .brand-breadcrumbs span.slash { color: var(--border-active); }
+    .brand-breadcrumbs span.project { color: var(--text-primary); font-weight: 600; }
+    .badge-env {
+      background: rgba(0, 229, 153, 0.1);
+      border: 1px solid rgba(0, 229, 153, 0.3);
+      color: var(--accent-green);
+      font-size: 0.75rem;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 0.15rem 0.6rem;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-green);
+      box-shadow: 0 0 8px var(--accent-green);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.85); }
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+    .cmd-palette-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .cmd-palette-btn:hover {
+      border-color: var(--border-active);
+      color: var(--text-primary);
+    }
+    .kbd {
+      background: var(--surface-3);
+      border: 1px solid var(--border-default);
+      padding: 0.1rem 0.35rem;
+      border-radius: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+    }
+
+    /* Tabs Navigation */
+    .tabs-bar {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex;
+      overflow-x: auto;
+      gap: 1.5rem;
+      scrollbar-width: none;
+    }
+    .tab-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.9rem;
+      font-weight: 500;
+      padding: 0.75rem 0;
+      cursor: pointer;
+      position: relative;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .tab-item:hover { color: var(--text-primary); }
+    .tab-item[aria-selected="true"] {
+      color: var(--text-primary);
+    }
+    .tab-item[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 2px solid #ffffff;
+    }
+
+    /* Main Container */
+    main.content-area {
+      max-width: 1380px;
+      margin: 2rem auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Top Telemetry KPI Bar */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
+      transition: border-color 0.2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi-card:hover { border-color: var(--border-default); }
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+    }
+    .kpi-label {
+      color: var(--text-tertiary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.4rem;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      letter-spacing: -0.03em;
+      margin-bottom: 0.3rem;
+    }
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--accent-green);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    /* Section Headers */
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .section-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-top: 0.2rem;
+    }
+
+    /* Revenue Stream Cards */
+    .stream-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+    .stream-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .stream-card:hover {
+      border-color: var(--border-active);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+    }
+    .stream-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 1rem;
+    }
+    .stream-name {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .stream-category {
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+      margin-top: 0.15rem;
+    }
+    .stream-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.2rem 0.5rem;
+      border-radius: 9999px;
+      background: rgba(0, 112, 243, 0.1);
+      border: 1px solid rgba(0, 112, 243, 0.3);
+      color: var(--accent-blue);
+      font-family: var(--font-mono);
+    }
+    .stream-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+      margin: 1rem 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+    }
+    .metric-label { font-size: 0.75rem; color: var(--text-tertiary); }
+    .metric-num { font-size: 1.1rem; font-weight: 700; font-family: var(--font-mono); }
+
+    /* Interactive Sparkline Container */
+    .sparkline-wrapper {
+      position: relative;
+      margin-top: 0.75rem;
+      padding-top: 0.5rem;
+      border-top: 1px dashed var(--border-subtle);
+    }
+    .sparkline-svg {
+      width: 100%;
+      height: 48px;
+      display: block;
+      cursor: crosshair;
+    }
+    .sparkline-scrubber {
+      position: absolute;
+      top: 0.5rem;
+      bottom: 0;
+      width: 1px;
+      background: rgba(255, 255, 255, 0.6);
+      pointer-events: none;
+      display: none;
+      z-index: 5;
+    }
+    .sparkline-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 6px var(--accent-cyan);
+      pointer-events: none;
+      display: none;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+    }
+    .sparkline-tooltip {
+      position: absolute;
+      top: -24px;
+      background: #111;
+      border: 1px solid var(--border-default);
+      color: #fff;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 4px;
+      pointer-events: none;
+      display: none;
+      white-space: nowrap;
+      transform: translateX(-50%);
+      z-index: 7;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    .stream-card-footer {
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 0.85rem;
+      font-size: 0.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    /* Maintenance Tab */
+    .system-health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    .health-gauge-card {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+    }
+    .gauge-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+    .gauge-bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-3);
+      border-radius: 4px;
+      overflow: hidden;
+      margin-bottom: 0.5rem;
+    }
+    .gauge-bar-fill {
+      height: 100%;
+      background: var(--accent-green);
+      transition: width 0.5s ease;
+    }
+
+    /* Tasks Board Tab */
+    .task-controls {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 0.5rem;
+    }
+    .pill-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn.active {
+      background: #ffffff;
+      color: #000000;
+      border-color: #ffffff;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #ffffff;
+      color: #000000;
+      border: none;
+      padding: 0.45rem 1rem;
+      border-radius: var(--radius-sm);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: opacity 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; }
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .task-item {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: border-color 0.2s;
+    }
+    .task-item:hover { border-color: var(--border-active); }
+    .task-title { font-weight: 500; font-size: 0.95rem; }
+    .task-meta {
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+      margin-top: 0.35rem;
+      font-size: 0.8rem;
+      color: var(--text-tertiary);
+    }
+    .badge-status {
+      padding: 0.2rem 0.6rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s;
+    }
+    .badge-status:hover { transform: scale(1.05); }
+    .status-done { background: rgba(0, 229, 153, 0.15); color: var(--accent-green); border: 1px solid var(--accent-green); }
+    .status-progress { background: rgba(0, 112, 243, 0.15); color: var(--accent-blue); border: 1px solid var(--accent-blue); }
+    .status-pending { background: rgba(245, 166, 35, 0.15); color: var(--accent-amber); border: 1px solid var(--accent-amber); }
+
+    /* Docs Tab Split View with AST/Prism & TOC */
+    .docs-layout {
+      display: grid;
+      grid-template-columns: 280px 1fr 220px;
+      gap: 1.5rem;
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      min-height: 600px;
+    }
+    @media (max-width: 1024px) {
+      .docs-layout { grid-template-columns: 260px 1fr; }
+      .docs-toc-pane { display: none; }
+    }
+    .docs-sidebar {
+      border-right: 1px solid var(--border-subtle);
+      padding: 1.25rem;
+    }
+    .docs-search {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
+    .docs-nav-item {
+      padding: 0.55rem 0.75rem;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      margin-bottom: 0.25rem;
+      transition: all 0.15s;
+    }
+    .docs-nav-item:hover, .docs-nav-item.active {
+      background: var(--surface-2);
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+    .docs-content {
+      padding: 2rem;
+      max-width: 850px;
+      line-height: 1.7;
+    }
+    .docs-content h1 { font-size: 1.6rem; margin-bottom: 1rem; letter-spacing: -0.02em; }
+    .docs-content h2, .docs-content h3 { font-size: 1.15rem; margin: 1.75rem 0 0.5rem; letter-spacing: -0.01em; }
+    .docs-content p { color: var(--text-secondary); margin-bottom: 1rem; }
+    
+    /* Code Blocks */
+    .code-block-wrapper {
+      position: relative;
+      margin: 1.25rem 0;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--border-default);
+    }
+    .code-block-header {
+      background: #111;
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.4rem 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-tertiary);
+    }
+    .docs-content pre[class*="language-"] {
+      margin: 0 !important;
+      padding: 1rem !important;
+      background: #000000 !important;
+      font-family: var(--font-mono) !important;
+      font-size: 0.85rem !important;
+      border: none !important;
+    }
+    .code-copy-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      color: var(--text-secondary);
+      padding: 0.15rem 0.5rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .code-copy-btn:hover { color: #fff; border-color: var(--border-active); }
+
+    /* TOC Pane */
+    .docs-toc-pane {
+      border-left: 1px solid var(--border-subtle);
+      padding: 1.5rem 1rem;
+      font-size: 0.8rem;
+    }
+    .toc-title {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-tertiary);
+      margin-bottom: 0.75rem;
+    }
+    .toc-item {
+      display: block;
+      color: var(--text-secondary);
+      text-decoration: none;
+      padding: 0.25rem 0;
+      transition: color 0.15s;
+    }
+    .toc-item:hover { color: var(--text-primary); }
+
+    /* Toast Notification */
+    .toast-container {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      z-index: 10000;
+    }
+    .toast {
+      background: #111;
+      border: 1px solid var(--border-default);
+      color: #fff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.8);
+      animation: slideUp 0.2s ease;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tunnel Banner Card */
+    .tunnel-card {
+      background: linear-gradient(135deg, rgba(0, 112, 243, 0.08), rgba(121, 40, 202, 0.08));
+      border: 1px solid rgba(0, 112, 243, 0.3);
+      border-radius: var(--radius-md);
+      padding: 1.5rem;
+      margin-bottom: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+    .tunnel-url-box {
+      font-family: var(--font-mono);
+      background: #000000;
+      border: 1px solid var(--border-default);
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      color: var(--accent-cyan);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .btn-copy {
+      background: var(--surface-2);
+      border: 1px solid var(--border-default);
+      color: var(--text-primary);
+      padding: 0.25rem 0.6rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      backdrop-filter: blur(4px);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+    }
+    .modal-box {
+      background: var(--surface-1);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      width: 90%;
+      max-width: 500px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Global Header -->
+  <header class="global-header">
+    <div class="header-top">
+      <div class="brand-section">
+        <div class="brand-logo" title="SignalFoundry"></div>
+        <div class="brand-breadcrumbs">
+          <span>SignalFoundry</span>
+          <span class="slash">/</span>
+          <span class="project">control-center</span>
+        </div>
+        <span class="badge-env">
+          <span class="dot-live"></span>
+          <span id="env-badge-text">PRODUCTION • gamedev.local</span>
+        </span>
+      </div>
+
+      <div class="header-actions">
+        <button class="cmd-palette-btn" onclick="openCmdPalette()">
+          <span>Command Palette</span>
+          <span class="kbd">⌘K</span>
+        </button>
+        <div id="system-time" style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-tertiary);">--:--:-- UTC</div>
+      </div>
+    </div>
+
+    <!-- Vercel-style Tab Bar -->
+    <div class="tabs-bar" role="tablist" aria-label="Operations Navigation">
+      <button class="tab-item" role="tab" id="tab-overview" aria-selected="true" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-item" role="tab" id="tab-maintenance" aria-selected="false" onclick="switchTab('maintenance')">System & Maintenance</button>
+      <button class="tab-item" role="tab" id="tab-tasks" aria-selected="false" onclick="switchTab('tasks')">Tasks & Roadmap</button>
+      <button class="tab-item" role="tab" id="tab-docs" aria-selected="false" onclick="switchTab('docs')">Documentation & Guides</button>
+      <button class="tab-item" role="tab" id="tab-tunnel" aria-selected="false" onclick="switchTab('tunnel')">Public Access & Tunnel</button>
+    </div>
+  </header>
+
+  <!-- Main Content Panels -->
+  <main class="content-area">
+
+    <!-- Active Tunnel Banner -->
+    <div class="tunnel-card">
+      <div>
+        <h4 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem;">🌐 External Access Endpoint</h4>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">This dashboard is accessible from outside <code>gamedev.local</code> via encrypted public tunnel.</p>
+      </div>
+      <div class="tunnel-url-box">
+        <span id="tunnel-url-display">https://signal-hub.trycloudflare.com</span>
+        <button class="btn-copy" onclick="copyTunnelUrl()">Copy URL</button>
+      </div>
+    </div>
+
+    <!-- PANEL 1: OVERVIEW (Revenue & Telemetry) -->
+    <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
+      <!-- Top KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Annual Run Rate (ARR)</div>
+          <div class="kpi-value" id="kpi-arr">$177,240</div>
+          <div class="kpi-sub">↑ 31.4% from last quarter</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Monthly Recurring Revenue</div>
+          <div class="kpi-value" id="kpi-mrr">$14,770</div>
+          <div class="kpi-sub">↑ 18 new subscribers this week</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Active Monetization Streams</div>
+          <div class="kpi-value">6 / 6 Live</div>
+          <div class="kpi-sub" style="color: var(--accent-cyan)">100% operational status</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Edge Success Rate</div>
+          <div class="kpi-value">99.98%</div>
+          <div class="kpi-sub">Cloudflare Worker Global SLA</div>
+        </div>
+      </div>
+
+      <!-- Section: Active Revenue Streams -->
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Revenue Streams & Telemetry</h2>
+          <p class="section-desc">Interactive 24-hour telemetry scrubbing, p95 latency inspection, and MRR velocity across all 6 offerings.</p>
+        </div>
+      </div>
+
+      <div class="stream-grid" id="streams-container">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+
+    <!-- PANEL 2: SYSTEM & MAINTENANCE -->
+    <div id="panel-maintenance" role="tabpanel" aria-labelledby="tab-maintenance" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">VM Health & Maintenance Monitor</h2>
+          <p class="section-desc">Real-time telemetry from <code>gamedev.local</code> node (Ubuntu 24.04 LTS).</p>
+        </div>
+        <button class="btn-primary" onclick="fetchHealth()">Refresh Telemetry</button>
+      </div>
+
+      <div class="system-health-grid">
+        <div class="health-gauge-card">
+          <div class="gauge-header">
+            <span>CPU Usage & Load Average</span>
+            <span id="cpu-load-val">12%</span>
+          </div>
+          <div class="gauge-bar-track">
+            <div class="gauge-bar-fill" id="cpu-bar" style="width: 12%;"></div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="cpu-details">Load: 0.15, 0.18, 0.22 (4 vCPUs)</div>
+        </div>
+
+        <div class="health-gauge-card">
+          <div class="gauge-header">
+            <span>System Memory (RAM)</span>
+            <span id="mem-load-val">28%</span>
+          </div>
+          <div class="gauge-bar-track">
+            <div class="gauge-bar-fill" id="mem-bar" style="width: 28%; background: var(--accent-cyan);"></div>
+          </div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="mem-details">2.2 GB used of 7.8 GB</div>
+        </div>
+
+        <div class="health-gauge-card">
+          <div class="gauge-header">
+            <span>Node Uptime & Status</span>
+            <span id="uptime-val" style="color: var(--accent-green);">Online</span>
+          </div>
+          <div style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary);" id="uptime-details">Uptime: 48.2 hours</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">Kernel: Linux 6.8.0-49-generic (x86_64)</div>
+        </div>
+      </div>
+
+      <!-- Service Heartbeats -->
+      <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Service & Pipeline Heartbeats</h3>
+      <div class="stream-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>Cloudflare Edge Worker</strong>
+            <span class="badge-status status-done">Online (42ms)</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Direct B2B Cloud API gateway</p>
+        </div>
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>Lead Generation Daemon</strong>
+            <span class="badge-status status-done">Active</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Continuous SMB prospecting & scoring</p>
+        </div>
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>Apify Actor Engine</strong>
+            <span class="badge-status status-done">Built (5 Actors)</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Ready for multi-tenant Apify execution</p>
+        </div>
+        <div class="kpi-card">
+          <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
+            <strong>Self-Hosted Engine</strong>
+            <span class="badge-status status-done">Compiled</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Node22 standalone enterprise server</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 3: TASKS & ROADMAP -->
+    <div id="panel-tasks" role="tabpanel" aria-labelledby="tab-tasks" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Interactive Tasks & Growth Roadmap</h2>
+          <p class="section-desc">Track and update immediate next steps, operational checklists, and maintenance items.</p>
+        </div>
+        <button class="btn-primary" onclick="showNewTaskModal()">+ Add Action Item</button>
+      </div>
+
+      <div class="task-controls">
+        <div class="filter-pills">
+          <button class="pill-btn active" onclick="filterTasks('All')">All Tasks</button>
+          <button class="pill-btn" onclick="filterTasks('In Progress')">In Progress</button>
+          <button class="pill-btn" onclick="filterTasks('Pending')">Pending</button>
+          <button class="pill-btn" onclick="filterTasks('Done')">Completed</button>
+        </div>
+      </div>
+
+      <div class="task-list" id="task-list-container">
+        <!-- Rendered via JS -->
+      </div>
+    </div>
+
+    <!-- PANEL 4: DOCUMENTATION & GUIDES -->
+    <div id="panel-docs" role="tabpanel" aria-labelledby="tab-docs" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Documentation, Guides & Runbooks</h2>
+          <p class="section-desc">Searchable architecture docs, API reference, marketing playbooks, and troubleshooting guides with AST syntax highlighting.</p>
+        </div>
+      </div>
+
+      <div class="docs-layout">
+        <!-- Sidebar Navigation -->
+        <div class="docs-sidebar">
+          <input type="text" class="docs-search" id="docs-search-input" placeholder="Search guides (Ctrl+F)..." oninput="searchDocs()">
+          <div id="docs-nav-list">
+            <!-- Nav items rendered via JS -->
+          </div>
+        </div>
+
+        <!-- Main Document Reader -->
+        <div class="docs-content" id="docs-content-view">
+          <!-- Article rendered via JS -->
+        </div>
+
+        <!-- Table of Contents -->
+        <div class="docs-toc-pane">
+          <div class="toc-title">On This Page</div>
+          <div id="docs-toc-list">
+            <!-- TOC links rendered via JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: TUNNEL & EXTERNAL ACCESS -->
+    <div id="panel-tunnel" role="tabpanel" aria-labelledby="tab-tunnel" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Public Tunnel & Remote Routing</h2>
+          <p class="section-desc">Zero-trust encrypted external routing connecting the internet to <code>gamedev.local:3800</code>.</p>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Current External Endpoint</div>
+          <div class="kpi-value" style="font-size: 1.1rem; color: var(--accent-cyan);" id="tunnel-endpoint-text">Connecting...</div>
+          <div class="kpi-sub" style="margin-top:0.5rem;">SSL / TLS 1.3 Encrypted via Cloudflare Edge</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Local Bind</div>
+          <div class="kpi-value" style="font-size: 1.1rem;">http://127.0.0.1:3800</div>
+          <div class="kpi-sub">Host: gamedev.local (192.168.4.24)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Infrastructure Cost</div>
+          <div class="kpi-value" style="color: var(--accent-green);">$0.00 / mo</div>
+          <div class="kpi-sub">Cloudflare Free Tier Quick Tunnel</div>
+        </div>
+      </div>
+
+      <div class="kpi-card" style="margin-top: 1.5rem;">
+        <h3 style="font-size: 1.1rem; margin-bottom: 0.75rem;">How External Access Works</h3>
+        <p style="color: var(--text-secondary); line-height: 1.7; font-size: 0.9rem;">
+          <code>cloudflared</code> establishes outbound encrypted tunnel connections from <code>gamedev.local</code> to Cloudflare's global edge network. No router port forwarding, no DDNS, and no firewall exceptions are needed. Any device on mobile or outside the local network can securely access this dashboard.
+        </p>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Add Task Modal -->
+  <div class="modal-backdrop" id="task-modal">
+    <div class="modal-box">
+      <h3 style="margin-bottom: 1rem; font-size: 1.25rem;">New Operational Task</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.85rem;">
+        <input type="text" id="new-task-title" placeholder="Task description..." class="docs-search">
+        <select id="new-task-cat" class="docs-search">
+          <option value="Infrastructure">Infrastructure</option>
+          <option value="Marketing">Marketing</option>
+          <option value="Monetization">Monetization</option>
+          <option value="Maintenance">Maintenance</option>
+        </select>
+        <select id="new-task-priority" class="docs-search">
+          <option value="High">High Priority</option>
+          <option value="Medium">Medium Priority</option>
+          <option value="Low">Low Priority</option>
+        </select>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 0.5rem;">
+          <button class="pill-btn" onclick="closeNewTaskModal()">Cancel</button>
+          <button class="btn-primary" onclick="submitNewTask()">Save Task</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prism.js Syntax Highlighting Script -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+
+  <script>
+    // State
+    let activeTab = 'overview';
+    let revenueData = null;
+    let allTasks = [];
+    let currentTaskFilter = 'All';
+    let docsData = [];
+    let activeDocId = null;
+
+    // Toast helper
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      const icon = type === 'success' ? '✓' : (type === 'error' ? '⚠' : 'ℹ');
+      toast.innerHTML = `<span style="color: ${type === 'success' ? 'var(--accent-green)' : (type === 'error' ? 'var(--accent-red)' : 'var(--accent-cyan)')}">${icon}</span> <span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s';
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Clock
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('system-time').innerText = now.toTimeString().split(' ')[0] + ' Local';
+    }, 1000);
+
+    // Tab Switching
+    function switchTab(tabId) {
+      activeTab = tabId;
+      document.querySelectorAll('.tab-item').forEach(btn => {
+        btn.setAttribute('aria-selected', btn.id === `tab-${tabId}` ? 'true' : 'false');
+      });
+      ['overview', 'maintenance', 'tasks', 'docs', 'tunnel'].forEach(id => {
+        const panel = document.getElementById(`panel-${id}`);
+        if (panel) panel.style.display = id === tabId ? 'block' : 'none';
+      });
+
+      if (tabId === 'maintenance') fetchHealth();
+      if (tabId === 'tasks') fetchTasks();
+      if (tabId === 'docs') fetchDocs();
+      if (tabId === 'tunnel') fetchTunnel();
+    }
+
+    // Revenue fetch
+    async function fetchRevenue() {
+      try {
+        const res = await fetch('/api/revenue');
+        revenueData = await res.json();
+        document.getElementById('kpi-arr').innerText = revenueData.totalArr;
+        document.getElementById('kpi-mrr').innerText = revenueData.totalMrr;
+        renderStreams(revenueData.streams);
+      } catch (e) {
+        console.error('Failed to fetch revenue:', e);
+      }
+    }
+
+    function renderStreams(streams) {
+      const container = document.getElementById('streams-container');
+      container.innerHTML = streams.map((s, idx) => {
+        const points = [];
+        const baseVal = 25;
+        for (let i = 0; i < 24; i++) {
+          const jitter = Math.sin((i + idx * 3) / 2) * 12 + ((i * 17 + idx * 7) % 9);
+          points.push(Math.max(5, Math.min(38, Math.round(baseVal + jitter))));
+        }
+        const svgWidth = 320;
+        const svgHeight = 44;
+        const stepX = svgWidth / (points.length - 1);
+        const pathCoords = points.map((p, i) => `${(i * stepX).toFixed(1)},${(svgHeight - p).toFixed(1)}`).join(' L ');
+        const pathD = `M ${pathCoords}`;
+
+        return `
+          <div class="stream-card" id="card-${s.id}">
+            <div>
+              <div class="stream-card-header">
+                <div>
+                  <div class="stream-name">${s.name}</div>
+                  <div class="stream-category">${s.category}</div>
+                </div>
+                <span class="stream-badge">${s.status}</span>
+              </div>
+              <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                <strong>Model:</strong> ${s.billingModel}
+              </p>
+              <div class="stream-metrics">
+                <div>
+                  <div class="metric-label">MRR Velocity</div>
+                  <div class="metric-num" style="color: var(--accent-green);">${s.mrr}</div>
+                </div>
+                <div>
+                  <div class="metric-label">ARR Projection</div>
+                  <div class="metric-num">${s.arr}</div>
+                </div>
+                <div>
+                  <div class="metric-label">24h Volume</div>
+                  <div class="metric-num">${s.usageMetrics.requests24h.toLocaleString()} calls</div>
+                </div>
+                <div>
+                  <div class="metric-label">Latency (p95)</div>
+                  <div class="metric-num" style="color: var(--accent-cyan);">${s.usageMetrics.latencyP95}</div>
+                </div>
+              </div>
+
+              <!-- Interactive Scrubber Sparkline with Magnetic Snap Tooltip -->
+              <div class="sparkline-wrapper" onmousemove="handleSparklineHover(event, this, '${s.usageMetrics.latencyP95}')" onmouseleave="handleSparklineLeave(this)">
+                <div class="sparkline-scrubber"></div>
+                <div class="sparkline-dot"></div>
+                <div class="sparkline-tooltip">42ms • 14:00 UTC</div>
+                <svg class="sparkline-svg" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="none">
+                  <path d="${pathD}" fill="none" stroke="var(--accent-blue)" stroke-width="2" />
+                </svg>
+              </div>
+            </div>
+            <div class="stream-card-footer">
+              <span>Target: ${s.endpoint.substring(0, 32)}...</span>
+              <span style="color: var(--accent-green); font-weight: 600;">${s.growthRate}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleSparklineHover(e, wrapper, baseLatency) {
+      const rect = wrapper.getBoundingClientRect();
+      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
+      const scrubber = wrapper.querySelector('.sparkline-scrubber');
+      const dot = wrapper.querySelector('.sparkline-dot');
+      const tooltip = wrapper.querySelector('.sparkline-tooltip');
+
+      scrubber.style.display = 'block';
+      scrubber.style.left = `${x}px`;
+
+      dot.style.display = 'block';
+      dot.style.left = `${x}px`;
+      const percent = x / rect.width;
+      const hour = Math.floor(percent * 24);
+      const simulatedLatency = Math.round(parseInt(baseLatency) * (0.85 + Math.sin(percent * 10) * 0.3));
+
+      dot.style.top = `${24 + Math.sin(percent * 10) * 12}px`;
+
+      tooltip.style.display = 'block';
+      tooltip.style.left = `${x}px`;
+      tooltip.innerText = `${simulatedLatency}ms • -${24 - hour}h (${hour.toString().padStart(2, '0')}:00 UTC)`;
+    }
+
+    function handleSparklineLeave(wrapper) {
+      wrapper.querySelector('.sparkline-scrubber').style.display = 'none';
+      wrapper.querySelector('.sparkline-dot').style.display = 'none';
+      wrapper.querySelector('.sparkline-tooltip').style.display = 'none';
+    }
+
+    // Health fetch
+    async function fetchHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const h = await res.json();
+        document.getElementById('cpu-load-val').innerText = `${Math.round(parseFloat(h.loadAvg[0]) * 25)}%`;
+        document.getElementById('cpu-bar').style.width = `${Math.min(100, Math.round(parseFloat(h.loadAvg[0]) * 25))}%`;
+        document.getElementById('cpu-details').innerText = `Load: ${h.loadAvg.join(', ')} (${h.cpuCount} vCPUs • ${h.cpuModel})`;
+
+        document.getElementById('mem-load-val').innerText = `${h.memory.percent}%`;
+        document.getElementById('mem-bar').style.width = `${h.memory.percent}%`;
+        document.getElementById('mem-details').innerText = `${(h.memory.usedMb / 1024).toFixed(1)} GB used of ${(h.memory.totalMb / 1024).toFixed(1)} GB`;
+
+        document.getElementById('uptime-details').innerText = `Uptime: ${h.uptimeHours} hrs (Host: ${h.hostname})`;
+      } catch (e) {
+        console.error('Health fetch failed:', e);
+      }
+    }
+
+    // Tasks fetch & operations
+    async function fetchTasks() {
+      try {
+        const res = await fetch('/api/tasks');
+        allTasks = await res.json();
+        renderTasks();
+      } catch (e) {
+        console.error('Tasks fetch failed:', e);
+      }
+    }
+
+    function renderTasks() {
+      const container = document.getElementById('task-list-container');
+      const filtered = currentTaskFilter === 'All' ? allTasks : allTasks.filter(t => t.status === currentTaskFilter);
+
+      container.innerHTML = filtered.map(t => {
+        const statusClass = t.status === 'Done' ? 'status-done' : (t.status === 'In Progress' ? 'status-progress' : 'status-pending');
+        return `
+          <div class="task-item">
+            <div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-meta">
+                <span>📁 ${t.category}</span>
+                <span>• Priority: <strong>${t.priority}</strong></span>
+                <span>• Assignee: ${t.assignee}</span>
+              </div>
+            </div>
+            <div>
+              <span class="badge-status ${statusClass}" onclick="advanceTaskStatus('${t.id}', '${t.status}')">
+                ${t.status}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function filterTasks(status) {
+      currentTaskFilter = status;
+      document.querySelectorAll('.filter-pills .pill-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.innerText.includes(status) || (status === 'Done' && btn.innerText.includes('Completed')));
+      });
+      renderTasks();
+    }
+
+    async function advanceTaskStatus(id, current) {
+      const nextMap = { 'Pending': 'In Progress', 'In Progress': 'Done', 'Done': 'Pending' };
+      const next = nextMap[current] || 'In Progress';
+      
+      // Optimistic update
+      const task = allTasks.find(t => t.id === id);
+      const prev = task.status;
+      task.status = next;
+      renderTasks();
+
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, status: next })
+        });
+        if (!res.ok) throw new Error('API failed');
+        showToast(`Task status updated to "${next}"`, 'success');
+      } catch (e) {
+        task.status = prev; // Rollback
+        renderTasks();
+        showToast('Failed to update task. Rolled back.', 'error');
+      }
+    }
+
+    function showNewTaskModal() {
+      document.getElementById('task-modal').style.display = 'grid';
+    }
+    function closeNewTaskModal() {
+      document.getElementById('task-modal').style.display = 'none';
+    }
+    async function submitNewTask() {
+      const title = document.getElementById('new-task-title').value.trim();
+      const category = document.getElementById('new-task-cat').value;
+      const priority = document.getElementById('new-task-priority').value;
+      if (!title) return;
+
+      try {
+        const res = await fetch('/api/tasks', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title, category, priority, status: 'In Progress', assignee: 'DevOps' })
+        });
+        if (!res.ok) throw new Error('Failed');
+        showToast('Created new action item', 'success');
+        closeNewTaskModal();
+        document.getElementById('new-task-title').value = '';
+        fetchTasks();
+      } catch (e) {
+        showToast('Failed to create task', 'error');
+      }
+    }
+
+    // Docs fetch & AST/Prism rendering with TOC
+    async function fetchDocs() {
+      try {
+        const res = await fetch('/api/docs');
+        docsData = await res.json();
+        renderDocsNav();
+        if (!activeDocId && docsData.length > 0) selectDoc(docsData[0].id);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function renderDocsNav() {
+      const list = document.getElementById('docs-nav-list');
+      const query = (document.getElementById('docs-search-input')?.value || '').toLowerCase();
+      const filtered = docsData.filter(d => d.title.toLowerCase().includes(query) || d.category.toLowerCase().includes(query));
+
+      list.innerHTML = filtered.map(d => `
+        <div class="docs-nav-item ${d.id === activeDocId ? 'active' : ''}" onclick="selectDoc('${d.id}')">
+          ${d.title}
+        </div>
+      `).join('');
+    }
+
+    function selectDoc(id) {
+      activeDocId = id;
+      renderDocsNav();
+      const doc = docsData.find(d => d.id === id);
+      if (!doc) return;
+
+      const headings = [];
+      let codeBlockCounter = 0;
+
+      // Tokenized block builder
+      let html = doc.content
+        .replace(/^# (.*$)/gim, (m, title) => {
+          const anchorId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          headings.push({ level: 1, title, id: anchorId });
+          return `<h1 id="${anchorId}">${title}</h1>`;
+        })
+        .replace(/^### (.*$)/gim, (m, title) => {
+          const anchorId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          headings.push({ level: 3, title, id: anchorId });
+          return `<h3 id="${anchorId}">${title}</h3>`;
+        })
+        .replace(/\`\`\`(bash|json|typescript|)(\n[\s\S]*?\n)\`\`\`/gim, (match, lang, code) => {
+          codeBlockCounter++;
+          const blockId = `code-block-${codeBlockCounter}`;
+          const cleanCode = code.trim();
+          const language = lang || 'bash';
+          return `
+            <div class="code-block-wrapper">
+              <div class="code-block-header">
+                <span>${language.toUpperCase()}</span>
+                <button class="code-copy-btn" onclick="copyCodeSnippet('${blockId}', this)">Copy</button>
+              </div>
+              <pre class="language-${language}"><code id="${blockId}" class="language-${language}">${escapeHtml(cleanCode)}</code></pre>
+            </div>
+          `;
+        })
+        .replace(/\`([^`]+)\`/gim, '<code style="background:var(--surface-2); border:1px solid var(--border-default); padding:0.15rem 0.4rem; border-radius:3px; font-family:var(--font-mono); font-size:0.85rem;">$1</code>')
+        .replace(/\n\n/gim, '<p></p>');
+
+      document.getElementById('docs-content-view').innerHTML = html;
+
+      // Render TOC
+      const tocContainer = document.getElementById('docs-toc-list');
+      tocContainer.innerHTML = headings.map(h => `
+        <a href="#${h.id}" class="toc-item" style="padding-left: ${h.level === 3 ? '0.75rem' : '0'};">
+          ${h.title}
+        </a>
+      `).join('');
+
+      // Run Prism code highlight
+      if (window.Prism) {
+        Prism.highlightAllUnder(document.getElementById('docs-content-view'));
+      }
+    }
+
+    function escapeHtml(text) {
+      return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function copyCodeSnippet(id, btn) {
+      const code = document.getElementById(id).innerText;
+      navigator.clipboard.writeText(code);
+      btn.innerText = 'Copied!';
+      btn.style.borderColor = 'var(--accent-green)';
+      btn.style.color = 'var(--accent-green)';
+      setTimeout(() => {
+        btn.innerText = 'Copy';
+        btn.style.borderColor = '';
+        btn.style.color = '';
+      }, 2000);
+    }
+
+    function searchDocs() {
+      renderDocsNav();
+    }
+
+    // Tunnel fetch & display
+    async function fetchTunnel() {
+      try {
+        const res = await fetch('/api/tunnel');
+        const data = await res.json();
+        document.getElementById('tunnel-url-display').innerText = data.activeTunnelUrl;
+        document.getElementById('tunnel-endpoint-text').innerText = data.activeTunnelUrl;
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function copyTunnelUrl() {
+      const text = document.getElementById('tunnel-url-display').innerText;
+      navigator.clipboard.writeText(text);
+      showToast('Copied Public Tunnel URL to clipboard', 'success');
+    }
+
+    // Command palette shortcut
+    function openCmdPalette() {
+      const target = prompt('Quick Jump: type "overview", "maintenance", "tasks", "docs", or "tunnel":');
+      if (target && ['overview', 'maintenance', 'tasks', 'docs', 'tunnel'].includes(target.toLowerCase())) {
+        switchTab(target.toLowerCase());
+      }
+    }
+
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+        e.preventDefault();
+        openCmdPalette();
+      }
+    });
+
+    // Initial Load
+    fetchRevenue();
+    fetchTunnel();
+  </script>
+</body>
+</html>

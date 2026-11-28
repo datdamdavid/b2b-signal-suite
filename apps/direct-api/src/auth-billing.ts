@@ -15,13 +15,15 @@ export interface Env {
   STRIPE_WEBHOOK_SECRET?: string;
   RAPIDAPI_PROXY_SECRET?: string;
   ADMIN_MASTER_KEY?: string;
+  SOLANA_TREASURY_WALLET?: string;
+  SOLANA_RPC_URL?: string;
   API_KEYS?: KvLike;
   PRICING_SNAPSHOTS?: KvLike;
 }
 
 export interface ApiKeyRecord {
   key: string;
-  source: 'polar' | 'stripe' | 'admin' | 'rapidapi';
+  source: 'polar' | 'stripe' | 'admin' | 'rapidapi' | 'solana-usdc';
   active: boolean;
   customerEmail?: string;
   subscriptionId?: string;

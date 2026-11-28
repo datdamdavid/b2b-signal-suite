@@ -16,6 +16,7 @@ import {
   type Env,
 } from './auth-billing.js';
 import { handleAccountUsage, handlePolarWebhook } from './polar-webhook.js';
+import { handleSolanaUsdcVerify, renderCryptoCheckoutHtml } from './crypto-billing.js';
 import { renderLandingHtml } from './landing.js';
 import { buildLlmsTxt, buildOpenApiSpec } from './openapi.js';
 import {
@@ -112,6 +113,17 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/webhooks/polar') {
       return handlePolarWebhook(req, env);
+    }
+
+    if (req.method === 'GET' && url.pathname === '/crypto-checkout') {
+      return new Response(renderCryptoCheckoutHtml(env, url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/billing/crypto/verify') {
+      return handleSolanaUsdcVerify(req, env);
     }
 
     if (req.method === 'GET' && url.pathname === '/v1/account/usage') {

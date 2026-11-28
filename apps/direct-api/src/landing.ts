@@ -423,6 +423,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="${checkoutUrl}">Get Pro API Key — $${price}/mo</a>
+        <a class="btn btn-secondary" href="/crypto-checkout">Pay with USDC (from $1)</a>
         <a class="btn btn-secondary" href="${apifyUrl}">Pay-Per-Event on Apify Store</a>
       </div>
     </div>

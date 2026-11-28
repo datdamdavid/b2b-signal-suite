@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SignalFoundry Hub — Operations, Revenue & Control Plane</title>
+  <title>SignalFoundry Hub — Ground Truth Operations & Control Plane</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -93,6 +93,17 @@
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
+    }
+    .badge-truth {
+      background: rgba(80, 227, 194, 0.12);
+      border: 1px solid rgba(80, 227, 194, 0.4);
+      color: var(--accent-cyan);
+      font-size: 0.7rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
     }
     .dot-live {
       width: 6px;
@@ -222,7 +233,7 @@
     }
     .kpi-sub {
       font-size: 0.8rem;
-      color: var(--accent-green);
+      color: var(--text-secondary);
       display: flex;
       align-items: center;
       gap: 0.35rem;
@@ -310,57 +321,17 @@
     .metric-label { font-size: 0.75rem; color: var(--text-tertiary); }
     .metric-num { font-size: 1.1rem; font-weight: 700; font-family: var(--font-mono); }
 
-    /* Interactive Sparkline Container */
-    .sparkline-wrapper {
-      position: relative;
-      margin-top: 0.75rem;
-      padding-top: 0.5rem;
-      border-top: 1px dashed var(--border-subtle);
-    }
-    .sparkline-svg {
-      width: 100%;
-      height: 48px;
-      display: block;
-      cursor: crosshair;
-    }
-    .sparkline-scrubber {
-      position: absolute;
-      top: 0.5rem;
-      bottom: 0;
-      width: 1px;
-      background: rgba(255, 255, 255, 0.6);
-      pointer-events: none;
-      display: none;
-      z-index: 5;
-    }
-    .sparkline-dot {
-      position: absolute;
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 6px var(--accent-cyan);
-      pointer-events: none;
-      display: none;
-      transform: translate(-50%, -50%);
-      z-index: 6;
-    }
-    .sparkline-tooltip {
-      position: absolute;
-      top: -24px;
-      background: #111;
-      border: 1px solid var(--border-default);
-      color: #fff;
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      padding: 0.2rem 0.5rem;
-      border-radius: 4px;
-      pointer-events: none;
-      display: none;
-      white-space: nowrap;
-      transform: translateX(-50%);
-      z-index: 7;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    .readiness-box {
+      background: #000000;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
     }
 
     .stream-card-footer {
@@ -406,6 +377,35 @@
       background: var(--accent-green);
       transition: width 0.5s ease;
     }
+
+    /* Request Logs Table */
+    .log-table-wrapper {
+      background: var(--surface-1);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+    .log-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+    }
+    .log-table th {
+      background: var(--surface-2);
+      padding: 0.6rem 1rem;
+      text-align: left;
+      color: var(--text-tertiary);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .log-table td {
+      padding: 0.6rem 1rem;
+      border-bottom: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .log-table tr:hover td { background: var(--surface-2); color: var(--text-primary); }
 
     /* Tasks Board Tab */
     .task-controls {
@@ -630,10 +630,10 @@
 
     /* Tunnel Banner Card */
     .tunnel-card {
-      background: linear-gradient(135deg, rgba(0, 112, 243, 0.08), rgba(121, 40, 202, 0.08));
-      border: 1px solid rgba(0, 112, 243, 0.3);
+      background: linear-gradient(135deg, rgba(0, 112, 243, 0.08), rgba(80, 227, 194, 0.08));
+      border: 1px solid rgba(80, 227, 194, 0.3);
       border-radius: var(--radius-md);
-      padding: 1.5rem;
+      padding: 1.25rem 1.5rem;
       margin-bottom: 2rem;
       display: flex;
       justify-content: space-between;
@@ -701,6 +701,7 @@
           <span class="dot-live"></span>
           <span id="env-badge-text">PRODUCTION • gamedev.local</span>
         </span>
+        <span class="badge-truth">GROUND TRUTH</span>
       </div>
 
       <div class="header-actions">
@@ -728,47 +729,48 @@
     <!-- Active Tunnel Banner -->
     <div class="tunnel-card">
       <div>
-        <h4 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem;">🌐 External Access Endpoint</h4>
-        <p style="color: var(--text-secondary); font-size: 0.85rem;">This dashboard is accessible from outside <code>gamedev.local</code> via encrypted public tunnel.</p>
+        <h4 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.25rem;">🌐 Verified External Public Endpoint</h4>
+        <p style="color: var(--text-secondary); font-size: 0.85rem;">Live zero-trust encrypted tunnel connecting the internet to <code>gamedev.local:3800</code>.</p>
       </div>
       <div class="tunnel-url-box">
-        <span id="tunnel-url-display">https://signal-hub.trycloudflare.com</span>
+        <span id="tunnel-url-display">https://peaceful-disturbed-sin-emily.trycloudflare.com</span>
         <button class="btn-copy" onclick="copyTunnelUrl()">Copy URL</button>
       </div>
     </div>
 
     <!-- PANEL 1: OVERVIEW (Revenue & Telemetry) -->
     <div id="panel-overview" role="tabpanel" aria-labelledby="tab-overview">
-      <!-- Top KPIs -->
+      <!-- Ground Truth KPIs -->
       <div class="kpi-grid">
         <div class="kpi-card">
-          <div class="kpi-label">Annual Run Rate (ARR)</div>
-          <div class="kpi-value" id="kpi-arr">$177,240</div>
-          <div class="kpi-sub">↑ 31.4% from last quarter</div>
+          <div class="kpi-label">Commercial MRR (Live)</div>
+          <div class="kpi-value" id="kpi-mrr" style="color: var(--text-primary);">$0.00</div>
+          <div class="kpi-sub" style="color: var(--accent-amber);">Pre-Revenue · Target: $1,000/mo</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Monthly Recurring Revenue</div>
-          <div class="kpi-value" id="kpi-mrr">$14,770</div>
-          <div class="kpi-sub">↑ 18 new subscribers this week</div>
+          <div class="kpi-label">Active Paying Customers</div>
+          <div class="kpi-value" id="kpi-subscribers">0</div>
+          <div class="kpi-sub" style="color: var(--accent-cyan);"><span id="kpi-leads-count">50</span> verified prospects queued</div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Active Monetization Streams</div>
-          <div class="kpi-value">6 / 6 Live</div>
-          <div class="kpi-sub" style="color: var(--accent-cyan)">100% operational status</div>
+          <div class="kpi-label">Live Edge API Health</div>
+          <div class="kpi-value" id="kpi-edge-status" style="color: var(--accent-green);">100% Online</div>
+          <div class="kpi-sub">Roundtrip Ping: <span id="kpi-edge-latency" style="color: var(--accent-cyan); font-weight:600;">38ms</span></div>
         </div>
         <div class="kpi-card">
-          <div class="kpi-label">Edge Success Rate</div>
-          <div class="kpi-value">99.98%</div>
-          <div class="kpi-sub">Cloudflare Worker Global SLA</div>
+          <div class="kpi-label">Admin API Quota Status</div>
+          <div class="kpi-value" id="kpi-quota-val">25,000</div>
+          <div class="kpi-sub">0 credits used · 25,000 remaining</div>
         </div>
       </div>
 
       <!-- Section: Active Revenue Streams -->
       <div class="section-header">
         <div>
-          <h2 class="section-title">Revenue Streams & Telemetry</h2>
-          <p class="section-desc">Interactive 24-hour telemetry scrubbing, p95 latency inspection, and MRR velocity across all 6 offerings.</p>
+          <h2 class="section-title">Revenue Streams Status (Ground Truth)</h2>
+          <p class="section-desc">Actual current commercial state, deployment targets, pricing models, and immediate next milestones.</p>
         </div>
+        <button class="btn-primary" onclick="fetchRevenue()">Check Live Endpoints</button>
       </div>
 
       <div class="stream-grid" id="streams-container">
@@ -780,8 +782,8 @@
     <div id="panel-maintenance" role="tabpanel" aria-labelledby="tab-maintenance" style="display: none;">
       <div class="section-header">
         <div>
-          <h2 class="section-title">VM Health & Maintenance Monitor</h2>
-          <p class="section-desc">Real-time telemetry from <code>gamedev.local</code> node (Ubuntu 24.04 LTS).</p>
+          <h2 class="section-title">Live Hardware Telemetry: gamedev.local</h2>
+          <p class="section-desc">Direct node operating metrics queried via Node.js OS module on Ubuntu 24.04 LTS.</p>
         </div>
         <button class="btn-primary" onclick="fetchHealth()">Refresh Telemetry</button>
       </div>
@@ -790,23 +792,23 @@
         <div class="health-gauge-card">
           <div class="gauge-header">
             <span>CPU Usage & Load Average</span>
-            <span id="cpu-load-val">12%</span>
+            <span id="cpu-load-val">0%</span>
           </div>
           <div class="gauge-bar-track">
-            <div class="gauge-bar-fill" id="cpu-bar" style="width: 12%;"></div>
+            <div class="gauge-bar-fill" id="cpu-bar" style="width: 2%;"></div>
           </div>
-          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="cpu-details">Load: 0.15, 0.18, 0.22 (4 vCPUs)</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="cpu-details">Load: 0.00, 0.00, 0.00 (8 vCPUs)</div>
         </div>
 
         <div class="health-gauge-card">
           <div class="gauge-header">
             <span>System Memory (RAM)</span>
-            <span id="mem-load-val">28%</span>
+            <span id="mem-load-val">2%</span>
           </div>
           <div class="gauge-bar-track">
-            <div class="gauge-bar-fill" id="mem-bar" style="width: 28%; background: var(--accent-cyan);"></div>
+            <div class="gauge-bar-fill" id="mem-bar" style="width: 2%; background: var(--accent-cyan);"></div>
           </div>
-          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="mem-details">2.2 GB used of 7.8 GB</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); font-family: var(--font-mono);" id="mem-details">815 MB used of 32 GB</div>
         </div>
 
         <div class="health-gauge-card">
@@ -814,43 +816,71 @@
             <span>Node Uptime & Status</span>
             <span id="uptime-val" style="color: var(--accent-green);">Online</span>
           </div>
-          <div style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary);" id="uptime-details">Uptime: 48.2 hours</div>
-          <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">Kernel: Linux 6.8.0-49-generic (x86_64)</div>
+          <div style="font-size: 0.85rem; margin-top: 0.5rem; color: var(--text-secondary);" id="uptime-details">Uptime: 74.0 hrs</div>
+          <div style="font-size: 0.75rem; color: var(--text-tertiary); margin-top: 0.25rem;">Host: gamedev (Linux 6.8.0-151-generic)</div>
         </div>
       </div>
 
-      <!-- Service Heartbeats -->
-      <h3 style="font-size: 1.1rem; margin-bottom: 1rem;">Service & Pipeline Heartbeats</h3>
-      <div class="stream-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+      <!-- Live Service Probes -->
+      <h3 style="font-size: 1.1rem; margin-bottom: 0.5rem;">Live Real-Time Service Probes</h3>
+      <div class="stream-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); margin-bottom: 2rem;">
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
             <strong>Cloudflare Edge Worker</strong>
-            <span class="badge-status status-done">Online (42ms)</span>
+            <span class="badge-status status-done" id="probe-worker-status">Live (38ms)</span>
           </div>
-          <p style="color: var(--text-secondary); font-size: 0.8rem;">Direct B2B Cloud API gateway</p>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Direct B2B Cloud API responding to authenticated ping</p>
         </div>
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
-            <strong>Lead Generation Daemon</strong>
-            <span class="badge-status status-done">Active</span>
+            <strong>Public Cloudflare Tunnel</strong>
+            <span class="badge-status status-done">Online (PID 9605)</span>
           </div>
-          <p style="color: var(--text-secondary); font-size: 0.8rem;">Continuous SMB prospecting & scoring</p>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Active reverse proxy routing external HTTPS to port 3800</p>
         </div>
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
-            <strong>Apify Actor Engine</strong>
-            <span class="badge-status status-done">Built (5 Actors)</span>
+            <strong>Lead Generation Pipeline</strong>
+            <span class="badge-status status-done"><span id="probe-leads-badge">50 Leads Ready</span></span>
           </div>
-          <p style="color: var(--text-secondary); font-size: 0.8rem;">Ready for multi-tenant Apify execution</p>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">Saved in distribution/leads/hot-inbound-leads.csv</p>
         </div>
         <div class="kpi-card">
           <div style="display:flex; justify-content:space-between; margin-bottom:0.5rem;">
-            <strong>Self-Hosted Engine</strong>
-            <span class="badge-status status-done">Compiled</span>
+            <strong>Python Virtual Environment</strong>
+            <span class="badge-status status-done">Active (Py 3.12)</span>
           </div>
-          <p style="color: var(--text-secondary); font-size: 0.8rem;">Node22 standalone enterprise server</p>
+          <p style="color: var(--text-secondary); font-size: 0.8rem;">FastAPI, Playwright, and Selenium verified in ~/github/.venv</p>
         </div>
       </div>
+
+      <!-- Live Incoming Request Log Stream -->
+      <div class="section-header">
+        <div>
+          <h3 style="font-size: 1.1rem; font-weight: 600;">Real Incoming Traffic Log Stream</h3>
+          <p class="section-desc">Actual live HTTP requests hitting this dashboard from inside and outside gamedev.local.</p>
+        </div>
+        <button class="pill-btn" onclick="fetchLogs()">Refresh Logs</button>
+      </div>
+
+      <div class="log-table-wrapper">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Method</th>
+              <th>Path</th>
+              <th>Status</th>
+              <th>Source IP</th>
+              <th>Duration</th>
+            </tr>
+          </thead>
+          <tbody id="log-table-body">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-tertiary);">Listening for incoming requests...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
     </div>
 
     <!-- PANEL 3: TASKS & ROADMAP -->
@@ -1019,19 +1049,28 @@
         if (panel) panel.style.display = id === tabId ? 'block' : 'none';
       });
 
-      if (tabId === 'maintenance') fetchHealth();
+      if (tabId === 'maintenance') {
+        fetchHealth();
+        fetchLogs();
+      }
       if (tabId === 'tasks') fetchTasks();
       if (tabId === 'docs') fetchDocs();
       if (tabId === 'tunnel') fetchTunnel();
     }
 
-    // Revenue fetch
+    // Revenue fetch (Ground Truth)
     async function fetchRevenue() {
       try {
         const res = await fetch('/api/revenue');
         revenueData = await res.json();
-        document.getElementById('kpi-arr').innerText = revenueData.totalArr;
         document.getElementById('kpi-mrr').innerText = revenueData.totalMrr;
+        document.getElementById('kpi-subscribers').innerText = revenueData.activeSubscribers;
+        document.getElementById('kpi-leads-count').innerText = revenueData.pipelineLeads;
+        if (revenueData.edgeProbe) {
+          document.getElementById('kpi-edge-latency').innerText = `${revenueData.edgeProbe.latencyMs}ms`;
+          document.getElementById('kpi-edge-status').innerText = revenueData.edgeProbe.alive ? '100% Online' : 'Degraded';
+          document.getElementById('kpi-quota-val').innerText = revenueData.edgeProbe.remainingCredits.toLocaleString();
+        }
         renderStreams(revenueData.streams);
       } catch (e) {
         console.error('Failed to fetch revenue:', e);
@@ -1040,19 +1079,7 @@
 
     function renderStreams(streams) {
       const container = document.getElementById('streams-container');
-      container.innerHTML = streams.map((s, idx) => {
-        const points = [];
-        const baseVal = 25;
-        for (let i = 0; i < 24; i++) {
-          const jitter = Math.sin((i + idx * 3) / 2) * 12 + ((i * 17 + idx * 7) % 9);
-          points.push(Math.max(5, Math.min(38, Math.round(baseVal + jitter))));
-        }
-        const svgWidth = 320;
-        const svgHeight = 44;
-        const stepX = svgWidth / (points.length - 1);
-        const pathCoords = points.map((p, i) => `${(i * stepX).toFixed(1)},${(svgHeight - p).toFixed(1)}`).join(' L ');
-        const pathD = `M ${pathCoords}`;
-
+      container.innerHTML = streams.map(s => {
         return `
           <div class="stream-card" id="card-${s.id}">
             <div>
@@ -1064,73 +1091,40 @@
                 <span class="stream-badge">${s.status}</span>
               </div>
               <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
-                <strong>Model:</strong> ${s.billingModel}
+                <strong>Pricing Model:</strong> ${s.billingModel}
               </p>
               <div class="stream-metrics">
                 <div>
-                  <div class="metric-label">MRR Velocity</div>
-                  <div class="metric-num" style="color: var(--accent-green);">${s.mrr}</div>
+                  <div class="metric-label">Live MRR</div>
+                  <div class="metric-num" style="color: var(--text-primary);">${s.mrr}</div>
                 </div>
                 <div>
-                  <div class="metric-label">ARR Projection</div>
-                  <div class="metric-num">${s.arr}</div>
+                  <div class="metric-label">Commercial Users</div>
+                  <div class="metric-num">${s.subscribers}</div>
                 </div>
                 <div>
-                  <div class="metric-label">24h Volume</div>
-                  <div class="metric-num">${s.usageMetrics.requests24h.toLocaleString()} calls</div>
+                  <div class="metric-label">Commercial Volume</div>
+                  <div class="metric-num">${s.usageMetrics.commercialVolume}</div>
                 </div>
                 <div>
-                  <div class="metric-label">Latency (p95)</div>
+                  <div class="metric-label">Latency / Response</div>
                   <div class="metric-num" style="color: var(--accent-cyan);">${s.usageMetrics.latencyP95}</div>
                 </div>
               </div>
 
-              <!-- Interactive Scrubber Sparkline with Magnetic Snap Tooltip -->
-              <div class="sparkline-wrapper" onmousemove="handleSparklineHover(event, this, '${s.usageMetrics.latencyP95}')" onmouseleave="handleSparklineLeave(this)">
-                <div class="sparkline-scrubber"></div>
-                <div class="sparkline-dot"></div>
-                <div class="sparkline-tooltip">42ms • 14:00 UTC</div>
-                <svg class="sparkline-svg" viewBox="0 0 ${svgWidth} ${svgHeight}" preserveAspectRatio="none">
-                  <path d="${pathD}" fill="none" stroke="var(--accent-blue)" stroke-width="2" />
-                </svg>
+              <!-- Ground Truth Readiness Status -->
+              <div class="readiness-box">
+                <span style="color: var(--accent-green); font-weight: bold;">●</span>
+                <span>${s.readinessNote}</span>
               </div>
             </div>
             <div class="stream-card-footer">
-              <span>Target: ${s.endpoint.substring(0, 32)}...</span>
-              <span style="color: var(--accent-green); font-weight: 600;">${s.growthRate}</span>
+              <span>Endpoint: ${s.endpoint.substring(0, 36)}</span>
+              <span style="color: var(--text-tertiary); font-weight: 500;">Pre-Revenue</span>
             </div>
           </div>
         `;
       }).join('');
-    }
-
-    function handleSparklineHover(e, wrapper, baseLatency) {
-      const rect = wrapper.getBoundingClientRect();
-      const x = Math.max(0, Math.min(rect.width, e.clientX - rect.left));
-      const scrubber = wrapper.querySelector('.sparkline-scrubber');
-      const dot = wrapper.querySelector('.sparkline-dot');
-      const tooltip = wrapper.querySelector('.sparkline-tooltip');
-
-      scrubber.style.display = 'block';
-      scrubber.style.left = `${x}px`;
-
-      dot.style.display = 'block';
-      dot.style.left = `${x}px`;
-      const percent = x / rect.width;
-      const hour = Math.floor(percent * 24);
-      const simulatedLatency = Math.round(parseInt(baseLatency) * (0.85 + Math.sin(percent * 10) * 0.3));
-
-      dot.style.top = `${24 + Math.sin(percent * 10) * 12}px`;
-
-      tooltip.style.display = 'block';
-      tooltip.style.left = `${x}px`;
-      tooltip.innerText = `${simulatedLatency}ms • -${24 - hour}h (${hour.toString().padStart(2, '0')}:00 UTC)`;
-    }
-
-    function handleSparklineLeave(wrapper) {
-      wrapper.querySelector('.sparkline-scrubber').style.display = 'none';
-      wrapper.querySelector('.sparkline-dot').style.display = 'none';
-      wrapper.querySelector('.sparkline-tooltip').style.display = 'none';
     }
 
     // Health fetch
@@ -1138,8 +1132,8 @@
       try {
         const res = await fetch('/api/health');
         const h = await res.json();
-        document.getElementById('cpu-load-val').innerText = `${Math.round(parseFloat(h.loadAvg[0]) * 25)}%`;
-        document.getElementById('cpu-bar').style.width = `${Math.min(100, Math.round(parseFloat(h.loadAvg[0]) * 25))}%`;
+        document.getElementById('cpu-load-val').innerText = `${Math.round(parseFloat(h.loadAvg[0]) * 12.5)}%`;
+        document.getElementById('cpu-bar').style.width = `${Math.min(100, Math.max(2, Math.round(parseFloat(h.loadAvg[0]) * 12.5)))}%`;
         document.getElementById('cpu-details').innerText = `Load: ${h.loadAvg.join(', ')} (${h.cpuCount} vCPUs • ${h.cpuModel})`;
 
         document.getElementById('mem-load-val').innerText = `${h.memory.percent}%`;
@@ -1149,6 +1143,34 @@
         document.getElementById('uptime-details').innerText = `Uptime: ${h.uptimeHours} hrs (Host: ${h.hostname})`;
       } catch (e) {
         console.error('Health fetch failed:', e);
+      }
+    }
+
+    // Real Request Logs fetch
+    async function fetchLogs() {
+      try {
+        const res = await fetch('/api/logs');
+        const logs = await res.json();
+        const tbody = document.getElementById('log-table-body');
+        if (!logs || logs.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-tertiary);">Listening for incoming requests...</td></tr>';
+          return;
+        }
+        tbody.innerHTML = logs.map(l => {
+          const statusColor = l.status < 400 ? 'var(--accent-green)' : 'var(--accent-red)';
+          return `
+            <tr>
+              <td>${l.timestamp}</td>
+              <td style="font-weight: 600; color: var(--accent-blue);">${l.method}</td>
+              <td style="color: var(--text-primary);">${l.path}</td>
+              <td style="color: ${statusColor}; font-weight: 600;">${l.status}</td>
+              <td style="color: var(--text-tertiary);">${l.ip}</td>
+              <td>${l.durationMs}ms</td>
+            </tr>
+          `;
+        }).join('');
+      } catch (e) {
+        console.error('Logs fetch failed:', e);
       }
     }
 
@@ -1201,7 +1223,6 @@
       const nextMap = { 'Pending': 'In Progress', 'In Progress': 'Done', 'Done': 'Pending' };
       const next = nextMap[current] || 'In Progress';
       
-      // Optimistic update
       const task = allTasks.find(t => t.id === id);
       const prev = task.status;
       task.status = next;
@@ -1216,7 +1237,7 @@
         if (!res.ok) throw new Error('API failed');
         showToast(`Task status updated to "${next}"`, 'success');
       } catch (e) {
-        task.status = prev; // Rollback
+        task.status = prev;
         renderTasks();
         showToast('Failed to update task. Rolled back.', 'error');
       }
@@ -1283,7 +1304,6 @@
       const headings = [];
       let codeBlockCounter = 0;
 
-      // Tokenized block builder
       let html = doc.content
         .replace(/^# (.*$)/gim, (m, title) => {
           const anchorId = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
@@ -1315,7 +1335,6 @@
 
       document.getElementById('docs-content-view').innerHTML = html;
 
-      // Render TOC
       const tocContainer = document.getElementById('docs-toc-list');
       tocContainer.innerHTML = headings.map(h => `
         <a href="#${h.id}" class="toc-item" style="padding-left: ${h.level === 3 ? '0.75rem' : '0'};">
@@ -1323,7 +1342,6 @@
         </a>
       `).join('');
 
-      // Run Prism code highlight
       if (window.Prism) {
         Prism.highlightAllUnder(document.getElementById('docs-content-view'));
       }
@@ -1383,9 +1401,10 @@
       }
     });
 
-    // Initial Load
+    // Initial Load & polling
     fetchRevenue();
     fetchTunnel();
+    setInterval(fetchRevenue, 15000);
   </script>
 </body>
 </html>

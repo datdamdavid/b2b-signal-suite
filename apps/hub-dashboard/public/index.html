@@ -716,6 +716,7 @@
     <!-- Vercel-style Tab Bar -->
     <div class="tabs-bar" role="tablist" aria-label="Operations Navigation">
       <button class="tab-item" role="tab" id="tab-overview" aria-selected="true" onclick="switchTab('overview')">Overview</button>
+      <button class="tab-item" role="tab" id="tab-crypto" aria-selected="false" onclick="switchTab('crypto')">Crypto &amp; Trading</button>
       <button class="tab-item" role="tab" id="tab-maintenance" aria-selected="false" onclick="switchTab('maintenance')">System & Maintenance</button>
       <button class="tab-item" role="tab" id="tab-tasks" aria-selected="false" onclick="switchTab('tasks')">Tasks & Roadmap</button>
       <button class="tab-item" role="tab" id="tab-docs" aria-selected="false" onclick="switchTab('docs')">Documentation & Guides</button>
@@ -776,6 +777,136 @@
 
       <div class="stream-grid" id="streams-container">
         <!-- Rendered via JS -->
+      </div>
+    </div>
+
+    <!-- PANEL: CRYPTO & TRADING -->
+    <div id="panel-crypto" role="tabpanel" aria-labelledby="tab-crypto" style="display: none;">
+      <div class="section-header">
+        <div>
+          <h2 class="section-title">Crypto Treasury, Trading &amp; Bounties</h2>
+          <p class="section-desc">Live Solana mainnet treasury balances, CCXT Dual-Regime paper trader state, and active Superteam Earn bounty submissions.</p>
+        </div>
+        <button class="btn-primary" onclick="fetchCryptoStatus(true)">Refresh Live Data</button>
+      </div>
+
+      <!-- Solana Treasury Wallet Banner -->
+      <div class="tunnel-card" style="background: linear-gradient(135deg, rgba(121, 40, 202, 0.10), rgba(0, 229, 153, 0.08)); border-color: rgba(121, 40, 202, 0.35);">
+        <div>
+          <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.25rem;">
+            <h4 style="font-size: 1.05rem; font-weight: 600;">Solana Mainnet Treasury Wallet</h4>
+            <span class="badge-status status-done" id="crypto-rpc-status" style="cursor: default;">Checking RPC...</span>
+          </div>
+          <p style="color: var(--text-secondary); font-size: 0.85rem;">
+            Direct JSON-RPC balance monitor for native SOL and SPL USDC (<code>EPjFWdd5...TDt1v</code>).
+          </p>
+        </div>
+        <div class="tunnel-url-box">
+          <span id="crypto-wallet-address">FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX</span>
+          <button class="btn-copy" onclick="copyWalletAddress()">Copy Address</button>
+        </div>
+      </div>
+
+      <!-- Top Crypto KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Live SOL Balance</div>
+          <div class="kpi-value" id="crypto-sol-balance" style="color: var(--accent-cyan);">-- SOL</div>
+          <div class="kpi-sub" id="crypto-sol-sub">Solana Mainnet-Beta</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Live USDC Balance</div>
+          <div class="kpi-value" id="crypto-usdc-balance" style="color: var(--accent-green);">-- USDC</div>
+          <div class="kpi-sub">SPL Mint: EPjFWdd5...TDt1v</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Paper Trader Cash (USD)</div>
+          <div class="kpi-value" id="crypto-paper-cash" style="color: var(--text-primary);">$--</div>
+          <div class="kpi-sub" id="crypto-paper-meta">Mode: PAPER · Start Equity: $--</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Submitted Bounties</div>
+          <div class="kpi-value" id="crypto-bounties-total" style="color: var(--accent-amber);">750 USDC</div>
+          <div class="kpi-sub" id="crypto-bounties-sub">2 submissions on Superteam Earn</div>
+        </div>
+      </div>
+
+      <!-- CCXT Dual-Regime Paper Trader Section -->
+      <div class="section-header" style="margin-top: 1.5rem;">
+        <div>
+          <h3 class="section-title" style="font-size: 1.1rem;">CCXT Dual-Regime Paper Trader</h3>
+          <p class="section-desc">Live portfolio state read from <code>/home/david/projects/crypto-trader/state/paper_portfolio.json</code>.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem;">
+          <span class="badge-status status-progress" id="crypto-paper-mode-badge" style="cursor: default;">PAPER</span>
+          <span class="badge-status status-done" id="crypto-paper-halt-badge" style="cursor: default;">ACTIVE</span>
+          <span style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary);">Realized PnL: <strong id="crypto-paper-pnl">$0.00</strong></span>
+        </div>
+      </div>
+
+      <!-- Open Positions Table -->
+      <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Open Positions (<span id="crypto-open-count">0</span>)</h4>
+      <div class="log-table-wrapper" style="margin-top: 0; margin-bottom: 1.5rem;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Qty</th>
+              <th>Entry Price</th>
+              <th>Stop Price</th>
+              <th>Target Price</th>
+              <th>Notional (USD)</th>
+              <th>Opened At</th>
+            </tr>
+          </thead>
+          <tbody id="crypto-open-positions-body">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-tertiary);">Loading open positions...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Closed Trades Table -->
+      <h4 style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 0.5rem; font-weight: 600;">Closed Trades (<span id="crypto-closed-count">0</span>)</h4>
+      <div class="log-table-wrapper" style="margin-top: 0; margin-bottom: 2rem;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>Entry Price</th>
+              <th>Exit Price</th>
+              <th>Realized PnL</th>
+              <th>Exit Reason</th>
+              <th>Closed At</th>
+            </tr>
+          </thead>
+          <tbody id="crypto-closed-trades-body">
+            <tr><td colspan="6" style="text-align: center; color: var(--text-tertiary);">Loading closed trades...</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Active Superteam Earn Bounties Tracker -->
+      <div class="section-header">
+        <div>
+          <h3 class="section-title" style="font-size: 1.1rem;">Active Superteam Earn Bounties</h3>
+          <p class="section-desc">Submitted Web3/AI bounties awaiting judging and USDC payout to the Solana treasury wallet.</p>
+        </div>
+      </div>
+
+      <div class="log-table-wrapper" style="margin-top: 0; margin-bottom: 2rem;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Bounty</th>
+              <th>Platform</th>
+              <th>Reward</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="crypto-bounties-body">
+            <tr><td colspan="4" style="text-align: center; color: var(--text-tertiary);">Loading bounties...</td></tr>
+          </tbody>
+        </table>
       </div>
     </div>
 
@@ -1085,7 +1216,7 @@
       document.querySelectorAll('.tab-item').forEach(btn => {
         btn.setAttribute('aria-selected', btn.id === `tab-${tabId}` ? 'true' : 'false');
       });
-      ['overview', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].forEach(id => {
+      ['overview', 'crypto', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].forEach(id => {
         const panel = document.getElementById(`panel-${id}`);
         if (panel) panel.style.display = id === tabId ? 'block' : 'none';
       });
@@ -1096,6 +1227,7 @@
           frame.src = frame.getAttribute('data-src');
         }
       }
+      if (tabId === 'crypto') fetchCryptoStatus();
       if (tabId === 'maintenance') {
         fetchHealth();
         fetchLogs();
@@ -1433,10 +1565,132 @@
       showToast('Copied Public Tunnel URL to clipboard', 'success');
     }
 
+    // Crypto & Trading fetch
+    async function fetchCryptoStatus(notify = false) {
+      try {
+        const res = await fetch('/api/crypto-status');
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        // Wallet
+        const w = data.wallet || {};
+        document.getElementById('crypto-wallet-address').innerText = w.address || 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
+        const solText = typeof w.solBalance === 'number' ? `${w.solBalance.toFixed(4)} SOL` : 'N/A';
+        const usdcText = typeof w.usdcBalance === 'number' ? `${w.usdcBalance.toFixed(2)} USDC` : 'N/A';
+        document.getElementById('crypto-sol-balance').innerText = solText;
+        document.getElementById('crypto-usdc-balance').innerText = usdcText;
+
+        const rpcBadge = document.getElementById('crypto-rpc-status');
+        if (w.rpcStatus === 'live' || w.rpcStatus === 'cached') {
+          rpcBadge.className = 'badge-status status-done';
+          rpcBadge.innerText = w.rpcStatus === 'live' ? 'RPC LIVE' : 'RPC CACHED';
+          document.getElementById('crypto-sol-sub').innerText = w.lastUpdated
+            ? `Updated ${new Date(w.lastUpdated).toLocaleTimeString()}`
+            : 'Solana Mainnet-Beta';
+        } else {
+          rpcBadge.className = 'badge-status status-pending';
+          rpcBadge.innerText = w.rpcStatus === 'rate_limited' ? 'RPC RATE-LIMITED' : 'RPC FALLBACK';
+          document.getElementById('crypto-sol-sub').innerText = w.error || 'Public RPC fallback active';
+        }
+
+        // Paper Trader
+        const pt = data.paperTrader || {};
+        document.getElementById('crypto-paper-cash').innerText = `$${Number(pt.cashUsd || 0).toFixed(2)}`;
+        document.getElementById('crypto-paper-meta').innerText = `Mode: ${pt.mode || 'PAPER'} · Start Equity: $${Number(pt.startOfDayEquityUsd || 0).toFixed(2)}${pt.dayKey ? ` (${pt.dayKey})` : ''}`;
+        document.getElementById('crypto-paper-mode-badge').innerText = pt.mode || 'PAPER';
+
+        const haltBadge = document.getElementById('crypto-paper-halt-badge');
+        if (pt.halted) {
+          haltBadge.className = 'badge-status status-pending';
+          haltBadge.innerText = 'HALTED';
+        } else {
+          haltBadge.className = 'badge-status status-done';
+          haltBadge.innerText = 'ACTIVE';
+        }
+
+        const pnlVal = Number(pt.realizedPnlUsd || 0);
+        const pnlEl = document.getElementById('crypto-paper-pnl');
+        pnlEl.innerText = `${pnlVal >= 0 ? '+' : ''}$${pnlVal.toFixed(2)}`;
+        pnlEl.style.color = pnlVal >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+
+        // Open Positions
+        const openPositions = Array.isArray(pt.openPositions) ? pt.openPositions : [];
+        document.getElementById('crypto-open-count').innerText = openPositions.length;
+        const openBody = document.getElementById('crypto-open-positions-body');
+        if (openPositions.length === 0) {
+          openBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-tertiary);">No open positions</td></tr>';
+        } else {
+          openBody.innerHTML = openPositions.map(p => `
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary);">${escapeHtml(String(p.symbol))}</td>
+              <td>${Number(p.qty).toFixed(4)}</td>
+              <td>$${Number(p.entryPrice).toFixed(2)}</td>
+              <td style="color: var(--accent-red);">$${Number(p.stopPrice).toFixed(2)}</td>
+              <td style="color: var(--accent-green);">$${Number(p.targetPrice).toFixed(2)}</td>
+              <td style="color: var(--accent-cyan);">$${Number(p.notionalUsd).toFixed(2)}</td>
+              <td style="color: var(--text-tertiary);">${p.openedAt ? new Date(p.openedAt).toLocaleString() : '—'}</td>
+            </tr>
+          `).join('');
+        }
+
+        // Closed Trades
+        const closedTrades = Array.isArray(pt.closedTrades) ? pt.closedTrades : [];
+        document.getElementById('crypto-closed-count').innerText = closedTrades.length;
+        const closedBody = document.getElementById('crypto-closed-trades-body');
+        if (closedTrades.length === 0) {
+          closedBody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-tertiary);">No closed trades yet</td></tr>';
+        } else {
+          closedBody.innerHTML = closedTrades.map(t => {
+            const pnl = Number(t.pnlUsd || 0);
+            const pnlColor = pnl >= 0 ? 'var(--accent-green)' : 'var(--accent-red)';
+            return `
+              <tr>
+                <td style="font-weight: 600; color: var(--text-primary);">${escapeHtml(String(t.symbol))}</td>
+                <td>$${Number(t.entryPrice).toFixed(2)}</td>
+                <td>$${Number(t.exitPrice).toFixed(2)}</td>
+                <td style="color: ${pnlColor}; font-weight: 600;">${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)}</td>
+                <td>${escapeHtml(String(t.reason || '—'))}</td>
+                <td style="color: var(--text-tertiary);">${t.closedAt ? new Date(t.closedAt).toLocaleString() : '—'}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Bounties
+        const bounties = data.bounties || { items: [], totalSubmittedUsd: 0, submittedCount: 0 };
+        document.getElementById('crypto-bounties-total').innerText = `${bounties.totalSubmittedUsd || 0} USDC`;
+        document.getElementById('crypto-bounties-sub').innerText = `${bounties.submittedCount || 0} submissions on ${bounties.platform || 'Superteam Earn'}`;
+        const bountiesBody = document.getElementById('crypto-bounties-body');
+        if (!bounties.items || bounties.items.length === 0) {
+          bountiesBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-tertiary);">No active bounties tracked</td></tr>';
+        } else {
+          bountiesBody.innerHTML = bounties.items.map(b => `
+            <tr>
+              <td style="font-weight: 600; color: var(--text-primary);">${escapeHtml(String(b.title))}</td>
+              <td>${escapeHtml(String(b.platform))}</td>
+              <td style="color: var(--accent-green); font-weight: 600;">${b.rewardUsd} ${escapeHtml(String(b.currency || 'USDC'))}</td>
+              <td><span class="badge-status status-progress" style="cursor: default;">${escapeHtml(String(b.status))}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        if (notify) showToast('Crypto & Trading telemetry refreshed', 'success');
+      } catch (e) {
+        console.error('Failed to fetch crypto status:', e);
+        if (notify) showToast('Failed to refresh Crypto & Trading status', 'error');
+      }
+    }
+
+    function copyWalletAddress() {
+      const addr = document.getElementById('crypto-wallet-address').innerText;
+      navigator.clipboard.writeText(addr);
+      showToast('Copied Solana Treasury address to clipboard', 'success');
+    }
+
     // Command palette shortcut
     function openCmdPalette() {
-      const target = prompt('Quick Jump: type "overview", "maintenance", "tasks", "docs", "tunnel", or "ide":');
-      if (target && ['overview', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].includes(target.toLowerCase())) {
+      const target = prompt('Quick Jump: type "overview", "crypto", "maintenance", "tasks", "docs", "tunnel", or "ide":');
+      if (target && ['overview', 'crypto', 'maintenance', 'tasks', 'docs', 'tunnel', 'ide'].includes(target.toLowerCase())) {
         switchTab(target.toLowerCase());
       }
     }

@@ -17,6 +17,260 @@ const PUBLIC_DIR = path.resolve(__dirname, '../public');
 const ADMIN_API_KEY = 'sf_admin_1c0765dbe3715abe6b87a137891c137f31ff5c75';
 const EDGE_API_BASE = 'https://signal-suite-api.signalfoundry-labs.workers.dev';
 
+// Solana Treasury & Paper Trading Config
+const SOLANA_RPC_URL = 'https://api.mainnet-beta.solana.com';
+const SOLANA_WALLET = 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
+const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
+const PAPER_PORTFOLIO_PATH = '/home/david/projects/crypto-trader/state/paper_portfolio.json';
+
+interface SolanaBalanceCache {
+  solBalance: number | null;
+  usdcBalance: number | null;
+  lastFetchedMs: number;
+  lastUpdated: string | null;
+}
+
+const solanaBalanceCache: SolanaBalanceCache = {
+  solBalance: null,
+  usdcBalance: null,
+  lastFetchedMs: 0,
+  lastUpdated: null
+};
+
+async function fetchSolanaTreasuryBalances() {
+  const now = Date.now();
+  const CACHE_TTL_MS = 30_000;
+
+  if (solanaBalanceCache.lastUpdated && now - solanaBalanceCache.lastFetchedMs < CACHE_TTL_MS) {
+    return {
+      network: 'solana-mainnet-beta',
+      address: SOLANA_WALLET,
+      usdcMint: SOLANA_USDC_MINT,
+      solBalance: solanaBalanceCache.solBalance,
+      usdcBalance: solanaBalanceCache.usdcBalance,
+      rpcStatus: 'cached',
+      rpcEndpoint: SOLANA_RPC_URL,
+      lastUpdated: solanaBalanceCache.lastUpdated
+    };
+  }
+
+  try {
+    const [solRes, usdcRes] = await Promise.all([
+      fetch(SOLANA_RPC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'getBalance',
+          params: [SOLANA_WALLET]
+        }),
+        signal: AbortSignal.timeout(7000)
+      }),
+      fetch(SOLANA_RPC_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 2,
+          method: 'getTokenAccountsByOwner',
+          params: [
+            SOLANA_WALLET,
+            { mint: SOLANA_USDC_MINT },
+            { encoding: 'jsonParsed' }
+          ]
+        }),
+        signal: AbortSignal.timeout(7000)
+      })
+    ]);
+
+    if (solRes.status === 429 || usdcRes.status === 429) {
+      return {
+        network: 'solana-mainnet-beta',
+        address: SOLANA_WALLET,
+        usdcMint: SOLANA_USDC_MINT,
+        solBalance: solanaBalanceCache.solBalance,
+        usdcBalance: solanaBalanceCache.usdcBalance,
+        rpcStatus: 'rate_limited',
+        rpcEndpoint: SOLANA_RPC_URL,
+        lastUpdated: solanaBalanceCache.lastUpdated,
+        error: 'Solana public RPC rate-limited (HTTP 429); returning fallback balance'
+      };
+    }
+
+    if (!solRes.ok || !usdcRes.ok) {
+      throw new Error(`RPC HTTP error: SOL=${solRes.status}, USDC=${usdcRes.status}`);
+    }
+
+    const solJson = await solRes.json() as any;
+    const usdcJson = await usdcRes.json() as any;
+
+    if (solJson.error || usdcJson.error) {
+      const msg = solJson.error?.message || usdcJson.error?.message || 'Unknown Solana RPC error';
+      const isRateLimit = /429|too many requests|rate limit/i.test(msg);
+      return {
+        network: 'solana-mainnet-beta',
+        address: SOLANA_WALLET,
+        usdcMint: SOLANA_USDC_MINT,
+        solBalance: solanaBalanceCache.solBalance,
+        usdcBalance: solanaBalanceCache.usdcBalance,
+        rpcStatus: isRateLimit ? 'rate_limited' : 'error',
+        rpcEndpoint: SOLANA_RPC_URL,
+        lastUpdated: solanaBalanceCache.lastUpdated,
+        error: msg
+      };
+    }
+
+    const lamports = solJson?.result?.value ?? 0;
+    const solBalance = Number((lamports / 1e9).toFixed(6));
+
+    const tokenAccounts = Array.isArray(usdcJson?.result?.value) ? usdcJson.result.value : [];
+    const usdcTotal = tokenAccounts.reduce((sum: number, acc: any) => {
+      const uiAmount = acc?.account?.data?.parsed?.info?.tokenAmount?.uiAmount;
+      return sum + (typeof uiAmount === 'number' ? uiAmount : 0);
+    }, 0);
+    const usdcBalance = Number(usdcTotal.toFixed(6));
+
+    const updatedAt = new Date().toISOString();
+    solanaBalanceCache.solBalance = solBalance;
+    solanaBalanceCache.usdcBalance = usdcBalance;
+    solanaBalanceCache.lastFetchedMs = now;
+    solanaBalanceCache.lastUpdated = updatedAt;
+
+    return {
+      network: 'solana-mainnet-beta',
+      address: SOLANA_WALLET,
+      usdcMint: SOLANA_USDC_MINT,
+      solBalance,
+      usdcBalance,
+      rpcStatus: 'live',
+      rpcEndpoint: SOLANA_RPC_URL,
+      lastUpdated: updatedAt
+    };
+  } catch (err: any) {
+    return {
+      network: 'solana-mainnet-beta',
+      address: SOLANA_WALLET,
+      usdcMint: SOLANA_USDC_MINT,
+      solBalance: solanaBalanceCache.solBalance,
+      usdcBalance: solanaBalanceCache.usdcBalance,
+      rpcStatus: 'error',
+      rpcEndpoint: SOLANA_RPC_URL,
+      lastUpdated: solanaBalanceCache.lastUpdated,
+      error: err?.message || 'Failed to query Solana RPC'
+    };
+  }
+}
+
+function getPaperPortfolioState() {
+  if (!fs.existsSync(PAPER_PORTFOLIO_PATH)) {
+    return {
+      available: false,
+      stateFile: PAPER_PORTFOLIO_PATH,
+      mode: 'UNKNOWN',
+      cashUsd: 0,
+      startOfDayEquityUsd: 0,
+      dayKey: null,
+      halted: false,
+      openPositions: [],
+      closedTrades: [],
+      realizedPnlUsd: 0
+    };
+  }
+
+  try {
+    const raw = JSON.parse(fs.readFileSync(PAPER_PORTFOLIO_PATH, 'utf-8')) as any;
+    const positionsObj = raw.positions && typeof raw.positions === 'object' ? raw.positions : {};
+    const openPositions = Object.values(positionsObj).map((p: any) => ({
+      symbol: p.symbol || 'UNKNOWN',
+      qty: Number(p.qty || 0),
+      entryPrice: Number(p.entryPrice || 0),
+      stopPrice: Number(p.stopPrice || 0),
+      targetPrice: Number(p.targetPrice || 0),
+      openedAt: p.openedAt || null,
+      notionalUsd: Number(((p.qty || 0) * (p.entryPrice || 0)).toFixed(2))
+    }));
+
+    const closedTrades = Array.isArray(raw.closedTrades)
+      ? raw.closedTrades.map((t: any) => ({
+          symbol: t.symbol || 'UNKNOWN',
+          entryPrice: Number(t.entryPrice || 0),
+          exitPrice: Number(t.exitPrice || 0),
+          pnlUsd: Number(t.pnlUsd || 0),
+          reason: t.reason || '',
+          closedAt: t.closedAt || null
+        }))
+      : [];
+
+    const realizedPnlUsd = Number(
+      closedTrades.reduce((sum: number, t: any) => sum + (t.pnlUsd || 0), 0).toFixed(4)
+    );
+
+    return {
+      available: true,
+      stateFile: PAPER_PORTFOLIO_PATH,
+      mode: raw.mode || 'PAPER',
+      cashUsd: Number(raw.cashUsd || 0),
+      startOfDayEquityUsd: Number(raw.startOfDayEquityUsd || 0),
+      dayKey: raw.dayKey || null,
+      halted: Boolean(raw.halted),
+      openPositions,
+      closedTrades,
+      realizedPnlUsd
+    };
+  } catch (err: any) {
+    return {
+      available: false,
+      stateFile: PAPER_PORTFOLIO_PATH,
+      mode: 'ERROR',
+      cashUsd: 0,
+      startOfDayEquityUsd: 0,
+      dayKey: null,
+      halted: false,
+      openPositions: [],
+      closedTrades: [],
+      realizedPnlUsd: 0,
+      error: err?.message || 'Failed to parse paper_portfolio.json'
+    };
+  }
+}
+
+function getSuperteamBountiesSummary() {
+  const items = [
+    {
+      id: 'superteam-anna-ai',
+      title: 'Anna AI',
+      platform: 'Superteam Earn',
+      rewardUsd: 250,
+      currency: 'USDC',
+      status: 'Submitted'
+    },
+    {
+      id: 'superteam-tokenpocket',
+      title: 'TokenPocket (10 Winners)',
+      platform: 'Superteam Earn',
+      rewardUsd: 500,
+      currency: 'USDC',
+      status: 'Submitted'
+    },
+    {
+      id: 'superteam-capsgame',
+      title: 'CapsGame Review (5 Winners)',
+      platform: 'Superteam Earn',
+      rewardUsd: 500,
+      currency: 'USDC',
+      status: 'Submitted'
+    }
+  ];
+
+  return {
+    platform: 'Superteam Earn',
+    submittedCount: items.length,
+    totalSubmittedUsd: items.reduce((sum, b) => sum + b.rewardUsd, 0),
+    items
+  };
+}
+
 // In-memory tasks store with persistence to JSON
 const TASKS_FILE = path.resolve(__dirname, '../tasks_store.json');
 let tasksList = [
@@ -399,6 +653,20 @@ const server = http.createServer(async (req, res) => {
   if (pathname === '/api/revenue') {
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify(getGroundTruthRevenue()));
+    return;
+  }
+
+  if (pathname === '/api/crypto-status' && req.method === 'GET') {
+    const wallet = await fetchSolanaTreasuryBalances();
+    const paperTrader = getPaperPortfolioState();
+    const bounties = getSuperteamBountiesSummary();
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({
+      timestamp: new Date().toISOString(),
+      wallet,
+      paperTrader,
+      bounties
+    }));
     return;
   }
 

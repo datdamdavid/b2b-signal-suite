@@ -429,3 +429,24 @@ describe('Product #4: AI-Search (GEO) & llms.txt Auditor', () => {
     expect(audit.agencyPitchAngles.length).toBeGreaterThan(0);
   });
 });
+
+describe('Crypto Checkout: Solana Pay Deep Links & QR Codes', () => {
+  it('renders /crypto-checkout with 1 USDC and 29 USDC Solana Pay URIs and inline QR SVGs', async () => {
+    const req = new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/crypto-checkout');
+    const env: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+    };
+    const res = await worker.fetch(req, env);
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain(
+      'solana:FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX?amount=1&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=SignalFoundry%20API&message=1000%20API%20Credits'
+    );
+    expect(html).toContain(
+      'solana:FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX?amount=29&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=SignalFoundry%20API&message=25000%20API%20Credits'
+    );
+    expect(html).toContain('aria-label="Solana Pay QR Code for 1 USDC Starter Pack"');
+    expect(html).toContain('aria-label="Solana Pay QR Code for 29 USDC Pro Pack"');
+    expect((html.match(/<svg /g) ?? []).length).toBe(2);
+  });
+});

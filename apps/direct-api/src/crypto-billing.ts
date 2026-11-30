@@ -1,8 +1,18 @@
 import type { ApiKeyRecord, Env } from './auth-billing.js';
+import { renderQrSvg } from './qr-svg.js';
 
 export const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const DEFAULT_SOLANA_TREASURY = 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
 const DEFAULT_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
+
+export function buildSolanaPayUri(
+  treasury: string,
+  amountUsdc: number,
+  label: string,
+  message: string
+): string {
+  return `solana:${treasury}?amount=${amountUsdc}&spl-token=${SOLANA_USDC_MINT}&label=${encodeURIComponent(label)}&message=${encodeURIComponent(message)}`;
+}
 
 interface TokenBalanceEntry {
   accountIndex: number;
@@ -168,6 +178,17 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   const brand = env.PUBLIC_BRAND_NAME || 'SignalFoundry API';
   const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
 
+  const starterUri = buildSolanaPayUri(treasury, 1, brand, '1000 API Credits');
+  const proUri = buildSolanaPayUri(treasury, 29, brand, '25000 API Credits');
+  const starterQrSvg = renderQrSvg(starterUri, {
+    pixelSize: 184,
+    label: 'Solana Pay QR Code for 1 USDC Starter Pack',
+  });
+  const proQrSvg = renderQrSvg(proUri, {
+    pixelSize: 184,
+    label: 'Solana Pay QR Code for 29 USDC Pro Pack',
+  });
+
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -176,14 +197,23 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   <title>Pay with USDC (Solana) — ${brand}</title>
   <style>
     body { margin:0; background:#090b10; color:#eef2f7; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:2rem 1rem; }
-    .wrap { max-width:680px; margin:0 auto; background:#111520; border:1px solid #242b3d; border-radius:14px; padding:2rem; }
-    h1 { font-size:1.6rem; margin:0 0 0.5rem; }
+    .wrap { max-width:740px; margin:0 auto; background:#111520; border:1px solid #242b3d; border-radius:16px; padding:2rem; }
+    h1 { font-size:1.65rem; margin:0 0 0.5rem; }
     p { color:#9aa6bd; line-height:1.6; }
-    .tiers { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin:1.25rem 0; }
-    .tier { background:#0b0e16; border:1px solid #253047; border-radius:10px; padding:1rem; }
-    .tier h3 { margin:0 0 0.35rem; font-size:1rem; color:#38bdf8; }
-    .tier .price { font-size:1.4rem; font-weight:700; color:#fff; }
-    .box { background:#06080d; border:1px solid #28334a; border-radius:8px; padding:0.9rem; font-family:monospace; word-break:break-all; color:#34d399; margin:0.75rem 0; }
+    .badge { display:inline-block; font-size:0.75rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#14f195; background:rgba(20,241,149,0.1); border:1px solid rgba(20,241,149,0.3); padding:0.25rem 0.6rem; border-radius:999px; margin-bottom:0.75rem; }
+    .tiers { display:grid; grid-template-columns:1fr 1fr; gap:1.15rem; margin:1.35rem 0; }
+    @media (max-width: 640px) { .tiers { grid-template-columns:1fr; } }
+    .tier { background:#0b0e16; border:1px solid #253047; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
+    .tier.featured { border-color:#14f195; box-shadow:0 0 0 1px rgba(20,241,149,0.18); }
+    .tier h3 { margin:0 0 0.25rem; font-size:1rem; color:#38bdf8; }
+    .tier .price { font-size:1.5rem; font-weight:800; color:#fff; }
+    .tier .desc { font-size:0.84rem; margin:0.3rem 0 0.85rem; color:#9aa6bd; }
+    .qr-card { background:#fff; padding:10px; border-radius:10px; display:inline-flex; align-items:center; justify-content:center; margin-bottom:0.85rem; }
+    .qr-card svg { display:block; width:184px; height:184px; }
+    .pay-btn { display:inline-block; width:100%; box-sizing:border-box; text-align:center; text-decoration:none; padding:0.72rem 0.9rem; border-radius:8px; font-weight:700; font-size:0.9rem; background:linear-gradient(135deg,#14f195,#9945ff); color:#050810; transition:opacity 0.15s ease; }
+    .pay-btn:hover { opacity:0.92; }
+    .wallet-hint { font-size:0.76rem; color:#7c8aa5; margin-top:0.5rem; }
+    .box { background:#06080d; border:1px solid #28334a; border-radius:8px; padding:0.9rem; font-family:monospace; word-break:break-all; color:#34d399; margin:0.65rem 0; font-size:0.88rem; }
     label { display:block; font-size:0.85rem; color:#cbd5e1; margin-top:1rem; margin-bottom:0.35rem; }
     input { width:100%; box-sizing:border-box; padding:0.7rem 0.85rem; background:#06080d; border:1px solid #2e3b55; border-radius:8px; color:#fff; font-family:monospace; }
     button { margin-top:1rem; width:100%; padding:0.8rem 1rem; background:#0ea5e9; color:#041018; font-weight:700; border:none; border-radius:8px; cursor:pointer; font-size:0.95rem; }
@@ -194,27 +224,34 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
 </head>
 <body>
   <div class="wrap">
+    <span class="badge">Solana Pay · Instant USDC Provisioning</span>
     <h1>Pay with USDC on Solana</h1>
-    <p>Zero card fees, instant on-chain verification, and automatic API key provisioning for <strong>${brand}</strong>.</p>
+    <p>Zero card fees, zero KYC, instant on-chain verification, and automatic API key provisioning for <strong>${brand}</strong>. Scan a Solana Pay QR code or tap directly with Phantom / Solflare.</p>
 
     <div class="tiers">
-      <div class="tier">
+      <div class="tier featured">
         <h3>Starter Micro-Pack</h3>
         <div class="price">1 USDC</div>
-        <p style="font-size:0.85rem;margin:0.35rem 0 0;">1,000 API credits (great for agents &amp; quick tests)</p>
+        <p class="desc">1,000 API credits — ideal for AI agents &amp; quick tests</p>
+        <div class="qr-card">${starterQrSvg}</div>
+        <a class="pay-btn" id="solana-pay-starter" href="${starterUri}">Pay 1 USDC with Solana Pay</a>
+        <div class="wallet-hint">Scan or tap in Phantom, Solflare &amp; Backpack</div>
       </div>
       <div class="tier">
         <h3>Pro Monthly Pack</h3>
         <div class="price">29 USDC</div>
-        <p style="font-size:0.85rem;margin:0.35rem 0 0;">25,000 API credits across all 6 endpoints</p>
+        <p class="desc">25,000 API credits across all 6 B2B signal endpoints</p>
+        <div class="qr-card">${proQrSvg}</div>
+        <a class="pay-btn" id="solana-pay-pro" href="${proUri}">Pay 29 USDC with Solana Pay</a>
+        <div class="wallet-hint">Scan or tap in Phantom, Solflare &amp; Backpack</div>
       </div>
     </div>
 
-    <div style="font-size:0.85rem;color:#cbd5e1;margin-top:1rem;"><strong>Step 1:</strong> Send USDC (Solana SPL) to this address:</div>
+    <div style="font-size:0.85rem;color:#cbd5e1;margin-top:1rem;"><strong>Step 1 (Manual Transfer Option):</strong> Or send USDC (Solana SPL) directly to this treasury address:</div>
     <div class="box" id="wallet">${treasury}</div>
     <button type="button" style="background:#1e293b;color:#e2e8f0;margin-top:0.25rem;" onclick="navigator.clipboard.writeText('${treasury}'); this.innerText='Copied Wallet Address ✓';">Copy Solana Address</button>
 
-    <div style="font-size:0.85rem;color:#cbd5e1;margin-top:1.25rem;"><strong>Step 2:</strong> Paste your confirmed Solana transaction signature:</div>
+    <div style="font-size:0.85rem;color:#cbd5e1;margin-top:1.25rem;"><strong>Step 2:</strong> Paste your confirmed Solana transaction signature to mint your API key instantly:</div>
     <label for="sig">Solana Tx Signature</label>
     <input id="sig" placeholder="e.g. 5xK9..." />
     <label for="email">Optional Email (for receipts)</label>

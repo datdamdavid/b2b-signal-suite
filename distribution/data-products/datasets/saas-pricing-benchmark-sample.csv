@@ -1,4 +1,4 @@
 companyUrl,planName,monthlyPriceUsd,annualPriceUsd,currency,billingModel,isFreeTier,hasFreeTrial,featureCount,sampleFeatures,fingerprint,extractedAt
-https://linear.app/pricing,Free,0,,USD,free,,false,6,Unlimited members; 2 teams; 250 issues; Agent platform,07f6e770,2026-11-27T15:38:26.011Z
-https://linear.app/pricing,Basic,10,,USD,per_seat,,false,5,All Free features +; 5 teams; Unlimited issues; Unlimited file uploads,07f6e770,2026-11-27T15:38:26.011Z
-https://linear.app/pricing,Business,16,,USD,per_seat,,false,8,All Basic features +; Unlimited teams; Private teams and guests; Triage Intelligence,07f6e770,2026-11-27T15:38:26.011Z
+https://linear.app/pricing,Free,0,,USD,free,,false,6,Unlimited members; 2 teams; 250 issues; Agent platform,07f6e770,2026-11-30T18:23:59.526Z
+https://linear.app/pricing,Basic,10,,USD,per_seat,,false,5,All Free features +; 5 teams; Unlimited issues; Unlimited file uploads,07f6e770,2026-11-30T18:23:59.526Z
+https://linear.app/pricing,Business,16,,USD,per_seat,,false,8,All Basic features +; Unlimited teams; Private teams and guests; Triage Intelligence,07f6e770,2026-11-30T18:23:59.526Z

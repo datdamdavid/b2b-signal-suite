@@ -908,6 +908,37 @@
           </tbody>
         </table>
       </div>
+
+      <!-- Fresh Opportunities Radar Card -->
+      <div class="section-header" style="margin-top: 1.5rem;">
+        <div>
+          <h3 class="section-title" style="font-size: 1.1rem;">Fresh Opportunities Radar</h3>
+          <p class="section-desc" id="crypto-radar-meta">Autonomous $0-upfront bounty scanner (Superteam Earn + GitHub + Slipway) · Refreshes every 4h via <code>bounty-radar.timer</code>.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap;">
+          <span class="badge-status status-done" id="crypto-radar-count-badge" style="cursor: default;">0 Fresh</span>
+          <span class="badge-status status-progress" id="crypto-slipway-badge" style="cursor: default;">Slipway: Checking...</span>
+        </div>
+      </div>
+
+      <div class="log-table-wrapper" style="margin-top: 0; margin-bottom: 2rem;">
+        <table class="log-table">
+          <thead>
+            <tr>
+              <th>Score</th>
+              <th>Source</th>
+              <th>Opportunity</th>
+              <th>Sponsor / Repo</th>
+              <th>Reward</th>
+              <th>Competition</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="crypto-radar-body">
+            <tr><td colspan="7" style="text-align: center; color: var(--text-tertiary);">Loading live bounty radar...</td></tr>
+          </tbody>
+        </table>
+      </div>
     </div>
 
     <!-- PANEL 2: SYSTEM & MAINTENANCE -->
@@ -1672,6 +1703,65 @@
               <td><span class="badge-status status-progress" style="cursor: default;">${escapeHtml(String(b.status))}</span></td>
             </tr>
           `).join('');
+        }
+
+        // Fresh Opportunities Radar
+        const radar = data.radarOpportunities || { available: false, opportunities: [], summary: {}, slipway: null };
+        const radarOps = Array.isArray(radar.opportunities) ? radar.opportunities : [];
+        const radarSummary = radar.summary || {};
+        const freshCount = radarSummary.freshOpportunities ?? radarOps.filter(o => !o.alreadySubmitted).length;
+
+        const radarMetaEl = document.getElementById('crypto-radar-meta');
+        if (radar.generatedAt) {
+          radarMetaEl.innerHTML = `Autonomous $0-upfront scanner (${radarSummary.superteamCount || 0} Superteam · ${radarSummary.githubCount || 0} GitHub) · Last scan: <code>${escapeHtml(new Date(radar.generatedAt).toLocaleString())}</code>`;
+        }
+
+        const radarCountBadge = document.getElementById('crypto-radar-count-badge');
+        radarCountBadge.innerText = `${freshCount} Fresh ($0-Upfront)`;
+        radarCountBadge.className = freshCount > 0 ? 'badge-status status-done' : 'badge-status status-pending';
+
+        const slipwayBadge = document.getElementById('crypto-slipway-badge');
+        if (radar.slipway) {
+          const sw = radar.slipway;
+          if (sw.foundOnLeaderboard) {
+            slipwayBadge.className = 'badge-status status-done';
+            slipwayBadge.innerText = `Slipway (${sw.botName}): Rank #${sw.profitRank || sw.makerVolumeRank || '?'}`;
+          } else if (!sw.exchangeOpen) {
+            slipwayBadge.className = 'badge-status status-progress';
+            slipwayBadge.innerText = `Slipway (${sw.botName}): Pre-Open (${sw.botsTraded || 0} bots)`;
+          } else {
+            slipwayBadge.className = 'badge-status status-pending';
+            slipwayBadge.innerText = `Slipway (${sw.botName}): Open · Awaiting Trade`;
+          }
+        } else {
+          slipwayBadge.className = 'badge-status status-pending';
+          slipwayBadge.innerText = 'Slipway: Unavailable';
+        }
+
+        const radarBody = document.getElementById('crypto-radar-body');
+        if (radarOps.length === 0) {
+          radarBody.innerHTML = '<tr><td colspan="7" style="text-align: center; color: var(--text-tertiary);">No radar opportunities loaded yet</td></tr>';
+        } else {
+          radarBody.innerHTML = radarOps.slice(0, 15).map(o => {
+            const sourceLabel = o.source === 'superteam' ? 'SUPERTEAM' : 'GITHUB';
+            const sourceColor = o.source === 'superteam' ? 'var(--accent-cyan)' : 'var(--accent-purple)';
+            const statusClass = o.alreadySubmitted ? 'status-progress' : 'status-done';
+            const statusText = o.alreadySubmitted ? 'SUBMITTED' : 'NEW · $0';
+            const safeUrl = escapeHtml(String(o.url || '#'));
+            return `
+              <tr>
+                <td style="font-family: var(--font-mono); font-weight: 700; color: var(--accent-amber);">${Number(o.score || 0).toFixed(1)}</td>
+                <td><span style="font-family: var(--font-mono); font-size: 0.72rem; font-weight: 600; color: ${sourceColor};">${sourceLabel}</span></td>
+                <td style="font-weight: 500; max-width: 340px;">
+                  <a href="${safeUrl}" target="_blank" rel="noopener noreferrer" style="color: var(--text-primary); text-decoration: none; border-bottom: 1px dotted var(--border-active);">${escapeHtml(String(o.title || 'Untitled'))}</a>
+                </td>
+                <td style="color: var(--text-secondary); font-family: var(--font-mono); font-size: 0.78rem;">${escapeHtml(String(o.repoOrSponsor || '—'))}</td>
+                <td style="color: var(--accent-green); font-weight: 600; white-space: nowrap;">${escapeHtml(String(o.rewardDisplay || 'Paid'))}</td>
+                <td style="color: var(--text-secondary); white-space: nowrap;">${escapeHtml(String(o.competitionLabel || '—'))}</td>
+                <td><span class="badge-status ${statusClass}" style="cursor: default;">${statusText}</span></td>
+              </tr>
+            `;
+          }).join('');
         }
 
         if (notify) showToast('Crypto & Trading telemetry refreshed', 'success');

@@ -22,6 +22,7 @@ const SOLANA_RPC_URL = 'https://api.mainnet-beta.solana.com';
 const SOLANA_WALLET = 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
 const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 const PAPER_PORTFOLIO_PATH = '/home/david/projects/crypto-trader/state/paper_portfolio.json';
+const BOUNTY_RADAR_PATH = path.join(PROJECT_ROOT, 'state/bounty_radar.json');
 
 interface SolanaBalanceCache {
   solBalance: number | null;
@@ -269,6 +270,67 @@ function getSuperteamBountiesSummary() {
     totalSubmittedUsd: items.reduce((sum, b) => sum + b.rewardUsd, 0),
     items
   };
+}
+
+function getBountyRadarState() {
+  if (!fs.existsSync(BOUNTY_RADAR_PATH)) {
+    return {
+      available: false,
+      stateFile: BOUNTY_RADAR_PATH,
+      generatedAt: null,
+      summary: {
+        totalOpportunities: 0,
+        freshOpportunities: 0,
+        superteamCount: 0,
+        githubCount: 0,
+        zeroUpfrontVerified: true,
+        topRewardUsd: 0,
+        highestScore: 0
+      },
+      slipway: null,
+      opportunities: [],
+      errors: ['bounty_radar.json not generated yet']
+    };
+  }
+
+  try {
+    const raw = JSON.parse(fs.readFileSync(BOUNTY_RADAR_PATH, 'utf-8')) as any;
+    return {
+      available: true,
+      stateFile: BOUNTY_RADAR_PATH,
+      generatedAt: raw.generatedAt || null,
+      summary: raw.summary || {
+        totalOpportunities: Array.isArray(raw.opportunities) ? raw.opportunities.length : 0,
+        freshOpportunities: 0,
+        superteamCount: 0,
+        githubCount: 0,
+        zeroUpfrontVerified: true,
+        topRewardUsd: 0,
+        highestScore: 0
+      },
+      slipway: raw.slipway || null,
+      opportunities: Array.isArray(raw.opportunities) ? raw.opportunities : [],
+      errors: Array.isArray(raw.errors) ? raw.errors : []
+    };
+  } catch (err: any) {
+    return {
+      available: false,
+      stateFile: BOUNTY_RADAR_PATH,
+      generatedAt: null,
+      summary: {
+        totalOpportunities: 0,
+        freshOpportunities: 0,
+        superteamCount: 0,
+        githubCount: 0,
+        zeroUpfrontVerified: true,
+        topRewardUsd: 0,
+        highestScore: 0
+      },
+      slipway: null,
+      opportunities: [],
+      errors: [err?.message || 'Failed to parse bounty_radar.json']
+    };
+  }
 }
 
 // In-memory tasks store with persistence to JSON
@@ -660,12 +722,14 @@ const server = http.createServer(async (req, res) => {
     const wallet = await fetchSolanaTreasuryBalances();
     const paperTrader = getPaperPortfolioState();
     const bounties = getSuperteamBountiesSummary();
+    const radarOpportunities = getBountyRadarState();
     res.writeHead(200, { 'Content-Type': 'application/json' });
     res.end(JSON.stringify({
       timestamp: new Date().toISOString(),
       wallet,
       paperTrader,
-      bounties
+      bounties,
+      radarOpportunities
     }));
     return;
   }
@@ -773,15 +837,26 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    const clientHost = (req.headers['x-forwarded-host'] as string) || req.headers.host || '127.0.0.1:3800';
+    const clientProto = (req.headers['x-forwarded-proto'] as string) || ((req.socket as any).encrypted ? 'https' : 'http');
+    const isMainHtml = pathname === '/ide/' || pathname === '/ide/index.html';
+
+    const headersToSend: http.OutgoingHttpHeaders = {
+      ...req.headers,
+      host: clientHost,
+      'x-forwarded-host': clientHost,
+      'x-forwarded-proto': clientProto,
+    };
+    if (isMainHtml) {
+      delete headersToSend['accept-encoding'];
+    }
+
     const proxyReq = http.request({
       hostname: '127.0.0.1',
       port: 3801,
       path: req.url,
       method: req.method,
-      headers: {
-        ...req.headers,
-        host: '127.0.0.1:3801',
-      }
+      headers: headersToSend,
     }, (proxyRes) => {
       const headers = { ...proxyRes.headers };
       // Allow embedding in iframe
@@ -790,8 +865,48 @@ const server = http.createServer(async (req, res) => {
         headers['content-security-policy'] = (headers['content-security-policy'] as string)
           .replace(/frame-ancestors\s+[^;]+;?/gi, '');
       }
-      res.writeHead(proxyRes.statusCode || 200, headers);
-      proxyRes.pipe(res);
+
+      if (isMainHtml && proxyRes.statusCode === 200) {
+        const chunks: Buffer[] = [];
+        proxyRes.on('data', chunk => chunks.push(chunk));
+        proxyRes.on('end', () => {
+          let html = Buffer.concat(chunks).toString('utf-8');
+
+          // Ensure https resource URLs if client connects over HTTPS
+          if (clientProto === 'https') {
+            html = html.replaceAll(`http://${clientHost}`, `https://${clientHost}`);
+          }
+
+          // Enforce dark theme in vscode-workbench-web-configuration
+          html = html.replace(/data-settings="([^"]+)"/, (match, encodedJson) => {
+            try {
+              const decoded = JSON.parse(encodedJson.replaceAll('&quot;', '"'));
+              decoded.configurationDefaults = {
+                ...decoded.configurationDefaults,
+                'workbench.colorTheme': 'Default Dark Modern',
+                'workbench.preferredDarkColorTheme': 'Default Dark Modern',
+                'window.autoDetectColorScheme': false
+              };
+              const newEncoded = JSON.stringify(decoded).replaceAll('"', '&quot;');
+              return `data-settings="${newEncoded}"`;
+            } catch {
+              return match;
+            }
+          });
+
+          // Inject dark background to prevent light theme flash
+          html = html.replace('</head>', '<style>html, body, #vscode-startup-fallback { background-color: #1e1e1e !important; color: #cccccc !important; }</style></head>');
+
+          const modBuf = Buffer.from(html, 'utf-8');
+          headers['content-length'] = modBuf.length.toString();
+          delete headers['content-encoding'];
+          res.writeHead(proxyRes.statusCode || 200, headers);
+          res.end(modBuf);
+        });
+      } else {
+        res.writeHead(proxyRes.statusCode || 200, headers);
+        proxyRes.pipe(res);
+      }
     });
 
     proxyReq.on('error', (err) => {
@@ -837,13 +952,14 @@ const server = http.createServer(async (req, res) => {
 server.on('upgrade', (req, socket, head) => {
   const url = req.url || '';
   if (url === '/ide' || url.startsWith('/ide/')) {
+    const clientHost = (req.headers['x-forwarded-host'] as string) || req.headers.host || '127.0.0.1:3800';
     const proxySocket = net.connect(3801, '127.0.0.1', () => {
       proxySocket.write(`${req.method} ${req.url} HTTP/1.1\r\n`);
       for (let i = 0; i < req.rawHeaders.length; i += 2) {
         const key = req.rawHeaders[i];
         let val = req.rawHeaders[i + 1];
         if (key.toLowerCase() === 'host') {
-          val = '127.0.0.1:3801';
+          val = clientHost;
         }
         proxySocket.write(`${key}: ${val}\r\n`);
       }

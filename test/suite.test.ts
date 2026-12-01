@@ -232,7 +232,7 @@ describe('Direct API Cloudflare Worker Gateway, Auth & Stripe Provisioning', () 
     expect(welcomeRes.status).toBe(200);
     expect(await welcomeRes.text()).toContain('/v1/account/usage');
 
-    // 3. Unauthenticated call rejected with 401
+    // 3. Unauthenticated call without API key or X-Payment-Tx returns HTTP 402 (x402), invalid API key returns 401
     const unauthRes = await worker.fetch(
       new Request('https://api.example.com/v1/enrich/domain', {
         method: 'POST',
@@ -240,7 +240,17 @@ describe('Direct API Cloudflare Worker Gateway, Auth & Stripe Provisioning', () 
       }),
       env
     );
-    expect(unauthRes.status).toBe(401);
+    expect(unauthRes.status).toBe(402);
+
+    const badKeyRes = await worker.fetch(
+      new Request('https://api.example.com/v1/enrich/domain', {
+        method: 'POST',
+        headers: { 'X-API-Key': 'sf_invalid_key' },
+        body: JSON.stringify({ domain: 'example.com' }),
+      }),
+      env
+    );
+    expect(badKeyRes.status).toBe(401);
 
     // 4. Stripe checkout.session.completed webhook provisions active subscription key in KV
     const webhookBody = JSON.stringify({
@@ -448,5 +458,114 @@ describe('Crypto Checkout: Solana Pay Deep Links & QR Codes', () => {
     expect(html).toContain('aria-label="Solana Pay QR Code for 1 USDC Starter Pack"');
     expect(html).toContain('aria-label="Solana Pay QR Code for 29 USDC Pro Pack"');
     expect((html.match(/<svg /g) ?? []).length).toBe(2);
+  });
+});
+
+describe('x402 Agent Micropayments (HTTP 402 & /.well-known/x402.json)', () => {
+  it('serves /.well-known/x402.json advertising all 6 paid endpoints, Solana USDC & prepaid packs', async () => {
+    const env: Env = { PUBLIC_BRAND_NAME: 'SignalFoundry API' };
+    const res = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/.well-known/x402.json'),
+      env
+    );
+    expect(res.status).toBe(200);
+    const manifest = (await res.json()) as {
+      x402Version: number;
+      network: string;
+      asset: string;
+      payTo: string;
+      pricePerCallUsdc: string;
+      maxAmountRequired: string;
+      checkoutUrl: string;
+      verifyEndpoint: string;
+      endpoints: Array<{ path: string; accepts: Array<{ maxAmountRequired: string; payTo: string }> }>;
+    };
+
+    expect(manifest.x402Version).toBe(1);
+    expect(manifest.network).toBe('solana-mainnet');
+    expect(manifest.asset).toBe('EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v');
+    expect(manifest.payTo).toBe('FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX');
+    expect(manifest.pricePerCallUsdc).toBe('0.005');
+    expect(manifest.maxAmountRequired).toBe('5000');
+    expect(manifest.checkoutUrl).toContain('/crypto-checkout');
+    expect(manifest.verifyEndpoint).toContain('/v1/billing/crypto/verify');
+    expect(manifest.endpoints).toHaveLength(6);
+    expect(manifest.endpoints.map((e) => e.path)).toEqual([
+      '/v1/enrich/domain',
+      '/v1/signals/hiring',
+      '/v1/monitor/pricing',
+      '/v1/audit/ai-readiness',
+      '/v1/audit/compliance',
+      '/v1/validate/email',
+    ]);
+  });
+
+  it('returns x402-compatible HTTP 402 Payment Required on unauthenticated /v1/* calls and blocks replayed X-Payment-Tx', async () => {
+    const kv = new MemoryKv();
+    const env: Env = { PUBLIC_BRAND_NAME: 'SignalFoundry API', API_KEYS: kv };
+
+    const res = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/email/validate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: 'founder@stripe.com' }),
+      }),
+      env
+    );
+    expect(res.status).toBe(402);
+
+    const payload = (await res.json()) as {
+      x402Version: number;
+      checkoutUrl: string;
+      accepts: Array<{
+        scheme: string;
+        network: string;
+        maxAmountRequired: string;
+        asset: string;
+        payTo: string;
+        resource: string;
+        description: string;
+      }>;
+    };
+
+    expect(payload.x402Version).toBe(1);
+    expect(payload.checkoutUrl).toBe('/crypto-checkout');
+    expect(payload.accepts).toHaveLength(1);
+    expect(payload.accepts[0]).toMatchObject({
+      scheme: 'exact',
+      network: 'solana-mainnet',
+      maxAmountRequired: '5000',
+      asset: 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v',
+      payTo: 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX',
+      resource: '/v1/email/validate',
+    });
+    expect(payload.accepts[0].description.length).toBeGreaterThan(10);
+
+    // Replay protection check for X-Payment-Tx
+    const usedSig = '5'.repeat(88);
+    await kv.put(`x402tx:${usedSig}`, JSON.stringify({ paidUsdc: 0.005 }));
+    const replayRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Payment-Tx': usedSig,
+        },
+        body: JSON.stringify({ email: 'founder@stripe.com' }),
+      }),
+      env
+    );
+    expect(replayRes.status).toBe(409);
+
+    // /llms.txt documents x402 + X-Payment-Tx + $1 USDC Starter Pack
+    const llmsRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/llms.txt'),
+      env
+    );
+    expect(llmsRes.status).toBe(200);
+    const llmsTxt = await llmsRes.text();
+    expect(llmsTxt).toContain('X-Payment-Tx');
+    expect(llmsTxt).toContain('/.well-known/x402.json');
+    expect(llmsTxt).toContain('Starter Pack ($1 USDC)');
   });
 });

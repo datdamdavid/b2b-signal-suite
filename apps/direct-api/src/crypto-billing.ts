@@ -3,7 +3,264 @@ import { renderQrSvg } from './qr-svg.js';
 
 export const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const DEFAULT_SOLANA_TREASURY = 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
+export const X402_PRICE_USDC = 0.005;
+export const X402_PRICE_BASE_UNITS = 5000;
 const DEFAULT_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
+const SOLANA_SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,96}$/;
+
+export interface PaidEndpointMeta {
+  path: string;
+  method: string;
+  description: string;
+  priceUsdc: number;
+  maxAmountRequired: string;
+}
+
+export const PAID_ENDPOINTS: PaidEndpointMeta[] = [
+  {
+    path: '/v1/enrich/domain',
+    method: 'POST',
+    description:
+      'Enrich SMB domain(s) with ad pixels, vertical booking/POS stack, contacts & cold-email pitch angles',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+  {
+    path: '/v1/signals/hiring',
+    method: 'POST',
+    description:
+      'Extract live tech stack, salary bands & buying intent signals from Greenhouse, Lever, Ashby, or Workable',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+  {
+    path: '/v1/monitor/pricing',
+    method: 'POST',
+    description:
+      'Extract SaaS pricing tiers and compute plan-level diffs against saved or supplied snapshots',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+  {
+    path: '/v1/audit/ai-readiness',
+    method: 'POST',
+    description:
+      'Audit domain(s) for AI-search (GEO) readiness, AI crawler robots.txt rules, llms.txt & auto-generate suggested llms.txt',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+  {
+    path: '/v1/audit/compliance',
+    method: 'POST',
+    description:
+      'Audit company website for SOC 2, ISO 27001, HIPAA certs, Trust Centers & security.txt',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+  {
+    path: '/v1/validate/email',
+    method: 'POST',
+    description:
+      'Validate email syntax, check 5,000+ disposable domains, verify Cloudflare DoH MX records, detect typos & score deliverability',
+    priceUsdc: X402_PRICE_USDC,
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+  },
+];
+
+export function buildX402Manifest(env: Env, origin: string) {
+  const brand = env.PUBLIC_BRAND_NAME || 'SignalFoundry API';
+  const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
+
+  return {
+    x402Version: 1,
+    service: brand,
+    description:
+      'Autonomous agent micropayment manifest (HTTP 402 / x402-compatible) for Solana Mainnet USDC per-call API execution and prepaid credit packs.',
+    network: 'solana-mainnet',
+    asset: SOLANA_USDC_MINT,
+    assetSymbol: 'USDC',
+    assetDecimals: 6,
+    payTo: treasury,
+    paymentHeader: 'X-Payment-Tx',
+    pricePerCallUsdc: String(X402_PRICE_USDC),
+    maxAmountRequired: String(X402_PRICE_BASE_UNITS),
+    checkoutUrl: `${origin}/crypto-checkout`,
+    verifyEndpoint: `${origin}/v1/billing/crypto/verify`,
+    prepaidPacks: [
+      {
+        name: 'Starter Micro-Pack',
+        amountUsdc: 1,
+        credits: 1000,
+        checkoutUrl: `${origin}/crypto-checkout`,
+        verifyEndpoint: `${origin}/v1/billing/crypto/verify`,
+      },
+      {
+        name: 'Pro Pack',
+        amountUsdc: 29,
+        credits: 25000,
+        checkoutUrl: `${origin}/crypto-checkout`,
+        verifyEndpoint: `${origin}/v1/billing/crypto/verify`,
+      },
+    ],
+    endpoints: PAID_ENDPOINTS.map((ep) => ({
+      path: ep.path,
+      method: ep.method,
+      resource: `${origin}${ep.path}`,
+      description: ep.description,
+      accepts: [
+        {
+          scheme: 'exact',
+          network: 'solana-mainnet',
+          maxAmountRequired: ep.maxAmountRequired,
+          asset: SOLANA_USDC_MINT,
+          payTo: treasury,
+          resource: ep.path,
+          description: ep.description,
+        },
+      ],
+    })),
+    discovery: {
+      openapi: `${origin}/openapi.json`,
+      llmsTxt: `${origin}/llms.txt`,
+    },
+  };
+}
+
+export function buildX402PaymentRequiredBody(
+  env: Env,
+  resourcePath: string,
+  description: string,
+  units = 1
+) {
+  const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
+  const safeUnits = Math.max(1, Math.floor(units));
+  const maxAmountRequired = String(X402_PRICE_BASE_UNITS * safeUnits);
+  const priceUsdc = Math.round(X402_PRICE_USDC * safeUnits * 1_000_000) / 1_000_000;
+
+  return {
+    x402Version: 1,
+    error:
+      'Payment Required. Send USDC on Solana Mainnet and pass the confirmed transaction signature in the X-Payment-Tx header, or authenticate with an API key (Authorization: Bearer <KEY> or X-API-Key).',
+    paymentHeader: 'X-Payment-Tx',
+    checkoutUrl: '/crypto-checkout',
+    verifyEndpoint: '/v1/billing/crypto/verify',
+    manifestUrl: '/.well-known/x402.json',
+    accepts: [
+      {
+        scheme: 'exact',
+        network: 'solana-mainnet',
+        maxAmountRequired,
+        asset: SOLANA_USDC_MINT,
+        payTo: treasury,
+        resource: resourcePath,
+        description,
+        mimeType: 'application/json',
+        extra: {
+          assetSymbol: 'USDC',
+          priceUsdc,
+          paymentHeader: 'X-Payment-Tx',
+        },
+      },
+    ],
+  };
+}
+
+export type X402VerifyResult =
+  | { valid: true; paidUsdc: number; txSignature: string }
+  | { valid: false; status: 402 | 409 | 502; error: string; detectedUsdc?: number };
+
+export async function verifyX402PaymentTx(
+  rawSignature: string,
+  env: Env,
+  units = 1
+): Promise<X402VerifyResult> {
+  const txSignature = rawSignature.trim();
+  if (!SOLANA_SIG_RE.test(txSignature)) {
+    return {
+      valid: false,
+      status: 402,
+      error: 'Invalid Solana transaction signature format in X-Payment-Tx header.',
+    };
+  }
+
+  if (env.API_KEYS) {
+    const existing =
+      (await env.API_KEYS.get(`x402tx:${txSignature}`)) ||
+      (await env.API_KEYS.get(`tx:${txSignature}`));
+    if (existing) {
+      return {
+        valid: false,
+        status: 409,
+        error: 'This X-Payment-Tx signature has already been redeemed.',
+      };
+    }
+  }
+
+  const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
+  const rpcUrl = env.SOLANA_RPC_URL || DEFAULT_SOLANA_RPC;
+
+  let rpcRes: Response;
+  try {
+    rpcRes = await fetch(rpcUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'getTransaction',
+        params: [
+          txSignature,
+          { encoding: 'jsonParsed', commitment: 'confirmed', maxSupportedTransactionVersion: 0 },
+        ],
+      }),
+    });
+  } catch {
+    return {
+      valid: false,
+      status: 502,
+      error: 'Unable to reach Solana RPC. Please retry in a few seconds.',
+    };
+  }
+
+  if (!rpcRes.ok) {
+    return {
+      valid: false,
+      status: 502,
+      error: 'Unable to reach Solana RPC. Please retry in a few seconds.',
+    };
+  }
+
+  const rpcJson = (await rpcRes.json()) as SolanaTxResponse;
+  if (!rpcJson.result) {
+    return {
+      valid: false,
+      status: 402,
+      error: 'Transaction not found or not yet confirmed on Solana mainnet.',
+    };
+  }
+
+  const safeUnits = Math.max(1, Math.floor(units));
+  const requiredUsdc = Math.round(X402_PRICE_USDC * safeUnits * 1_000_000) / 1_000_000;
+  const paidUsdc = extractUsdcReceived(rpcJson.result, treasury);
+
+  if (paidUsdc < requiredUsdc) {
+    return {
+      valid: false,
+      status: 402,
+      error: `No qualifying USDC transfer (>= ${requiredUsdc} USDC) to ${treasury} found in X-Payment-Tx.`,
+      detectedUsdc: paidUsdc,
+    };
+  }
+
+  if (env.API_KEYS) {
+    await env.API_KEYS.put(
+      `x402tx:${txSignature}`,
+      JSON.stringify({ paidUsdc, units: safeUnits, redeemedAt: new Date().toISOString() })
+    );
+  }
+
+  return { valid: true, paidUsdc, txSignature };
+}
 
 export function buildSolanaPayUri(
   treasury: string,
@@ -84,7 +341,7 @@ export async function handleSolanaUsdcVerify(req: Request, env: Env): Promise<Re
   }
 
   const txSignature = (body.txSignature ?? '').trim();
-  if (!/^[1-9A-HJ-NP-Za-km-z]{64,96}$/.test(txSignature)) {
+  if (!SOLANA_SIG_RE.test(txSignature)) {
     return new Response(
       JSON.stringify({ error: 'Invalid Solana transaction signature format.' }),
       { status: 400, headers: cors }
@@ -92,7 +349,9 @@ export async function handleSolanaUsdcVerify(req: Request, env: Env): Promise<Re
   }
 
   if (env.API_KEYS) {
-    const existing = await env.API_KEYS.get(`tx:${txSignature}`);
+    const existing =
+      (await env.API_KEYS.get(`tx:${txSignature}`)) ||
+      (await env.API_KEYS.get(`x402tx:${txSignature}`));
     if (existing) {
       return new Response(
         JSON.stringify({ error: 'This transaction signature has already been redeemed.' }),

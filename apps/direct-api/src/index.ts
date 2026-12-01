@@ -12,11 +12,18 @@ import {
 import {
   authenticateRequest,
   checkDemoIpRateLimit,
+  extractBearerOrHeaderKey,
   handleStripeWebhook,
   type Env,
 } from './auth-billing.js';
 import { handleAccountUsage, handlePolarWebhook } from './polar-webhook.js';
-import { handleSolanaUsdcVerify, renderCryptoCheckoutHtml } from './crypto-billing.js';
+import {
+  buildX402Manifest,
+  buildX402PaymentRequiredBody,
+  handleSolanaUsdcVerify,
+  renderCryptoCheckoutHtml,
+  verifyX402PaymentTx,
+} from './crypto-billing.js';
 import { renderLandingHtml } from './landing.js';
 import { buildLlmsTxt, buildOpenApiSpec } from './openapi.js';
 import {
@@ -29,8 +36,89 @@ import {
 const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret',
+  'Access-Control-Allow-Headers':
+    'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret, X-Payment-Tx, X-Payment',
 };
+
+function hasAnyAuthOrPayment(req: Request, env: Env): boolean {
+  const hasRapidApi = Boolean(
+    env.RAPIDAPI_PROXY_SECRET &&
+      req.headers.get('x-rapidapi-proxy-secret') === env.RAPIDAPI_PROXY_SECRET
+  );
+  if (hasRapidApi) return true;
+  if (extractBearerOrHeaderKey(req)) return true;
+  if (req.headers.get('x-payment-tx')?.trim()) return true;
+  return false;
+}
+
+type PaidAuthOutcome =
+  | { ok: true; extraHeaders: Record<string, string> }
+  | { ok: false; response: Response };
+
+async function authorizePaidRequest(
+  req: Request,
+  env: Env,
+  pathname: string,
+  description: string,
+  unitsCost = 1
+): Promise<PaidAuthOutcome> {
+  const hasRapidApi = Boolean(
+    env.RAPIDAPI_PROXY_SECRET &&
+      req.headers.get('x-rapidapi-proxy-secret') === env.RAPIDAPI_PROXY_SECRET
+  );
+  const hasApiKey = Boolean(extractBearerOrHeaderKey(req));
+
+  if (hasRapidApi || hasApiKey) {
+    const auth = await authenticateRequest(req, env, unitsCost);
+    if (!auth.authorized) {
+      return { ok: false, response: jsonResponse({ error: auth.reason }, 401) };
+    }
+    return {
+      ok: true,
+      extraHeaders:
+        auth.remainingQuota !== undefined
+          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
+          : {},
+    };
+  }
+
+  const paymentTx = req.headers.get('x-payment-tx')?.trim();
+  if (paymentTx) {
+    const payment = await verifyX402PaymentTx(paymentTx, env, unitsCost);
+    if (!payment.valid) {
+      if (payment.status === 402) {
+        return {
+          ok: false,
+          response: jsonResponse(
+            {
+              ...buildX402PaymentRequiredBody(env, pathname, description, unitsCost),
+              error: payment.error,
+              ...(payment.detectedUsdc !== undefined ? { detectedUsdc: payment.detectedUsdc } : {}),
+            },
+            402
+          ),
+        };
+      }
+      return { ok: false, response: jsonResponse({ error: payment.error }, payment.status) };
+    }
+    return {
+      ok: true,
+      extraHeaders: {
+        'X-Payment-Verified': 'true',
+        'X-Payment-Tx': payment.txSignature,
+        'X-Payment-Amount-USDC': String(payment.paidUsdc),
+      },
+    };
+  }
+
+  return {
+    ok: false,
+    response: jsonResponse(
+      buildX402PaymentRequiredBody(env, pathname, description, unitsCost),
+      402
+    ),
+  };
+}
 
 function jsonResponse(data: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(data, null, 2), {
@@ -66,6 +154,10 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/openapi.json') {
       return jsonResponse(buildOpenApiSpec(url.origin, brandName));
+    }
+
+    if (req.method === 'GET' && url.pathname === '/.well-known/x402.json') {
+      return jsonResponse(buildX402Manifest(env, url.origin));
     }
 
     if (req.method === 'GET' && url.pathname === '/llms.txt') {
@@ -174,6 +266,8 @@ export default {
 
     // Paid Endpoint #1: SMB Lead Signal Enricher
     if (req.method === 'POST' && url.pathname === '/v1/enrich/domain') {
+      const desc =
+        'Enrich SMB domain(s) with ad pixels, vertical booking/POS stack, contacts & cold-email pitch angles';
       const body = (await safeJson(req)) as {
         domain?: string;
         domains?: string[];
@@ -186,15 +280,18 @@ export default {
           : [];
 
       if (targets.length === 0) {
+        if (!hasAnyAuthOrPayment(req, env)) {
+          return jsonResponse(buildX402PaymentRequiredBody(env, url.pathname, desc, 1), 402);
+        }
         return jsonResponse(
           { error: 'Provide "domain" (string) or "domains" (string[], max 10).' },
           400
         );
       }
 
-      const auth = await authenticateRequest(req, env, targets.length);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, targets.length);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const maxInternalPages = Math.min(Math.max(Number(body?.maxInternalPages ?? 2), 0), 4);
@@ -205,17 +302,17 @@ export default {
       return jsonResponse(
         Array.isArray(body?.domains) ? { count: results.length, results } : results[0],
         200,
-        auth.remainingQuota !== undefined
-          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
-          : {}
+        auth.extraHeaders
       );
     }
 
     // Paid Endpoint #2: Multi-ATS Tech & Hiring Intent Signals
     if (req.method === 'POST' && url.pathname === '/v1/signals/hiring') {
-      const auth = await authenticateRequest(req, env, 1);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const desc =
+        'Extract live tech stack, salary bands & buying intent signals from Greenhouse, Lever, Ashby, or Workable';
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, 1);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const body = (await safeJson(req)) as {
@@ -240,14 +337,16 @@ export default {
         remoteOnly: Boolean(body.remoteOnly),
       });
 
-      return jsonResponse(summary);
+      return jsonResponse(summary, 200, auth.extraHeaders);
     }
 
     // Paid Endpoint #3: SaaS Pricing Extractor & Diff Monitor
     if (req.method === 'POST' && url.pathname === '/v1/monitor/pricing') {
-      const auth = await authenticateRequest(req, env, 1);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const desc =
+        'Extract SaaS pricing tiers and compute plan-level diffs against saved or supplied snapshots';
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, 1);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const body = (await safeJson(req)) as {
@@ -273,11 +372,13 @@ export default {
         await env.PRICING_SNAPSHOTS.put(snapshotKey, JSON.stringify(current));
       }
 
-      return jsonResponse(report);
+      return jsonResponse(report, 200, auth.extraHeaders);
     }
 
     // Paid Endpoint #4: AI-Search (GEO) & llms.txt Auditor + Draft Generator
     if (req.method === 'POST' && url.pathname === '/v1/audit/ai-readiness') {
+      const desc =
+        'Audit domain(s) for AI-search (GEO) readiness, AI crawler robots.txt rules, llms.txt & auto-generate suggested llms.txt';
       const body = (await safeJson(req)) as {
         url?: string;
         urls?: string[];
@@ -290,15 +391,18 @@ export default {
           : [];
 
       if (targets.length === 0) {
+        if (!hasAnyAuthOrPayment(req, env)) {
+          return jsonResponse(buildX402PaymentRequiredBody(env, url.pathname, desc, 1), 402);
+        }
         return jsonResponse(
           { error: 'Provide "url" (string) or "urls" (string[], max 10).' },
           400
         );
       }
 
-      const auth = await authenticateRequest(req, env, targets.length);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, targets.length);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const generateDraft = body?.generateDraft === undefined ? true : Boolean(body.generateDraft);
@@ -309,17 +413,17 @@ export default {
       return jsonResponse(
         Array.isArray(body?.urls) ? { count: results.length, results } : results[0],
         200,
-        auth.remainingQuota !== undefined
-          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
-          : {}
+        auth.extraHeaders
       );
     }
 
     // Paid Endpoint #5: B2B Security, Trust Center & Compliance Auditor
     if (req.method === 'POST' && url.pathname === '/v1/audit/compliance') {
-      const auth = await authenticateRequest(req, env, 1);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const desc =
+        'Audit company website for SOC 2, ISO 27001, HIPAA certs, Trust Centers & security.txt';
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, 1);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const body = (await safeJson(req)) as {
@@ -332,11 +436,16 @@ export default {
       }
 
       const audit = await auditCompanyCompliance(target);
-      return jsonResponse(audit, 200, auth.remainingQuota !== undefined ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) } : {});
+      return jsonResponse(audit, 200, auth.extraHeaders);
     }
 
     // Paid Endpoint #6: Email Deliverability, Typo Autocorrect & MX Verification
-    if ((req.method === 'POST' || req.method === 'GET') && url.pathname === '/v1/validate/email') {
+    if (
+      (req.method === 'POST' || req.method === 'GET') &&
+      (url.pathname === '/v1/validate/email' || url.pathname === '/v1/email/validate')
+    ) {
+      const desc =
+        'Validate email syntax, check 5,000+ disposable domains, verify Cloudflare DoH MX records, detect typos & score deliverability';
       let targets: string[] = [];
       const queryEmail = url.searchParams.get('email');
       let body: { email?: string; emails?: string[] } | null = null;
@@ -346,7 +455,9 @@ export default {
       }
 
       if (Array.isArray(body?.emails)) {
-        targets = body.emails.filter((e): e is string => typeof e === 'string' && e.trim().length > 0).slice(0, 20);
+        targets = body.emails
+          .filter((e): e is string => typeof e === 'string' && e.trim().length > 0)
+          .slice(0, 20);
       } else if (body?.email && typeof body.email === 'string') {
         targets = [body.email];
       } else if (queryEmail) {
@@ -354,19 +465,25 @@ export default {
       }
 
       if (targets.length === 0) {
-        return jsonResponse({ error: 'Provide "email" (string) or "emails" (array up to 20).' }, 400);
+        if (!hasAnyAuthOrPayment(req, env)) {
+          return jsonResponse(buildX402PaymentRequiredBody(env, url.pathname, desc, 1), 402);
+        }
+        return jsonResponse(
+          { error: 'Provide "email" (string) or "emails" (array up to 20).' },
+          400
+        );
       }
 
-      const auth = await authenticateRequest(req, env, targets.length);
-      if (!auth.authorized) {
-        return jsonResponse({ error: auth.reason }, 401);
+      const auth = await authorizePaidRequest(req, env, url.pathname, desc, targets.length);
+      if (!auth.ok) {
+        return auth.response;
       }
 
       const results = await mapConcurrent(targets, 5, (e) => validateEmail(e));
       return jsonResponse(
         Array.isArray(body?.emails) ? { count: results.length, results } : results[0],
         200,
-        auth.remainingQuota !== undefined ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) } : {}
+        auth.extraHeaders
       );
     }
 

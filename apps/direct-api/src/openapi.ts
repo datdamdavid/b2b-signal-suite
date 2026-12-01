@@ -195,7 +195,7 @@ export function buildOpenApiSpec(baseUrl: string, brandName: string) {
 export function buildLlmsTxt(baseUrl: string, brandName: string, priceUsd: string): string {
   return `# ${brandName}
 
-> Real-time B2B sales, hiring, AI-SEO, and SaaS pricing intelligence API built for Clay, n8n, Make.com, and AI agents.
+> Real-time B2B sales, hiring, AI-SEO, compliance, email verification, and SaaS pricing intelligence API built for Clay, n8n, Make.com, and autonomous AI agents.
 
 ## Capabilities & Endpoints
 - \`POST ${baseUrl}/v1/enrich/domain\`: Enriches local/SMB business domains with Meta/Google/TikTok ad pixels, vertical booking/POS stack (ServiceTitan, Jobber, Mindbody, Toast, Calendly, GoHighLevel, Podium), verified emails, phones, and cold-email pitch angles.
@@ -203,12 +203,26 @@ export function buildLlmsTxt(baseUrl: string, brandName: string, priceUsd: strin
 - \`POST ${baseUrl}/v1/monitor/pricing\`: Parses SaaS pricing pages into structured plan JSON and detects price/tier diffs over time.
 - \`POST ${baseUrl}/v1/audit/ai-readiness\`: Audits AI crawler policies (GPTBot, ClaudeBot, PerplexityBot), \`/llms.txt\`, JSON-LD, and auto-generates a ready-to-deploy \`llms.txt\` draft.
 - \`POST ${baseUrl}/v1/audit/compliance\`: Audits company websites for SOC 2 Type II, ISO 27001, HIPAA certs, Trust Centers (Vanta, Drata, SafeBase), and RFC 9116 security.txt policies.
+- \`POST ${baseUrl}/v1/validate/email\`: Validates email syntax, checks 5,000+ disposable domains, verifies Cloudflare DoH MX records, detects typos, and scores deliverability.
 - \`GET ${baseUrl}/v1/account/usage\`: Returns active subscription status and remaining monthly credits.
+
+## Autonomous Agent Micropayments (HTTP 402 / x402 — No Signup Required)
+- Discovery Manifest: ${baseUrl}/.well-known/x402.json
+- Any unauthenticated call to a paid \`/v1/*\` endpoint returns \`HTTP 402 Payment Required\` with an x402-compatible JSON payment challenge.
+- Per-Call Price: \`0.005 USDC\` (\`5000\` base units) on **Solana Mainnet** (\`EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v\`).
+- Treasury Address: \`FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX\`
+- Instant Execution Flow:
+  1. Send \`>= 0.005 USDC\` (per unit) on Solana Mainnet to \`FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX\`.
+  2. Retry the \`/v1/*\` request with header \`X-Payment-Tx: <SOLANA_TX_SIGNATURE>\` (no API key required).
+  3. The gateway verifies the USDC transfer on-chain (replay-protected) and fulfills the request immediately.
 
 ## Machine-Readable Schema
 - OpenAPI 3.1 Spec: ${baseUrl}/openapi.json
+- x402 Payment Manifest: ${baseUrl}/.well-known/x402.json
 
-## Pricing
-- Pro API Plan: $${priceUsd}/month (25,000 monthly credits across all 5 endpoints, instant Polar.sh license key).
+## Pricing & Prepaid USDC Packs
+- Pay-Per-Call (x402): \`0.005 USDC\` per call via \`X-Payment-Tx\` header (zero signup).
+- Starter Pack ($1 USDC): **1,000 API credits** — pay on-chain via ${baseUrl}/crypto-checkout or POST your tx signature to \`${baseUrl}/v1/billing/crypto/verify\` to mint an instant API key.
+- Pro API Plan ($${priceUsd} USDC or card/month): **25,000 monthly credits** across all 6 endpoints (instant Polar.sh license key or Solana USDC via ${baseUrl}/crypto-checkout).
 `;
 }

@@ -5,8 +5,8 @@ export const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
 export const DEFAULT_SOLANA_TREASURY = 'FUAU6oVXSpdQAyudznbLB6tkSvgkNaBa469V7KpVk5XX';
 export const X402_PRICE_USDC = 0.005;
 export const X402_PRICE_BASE_UNITS = 5000;
-const DEFAULT_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
-const SOLANA_SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,96}$/;
+export const DEFAULT_SOLANA_RPC = 'https://api.mainnet-beta.solana.com';
+export const SOLANA_SIG_RE = /^[1-9A-HJ-NP-Za-km-z]{64,96}$/;
 
 export interface PaidEndpointMeta {
   path: string;
@@ -281,7 +281,7 @@ interface TokenBalanceEntry {
   };
 }
 
-interface SolanaTxResponse {
+export interface SolanaTxResponse {
   result?: {
     meta?: {
       err: unknown;

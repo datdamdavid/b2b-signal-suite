@@ -13,14 +13,34 @@ import type { Env, KvLike } from '../apps/direct-api/src/auth-billing.js';
 
 class MemoryKv implements KvLike {
   private store = new Map<string, string>();
-  async get(key: string): Promise<string | null> {
+  private blobs = new Map<string, ArrayBuffer>();
+
+  async get(key: string): Promise<string | null>;
+  async get(key: string, type: 'text'): Promise<string | null>;
+  async get(key: string, type: 'arrayBuffer'): Promise<ArrayBuffer | null>;
+  async get(key: string, type?: 'text' | 'arrayBuffer'): Promise<string | ArrayBuffer | null> {
+    if (type === 'arrayBuffer') {
+      const blob = this.blobs.get(key);
+      if (blob) return blob;
+      const str = this.store.get(key);
+      return str !== undefined ? new TextEncoder().encode(str).buffer : null;
+    }
     return this.store.get(key) ?? null;
   }
+
   async put(key: string, value: string): Promise<void> {
     this.store.set(key, value);
   }
+
+  putBlob(key: string, value: Uint8Array): void {
+    const copy = new Uint8Array(value.byteLength);
+    copy.set(value);
+    this.blobs.set(key, copy.buffer);
+  }
+
   async delete(key: string): Promise<void> {
     this.store.delete(key);
+    this.blobs.delete(key);
   }
 }
 
@@ -567,5 +587,73 @@ describe('x402 Agent Micropayments (HTTP 402 & /.well-known/x402.json)', () => {
     expect(llmsTxt).toContain('X-Payment-Tx');
     expect(llmsTxt).toContain('/.well-known/x402.json');
     expect(llmsTxt).toContain('Starter Pack ($1 USDC)');
+  });
+
+  it('serves /kits storefront with 3 kits + Solana Pay QR SVGs, validates /v1/kits/verify, and streams .zip on /v1/kits/download/:token', async () => {
+    const kv = new MemoryKv();
+    const env: Env = { PUBLIC_BRAND_NAME: 'SignalFoundry API', API_KEYS: kv };
+
+    // 1. Storefront HTML
+    const kitsRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/kits'),
+      env
+    );
+    expect(kitsRes.status).toBe(200);
+    const html = await kitsRes.text();
+    expect(html).toContain('CCXT ATR Crypto Bot Kit');
+    expect(html).toContain('x402 Solana Paywall Worker Kit');
+    expect(html).toContain('B2B Enrichment &amp; Signal Intelligence MCP Kit');
+    expect(html).toContain('amount=9&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=SignalFoundry');
+    expect(html).toContain('amount=15&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=SignalFoundry');
+    expect(html).toContain('amount=19&spl-token=EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v&label=SignalFoundry');
+    expect((html.match(/<svg /g) ?? []).length).toBe(3);
+
+    // 2. Invalid signature returns 400
+    const badSigRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/kits/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kitId: 'x402-solana-paywall', signature: 'not-a-valid-sig' }),
+      }),
+      env
+    );
+    expect(badSigRes.status).toBe(400);
+
+    // 3. Replay protection returns 409
+    const usedSig = '4'.repeat(88);
+    await kv.put(`kit_tx:${usedSig}`, JSON.stringify({ kitId: 'x402-solana-paywall', paidUsdc: 15 }));
+    const replayRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/kits/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kitId: 'x402-solana-paywall', signature: usedSig }),
+      }),
+      env
+    );
+    expect(replayRes.status).toBe(409);
+
+    // 4. Download endpoint rejects invalid token and streams zip for valid token
+    const missingRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/kits/download/deadbeef'),
+      env
+    );
+    expect(missingRes.status).toBe(404);
+
+    const validToken = 'a'.repeat(48);
+    const fakeZipBytes = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00]);
+    await kv.put(`kit_dl:${validToken}`, 'x402-solana-paywall');
+    kv.putBlob('kit_blob:x402-solana-paywall', fakeZipBytes);
+
+    const dlRes = await worker.fetch(
+      new Request(`https://signal-suite-api.signalfoundry-labs.workers.dev/v1/kits/download/${validToken}`),
+      env
+    );
+    expect(dlRes.status).toBe(200);
+    expect(dlRes.headers.get('Content-Type')).toBe('application/zip');
+    expect(dlRes.headers.get('Content-Disposition')).toBe(
+      'attachment; filename="x402-solana-paywall-worker-kit.zip"'
+    );
+    const downloaded = new Uint8Array(await dlRes.arrayBuffer());
+    expect(Array.from(downloaded)).toEqual(Array.from(fakeZipBytes));
   });
 });

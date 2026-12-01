@@ -24,6 +24,11 @@ import {
   renderCryptoCheckoutHtml,
   verifyX402PaymentTx,
 } from './crypto-billing.js';
+import {
+  handleKitDownload,
+  handleKitVerify,
+  renderKitsStoreHtml,
+} from './kits-store.js';
 import { renderLandingHtml } from './landing.js';
 import { buildLlmsTxt, buildOpenApiSpec } from './openapi.js';
 import {
@@ -216,6 +221,22 @@ export default {
 
     if (req.method === 'POST' && url.pathname === '/v1/billing/crypto/verify') {
       return handleSolanaUsdcVerify(req, env);
+    }
+
+    if (req.method === 'GET' && url.pathname === '/kits') {
+      return new Response(renderKitsStoreHtml(env, url.origin), {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' },
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/kits/verify') {
+      return handleKitVerify(req, env, url.origin);
+    }
+
+    if (req.method === 'GET' && url.pathname.startsWith('/v1/kits/download/')) {
+      const token = url.pathname.slice('/v1/kits/download/'.length);
+      return handleKitDownload(token, env);
     }
 
     if (req.method === 'GET' && url.pathname === '/v1/account/usage') {

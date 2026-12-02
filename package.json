@@ -2,6 +2,7 @@
   "name": "b2b-signal-suite",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "description": "Dual-channel B2B Intelligence Suite: 3 Monetized Apify PPE + MCP Actors & Unified Cloudflare Worker Direct API",
   "type": "module",
   "workspaces": [

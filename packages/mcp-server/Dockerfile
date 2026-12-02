@@ -1,13 +1,14 @@
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 WORKDIR /app
 
 COPY package.json ./
 COPY src ./src
 
 RUN npm install --no-audit --no-fund && \
-    npx --yes tsup@8.4.0 src/index.ts --format esm --target node20 --clean
+    npm install --no-save --no-audit --no-fund tsup@8.4.0 typescript@5.8.2 && \
+    ./node_modules/.bin/tsup src/index.ts --format esm --target node22 --clean
 
-FROM node:20-alpine AS runner
+FROM node:22-alpine AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 

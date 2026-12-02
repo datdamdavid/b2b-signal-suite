@@ -1,94 +1,62 @@
 [
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Matillion",
-    "domain": "matillion.com",
-    "roleTitle": "Director, Partner Marketing Programs",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/matillion-director-partner-marketing-programs",
+    "companyName": "Veta Virtual",
+    "domain": "vetavirtual.com",
+    "roleTitle": "Marketing Manager",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/veta-virtual-marketing-manager",
+    "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
+      "Ad-Pixel & Booking Intent Signals"
+    ],
+    "enrichedDomain": "vetavirtual.com",
+    "companyWebsite": "https://vetavirtual.com/",
+    "verifiedEmails": [],
+    "phones": [],
+    "adPixels": [],
+    "bookingTools": [],
+    "crmTools": [],
+    "leadScore": 50,
+    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Veta Virtual (Marketing Manager)\n\nHi Veta Virtual Team,\n\nI saw you're currently hiring for \"Marketing Manager\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Veta Virtual's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich vetavirtual.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:38.482Z"
+  },
+  {
+    "source": "WeWorkRemotely RSS",
+    "companyName": "EULER",
+    "domain": "euler.com",
+    "roleTitle": "Founding Product Marketing Manager",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/euler-founding-product-marketing-manager",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals",
       "SaaS Competitor Pricing & Data Automation"
     ],
-    "enrichedDomain": "matillion.com",
-    "companyWebsite": "https://www.matillion.com/",
+    "enrichedDomain": "euler.com",
+    "companyWebsite": "https://euler.com/",
     "verifiedEmails": [],
     "phones": [],
-    "adPixels": [
-      "GTM"
-    ],
+    "adPixels": [],
     "bookingTools": [],
     "crmTools": [],
-    "leadScore": 50,
-    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Matillion (Director, Partner Marketing Programs)\n\nHi Matillion Team,\n\nI noticed Matillion is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Matillion's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich matillion.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:54.698Z"
+    "leadScore": 0,
+    "pitchAngle": "Scaling outbound sales automation",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for EULER (Founding Product Marketing Manager)\n\nHi EULER Team,\n\nI saw you're currently hiring for \"Founding Product Marketing Manager\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to EULER's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich euler.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:38.659Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Glean",
-    "domain": "glean.com",
-    "roleTitle": "Strategic Federal Account Executive, SLED",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/glean-strategic-federal-account-executive-sled",
+    "companyName": "Plan Left",
+    "domain": "plan-left-llc.breezy.hr",
+    "roleTitle": "Digital Content Marketer",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/plan-left-digital-content-marketer",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
+      "Ad-Pixel & Booking Intent Signals",
+      "SaaS Competitor Pricing & Data Automation"
     ],
-    "enrichedDomain": "glean.com",
-    "companyWebsite": "https://www.glean.com/",
-    "verifiedEmails": [
-      "hello@glean.com"
-    ],
-    "phones": [],
-    "adPixels": [
-      "GTM"
-    ],
-    "bookingTools": [],
-    "crmTools": [],
-    "leadScore": 70,
-    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Glean (Strategic Federal Account Executive, SLED)\n\nHi Glean Team,\n\nI noticed Glean is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Glean's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich glean.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:55.779Z"
-  },
-  {
-    "source": "WeWorkRemotely RSS",
-    "companyName": "Bybit",
-    "domain": "bybit.com",
-    "roleTitle": "SEA P2P Business Development Specialist",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/bybit-sea-p2p-business-development-specialist",
-    "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
-    ],
-    "enrichedDomain": "bybit.com",
-    "companyWebsite": "https://www.bybit.com/",
-    "verifiedEmails": [
-      "destek@bybit-tr.com",
-      "kurumsal@bybit-tr.com"
-    ],
-    "phones": [],
-    "adPixels": [
-      "GTM"
-    ],
-    "bookingTools": [],
-    "crmTools": [],
-    "leadScore": 70,
-    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Bybit (SEA P2P Business Development Specialist)\n\nHi Bybit Team,\n\nI noticed Bybit is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Bybit's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich bybit.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:57.191Z"
-  },
-  {
-    "source": "WeWorkRemotely RSS",
-    "companyName": "Rubrik Job Board",
-    "domain": "rubrik.com",
-    "roleTitle": "Channel Sales Manager - Nashville, TN Region",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/rubrik-job-board-channel-sales-manager-nashville-tn-region",
-    "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
-    ],
-    "enrichedDomain": "rubrik.com",
-    "companyWebsite": "https://www.rubrik.com/",
+    "enrichedDomain": "plan-left-llc.breezy.hr",
+    "companyWebsite": "https://plan-left-llc.breezy.hr/",
     "verifiedEmails": [],
     "phones": [],
     "adPixels": [],
@@ -96,45 +64,44 @@
     "crmTools": [],
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Rubrik Job Board (Channel Sales Manager - Nashville, TN Region)\n\nHi Rubrik Job Board Team,\n\nI saw you're currently hiring for \"Channel Sales Manager - Nashville, TN Region\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Rubrik Job Board's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich rubrik.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:57.938Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Plan Left (Digital Content Marketer)\n\nHi Plan Left Team,\n\nI saw you're currently hiring for \"Digital Content Marketer\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Plan Left's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich plan-left-llc.breezy.hr\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:39.676Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Ping Identity",
-    "domain": "pingidentity.com",
-    "roleTitle": "Senior Field Marketing Manager",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/ping-identity-senior-field-marketing-manager",
+    "companyName": "National Fire Protection Association",
+    "domain": "nfpa.org",
+    "roleTitle": "Senior Manager, Content Marketing",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/national-fire-protection-association-senior-manager-content-marketing",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals"
     ],
-    "enrichedDomain": "pingidentity.com",
-    "companyWebsite": "https://www.pingidentity.com/en.html",
-    "verifiedEmails": [
-      "sales@pingidentity.com"
+    "enrichedDomain": "nfpa.org",
+    "companyWebsite": "https://www.nfpa.org/",
+    "verifiedEmails": [],
+    "phones": [
+      "+1-970-857-3970"
     ],
-    "phones": [],
     "adPixels": [],
     "bookingTools": [],
     "crmTools": [],
-    "leadScore": 70,
+    "leadScore": 60,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Ping Identity (Senior Field Marketing Manager)\n\nHi Ping Identity Team,\n\nI saw you're currently hiring for \"Senior Field Marketing Manager\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Ping Identity's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich pingidentity.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:58.994Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for National Fire Protection Association (Senior Manager, Content Marketing)\n\nHi National Fire Protection Association Team,\n\nI saw you're currently hiring for \"Senior Manager, Content Marketing\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to National Fire Protection Association's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich nfpa.org\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:40.344Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Tailscale",
-    "domain": "tailscale.com",
-    "roleTitle": "Enterprise Account Executive",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/tailscale-enterprise-account-executive",
+    "companyName": "X/Celerant",
+    "domain": "x-celerant-consulting.breezy.hr",
+    "roleTitle": "Business Development Associate",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/x-celerant-business-development-associate",
     "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
+      "Outbound Lead Generation & Verified Contacts"
     ],
-    "enrichedDomain": "tailscale.com",
-    "companyWebsite": "https://tailscale.com/",
+    "enrichedDomain": "x-celerant-consulting.breezy.hr",
+    "companyWebsite": "https://x-celerant-consulting.breezy.hr/",
     "verifiedEmails": [],
     "phones": [],
     "adPixels": [],
@@ -142,41 +109,74 @@
     "crmTools": [],
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Tailscale (Enterprise Account Executive)\n\nHi Tailscale Team,\n\nI saw you're currently hiring for \"Enterprise Account Executive\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Tailscale's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich tailscale.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:04:59.511Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for X/Celerant (Business Development Associate)\n\nHi X/Celerant Team,\n\nI saw you're currently hiring for \"Business Development Associate\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to X/Celerant's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich x-celerant-consulting.breezy.hr\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:41.468Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Upsun",
-    "domain": "upsun.com",
-    "roleTitle": "Senior Account Executive",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/upsun-senior-account-executive",
+    "companyName": "Saviynt",
+    "domain": "saviynt.com",
+    "roleTitle": "Strategic Account Executive - Bay Area",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/saviynt-strategic-account-executive-bay-area",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals"
     ],
-    "enrichedDomain": "upsun.com",
-    "companyWebsite": "https://upsun.com/",
-    "verifiedEmails": [],
-    "phones": [],
+    "enrichedDomain": "saviynt.com",
+    "companyWebsite": "https://saviynt.com/",
+    "verifiedEmails": [
+      "training.support@saviynt.com"
+    ],
+    "phones": [
+      "+1-424-486-9662"
+    ],
     "adPixels": [
       "GTM"
     ],
     "bookingTools": [],
     "crmTools": [
-      "Drift"
+      "HubSpot"
     ],
-    "leadScore": 42,
-    "pitchAngle": "No online self-booking widget detected — friction in appointment conversion",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Upsun (Senior Account Executive)\n\nHi Upsun Team,\n\nI noticed Upsun is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Upsun's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich upsun.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:07.932Z"
+    "leadScore": 80,
+    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Saviynt (Strategic Account Executive - Bay Area)\n\nHi Saviynt Team,\n\nI noticed Saviynt is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Saviynt's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich saviynt.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:43.257Z"
+  },
+  {
+    "source": "WeWorkRemotely RSS",
+    "companyName": "Abnormal",
+    "domain": "abnormalsecurity.com",
+    "roleTitle": "Enterprise Account Executive - Chicago",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/abnormal-enterprise-account-executive-chicago",
+    "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
+      "Ad-Pixel & Booking Intent Signals"
+    ],
+    "enrichedDomain": "abnormalsecurity.com",
+    "companyWebsite": "https://abnormal.ai/",
+    "verifiedEmails": [
+      "billing@vendor-portal.com",
+      "bpotter@enterprise.com",
+      "u003emedia@abnormal.ai",
+      "you@company.com"
+    ],
+    "phones": [],
+    "adPixels": [
+      "GTM"
+    ],
+    "bookingTools": [],
+    "crmTools": [],
+    "leadScore": 70,
+    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Abnormal (Enterprise Account Executive - Chicago)\n\nHi Abnormal Team,\n\nI noticed Abnormal is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Abnormal's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich abnormalsecurity.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:44.011Z"
   },
   {
     "source": "WeWorkRemotely RSS",
     "companyName": "Everpure",
     "domain": "everpure.com",
-    "roleTitle": "Distribution Account Manager",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/everpure-distribution-account-manager",
+    "roleTitle": "Account Executive, Enterprise (Atlanta)",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/everpure-account-executive-enterprise-atlanta",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals"
@@ -196,86 +196,50 @@
     "crmTools": [],
     "leadScore": 60,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Everpure (Distribution Account Manager)\n\nHi Everpure Team,\n\nI saw you're currently hiring for \"Distribution Account Manager\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Everpure's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich everpure.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:09.435Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Everpure (Account Executive, Enterprise (Atlanta))\n\nHi Everpure Team,\n\nI saw you're currently hiring for \"Account Executive, Enterprise (Atlanta)\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Everpure's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich everpure.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:45.289Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Twilio",
-    "domain": "customers.twilio.com",
-    "roleTitle": "New Business Account Executive (Hebrew speaker)",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/twilio-new-business-account-executive-hebrew-speaker",
+    "companyName": "Gong.io",
+    "domain": "gong.io",
+    "roleTitle": "Enterprise Account Executive - Healthcare",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/gong-io-enterprise-account-executive-healthcare",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals",
       "SaaS Competitor Pricing & Data Automation"
     ],
-    "enrichedDomain": "customers.twilio.com",
-    "companyWebsite": "https://customers.twilio.com/en-us",
-    "verifiedEmails": [
-      "contact@twilio.com"
-    ],
+    "enrichedDomain": "gong.io",
+    "companyWebsite": "https://www.gong.io/",
+    "verifiedEmails": [],
     "phones": [],
     "adPixels": [
       "GTM"
     ],
-    "bookingTools": [],
+    "bookingTools": [
+      "Chili Piper"
+    ],
     "crmTools": [],
-    "leadScore": 70,
+    "leadScore": 43,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Twilio (New Business Account Executive (Hebrew speaker))\n\nHi Twilio Team,\n\nI noticed Twilio is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Twilio's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich customers.twilio.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:10.366Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Gong.io (Enterprise Account Executive - Healthcare)\n\nHi Gong.io Team,\n\nI noticed Gong.io is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Gong.io's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich gong.io\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:46.228Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Stripe",
-    "domain": "stripe.com",
-    "roleTitle": "Head of Enterprise Sales, West",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/stripe-head-of-enterprise-sales-west",
+    "companyName": "Cribl",
+    "domain": "cribl.io",
+    "roleTitle": "Regional Sales Manager",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/cribl-regional-sales-manager",
     "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
+      "Outbound Lead Generation & Verified Contacts"
     ],
-    "enrichedDomain": "stripe.com",
-    "companyWebsite": "https://stripe.com/",
-    "verifiedEmails": [
-      "jane.diaz@stripe.com",
-      "u003esales@stripe.com"
-    ],
-    "phones": [
-      "+1-888-926-2289"
-    ],
-    "adPixels": [],
-    "bookingTools": [],
-    "crmTools": [],
-    "leadScore": 80,
-    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Stripe (Head of Enterprise Sales, West)\n\nHi Stripe Team,\n\nI saw you're currently hiring for \"Head of Enterprise Sales, West\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Stripe's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich stripe.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:11.032Z"
-  },
-  {
-    "source": "WeWorkRemotely RSS",
-    "companyName": "Bitwarden",
-    "domain": "bitwarden.com",
-    "roleTitle": "Account Manager",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/bitwarden-account-manager",
-    "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals",
-      "SaaS Competitor Pricing & Data Automation"
-    ],
-    "enrichedDomain": "bitwarden.com",
-    "companyWebsite": "https://bitwarden.com/",
+    "enrichedDomain": "cribl.io",
+    "companyWebsite": "https://cribl.io/",
     "verifiedEmails": [],
     "phones": [
-      "+1-235-045-1018",
-      "+1-236-771-1018",
-      "+1-240-814-1019",
-      "+1-242-934-1019",
-      "+1-249-689-1020",
-      "+1-247-816-1022",
-      "+1-244-315-1022",
-      "+1-238-299-1024"
+      "+1-415-992-6301"
     ],
     "adPixels": [
       "GTM"
@@ -284,15 +248,42 @@
     "crmTools": [],
     "leadScore": 60,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Bitwarden (Account Manager)\n\nHi Bitwarden Team,\n\nI noticed Bitwarden is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Bitwarden's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich bitwarden.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:11.537Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Cribl (Regional Sales Manager)\n\nHi Cribl Team,\n\nI noticed Cribl is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Cribl's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich cribl.io\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:47.040Z"
+  },
+  {
+    "source": "WeWorkRemotely RSS",
+    "companyName": "BeyondTrust",
+    "domain": "beyondtrust.com",
+    "roleTitle": "Account Executive",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/beyondtrust-account-executive",
+    "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
+      "Ad-Pixel & Booking Intent Signals"
+    ],
+    "enrichedDomain": "beyondtrust.com",
+    "companyWebsite": "https://www.beyondtrust.com/",
+    "verifiedEmails": [],
+    "phones": [
+      "+1-888-511-6815",
+      "+1-893-803-8979",
+      "+1-800-208-1597",
+      "+1-800-492-2601"
+    ],
+    "adPixels": [],
+    "bookingTools": [],
+    "crmTools": [],
+    "leadScore": 60,
+    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for BeyondTrust (Account Executive)\n\nHi BeyondTrust Team,\n\nI saw you're currently hiring for \"Account Executive\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to BeyondTrust's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich beyondtrust.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:47.712Z"
   },
   {
     "source": "WeWorkRemotely RSS",
     "companyName": "Samsara",
     "domain": "samsara.com",
-    "roleTitle": "Core Enterprise Account Executive EST- Remote",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/samsara-core-enterprise-account-executive-est-remote",
+    "roleTitle": "Core Enterprise Account Executive TOLA",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/samsara-core-enterprise-account-executive-tola",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals",
@@ -324,73 +315,84 @@
     "crmTools": [],
     "leadScore": 80,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Samsara (Core Enterprise Account Executive EST- Remote)\n\nHi Samsara Team,\n\nI noticed Samsara is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Samsara's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich samsara.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:13.984Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Samsara (Core Enterprise Account Executive TOLA)\n\nHi Samsara Team,\n\nI noticed Samsara is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Samsara's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich samsara.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:52.233Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "Coinbase",
-    "domain": "coinbase.com",
-    "roleTitle": "Internal Communications Manager",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/coinbase-internal-communications-manager",
+    "companyName": "Grafana Labs",
+    "domain": "grafana.com",
+    "roleTitle": "Enterprise Account Executive, Growth | Remote | Netherlands",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/grafana-labs-enterprise-account-executive-growth-remote-netherlands",
     "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals"
     ],
-    "enrichedDomain": "coinbase.com",
-    "companyWebsite": "https://www.coinbase.com/",
-    "verifiedEmails": [],
+    "enrichedDomain": "grafana.com",
+    "companyWebsite": "https://grafana.com/",
+    "verifiedEmails": [
+      "events@grafana.com",
+      "info@grafana.com",
+      "partners@grafana.com",
+      "name@host.com"
+    ],
     "phones": [],
-    "adPixels": [],
+    "adPixels": [
+      "GTM"
+    ],
     "bookingTools": [],
     "crmTools": [],
-    "leadScore": 50,
+    "leadScore": 70,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Coinbase (Internal Communications Manager)\n\nHi Coinbase Team,\n\nI saw you're currently hiring for \"Internal Communications Manager\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Coinbase's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich coinbase.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:14.178Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Grafana Labs (Enterprise Account Executive, Growth | Remote | Netherlands)\n\nHi Grafana Labs Team,\n\nI noticed Grafana Labs is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Grafana Labs's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich grafana.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:52.909Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "M3USA",
-    "domain": "m3usa.com",
-    "roleTitle": "Global Partnerships Manager & Media Sales",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/m3usa-global-partnerships-manager-media-sales",
+    "companyName": "Celonis",
+    "domain": "celonis.com",
+    "roleTitle": "Account Executive - Public Sector Germany",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/celonis-account-executive-public-sector-germany",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
       "Ad-Pixel & Booking Intent Signals",
       "SaaS Competitor Pricing & Data Automation"
     ],
-    "enrichedDomain": "m3usa.com",
-    "companyWebsite": "https://usa.m3.com/",
+    "enrichedDomain": "celonis.com",
+    "companyWebsite": "https://www.celonis.com/",
     "verifiedEmails": [
-      "info@usa.m3.com"
+      "info@celonis.com"
     ],
-    "phones": [
-      "+1-202-293-2288",
-      "+1-919-518-5869"
-    ],
+    "phones": [],
     "adPixels": [],
     "bookingTools": [],
     "crmTools": [],
-    "leadScore": 80,
+    "leadScore": 70,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for M3USA (Global Partnerships Manager & Media Sales)\n\nHi M3USA Team,\n\nI saw you're currently hiring for \"Global Partnerships Manager & Media Sales\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to M3USA's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich m3usa.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:14.727Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Celonis (Account Executive - Public Sector Germany)\n\nHi Celonis Team,\n\nI saw you're currently hiring for \"Account Executive - Public Sector Germany\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Celonis's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich celonis.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:53.371Z"
   },
   {
     "source": "WeWorkRemotely RSS",
-    "companyName": "SGS",
-    "domain": "sgs.com",
-    "roleTitle": "Vice President Sales, Connectivity and Products North America",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/sgs-vice-president-sales-connectivity-and-products-north-america",
+    "companyName": "Zscaler",
+    "domain": "zscaler.com",
+    "roleTitle": "Account Executive, Commercial - Tampa",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/zscaler-account-executive-commercial-tampa",
     "detectedNeeds": [
       "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
+      "Ad-Pixel & Booking Intent Signals",
+      "SaaS Competitor Pricing & Data Automation"
     ],
-    "enrichedDomain": "sgs.com",
-    "companyWebsite": "https://www.sgs.com/en",
+    "enrichedDomain": "zscaler.com",
+    "companyWebsite": "https://www.zscaler.com/",
     "verifiedEmails": [],
     "phones": [
-      "+41227399111"
+      "+1-408-533-0288",
+      "+1-844-971-0010",
+      "+1-408-752-5885",
+      "+1-866-439-1163",
+      "+917204052718",
+      "+917087216963"
     ],
     "adPixels": [
       "GTM"
@@ -399,7 +401,7 @@
     "crmTools": [],
     "leadScore": 60,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for SGS (Vice President Sales, Connectivity and Products North America)\n\nHi SGS Team,\n\nI noticed SGS is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to SGS's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich sgs.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-11-30T20:05:17.219Z"
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Zscaler (Account Executive, Commercial - Tampa)\n\nHi Zscaler Team,\n\nI noticed Zscaler is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Zscaler's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich zscaler.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-02T04:12:54.366Z"
   }
 ]

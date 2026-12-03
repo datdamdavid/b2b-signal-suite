@@ -28,6 +28,10 @@
           "salesSignals.leadScore": { "label": "Lead Score", "format": "number" },
           "salesSignals.runningPaidAds": { "label": "Running Paid Ads", "format": "boolean" },
           "salesSignals.missingChatWidget": { "label": "Missing Chat", "format": "boolean" },
+          "adPixels.metaPixelIds": { "label": "Meta Pixel IDs", "format": "array" },
+          "adPixels.googleAdsIds": { "label": "Google Ads IDs", "format": "array" },
+          "techStack.verticalSmbTools": { "label": "Vertical SMB Tech", "format": "array" },
+          "techStack.bookingAndScheduling": { "label": "Booking Widgets", "format": "array" },
           "salesSignals.pitchAngles": { "label": "Outreach Pitch Angles", "format": "array" }
         }
       }

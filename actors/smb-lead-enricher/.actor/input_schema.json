@@ -6,7 +6,7 @@
     "domains": {
       "title": "Target Domains or URLs",
       "type": "array",
-      "description": "List of local business / SMB domains or URLs (e.g., from Google Maps Scraper) to enrich with ad pixels, booking widgets, contacts, and outreach pitch angles.",
+      "description": "Paste 1 to 50,000+ local business / SMB domains or website URLs (e.g., the 'website' column exported from Google Maps Scraper, Yelp, or Apollo). Charged $0.004 ($4 / 1,000) per reachable domain.",
       "editor": "stringList",
       "default": [
         "calendly.com",
@@ -20,23 +20,23 @@
     "maxInternalPages": {
       "title": "Max High-Signal Subpages per Domain",
       "type": "integer",
-      "description": "Automatically crawls /contact, /book, or /about pages on the same domain to maximize email and booking-widget detection (0 to 4).",
+      "description": "Automatically crawls /contact, /book, /schedule, or /about pages on the same domain to maximize email, phone, and booking-widget detection (0 = homepage only for fastest runs; 2 = recommended balance).",
       "default": 2,
       "minimum": 0,
       "maximum": 4
     },
     "concurrency": {
-      "title": "Concurrency",
+      "title": "Parallel Concurrency",
       "type": "integer",
-      "description": "Number of domains enriched in parallel.",
+      "description": "Number of domains enriched in parallel (1–25). Use 8 for small lists or 15–25 for 1,000+ domain batches.",
       "default": 8,
       "minimum": 1,
       "maximum": 25
     },
     "onlyReachable": {
-      "title": "Exclude Unreachable Domains",
+      "title": "Exclude Unreachable Domains (Pay Only for Live Sites)",
       "type": "boolean",
-      "description": "Only push reachable websites to the output dataset (ensures you only pay per successfully enriched domain).",
+      "description": "Skip dead, parked, or unreachable domains from the output dataset so you are only charged ($0.004) for live, successfully enriched businesses.",
       "default": true
     }
   },

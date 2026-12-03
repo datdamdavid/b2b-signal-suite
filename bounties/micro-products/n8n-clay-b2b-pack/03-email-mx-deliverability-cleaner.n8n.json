@@ -1,0 +1,354 @@
+{
+  "name": "SignalFoundry 03 — Email MX & Deliverability List Cleaner",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "signalfoundry-clean-email",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000001",
+      "name": "Webhook Trigger (Email Payload)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 240],
+      "webhookId": "signalfoundry-clean-email"
+    },
+    {
+      "parameters": {},
+      "id": "c303f4b0-3003-4a00-9003-000000000002",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accepts single { email } or batch { emails: [...] } via webhook, or uses sample list on manual test\nconst input = $input.first()?.json || {};\nconst payload = input.body || input;\n\nconst emails = Array.isArray(payload.emails)\n  ? payload.emails\n  : payload.email\n    ? [payload.email]\n    : ['alex@stripe.com', 'info@figma.com', 'fake@mailinator.com'];\n\nreturn emails\n  .filter((e) => typeof e === 'string' && e.trim().length > 0)\n  .map((email) => ({ json: { email: email.trim() } }));"
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000003",
+      "name": "Expand Email List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.SIGNALFOUNDRY_API_KEY || 'YOUR_SIGNALFOUNDRY_TRIAL_OR_PRO_KEY' }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"email\": \"{{ $json.email }}\"\n}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000004",
+      "name": "SignalFoundry Validate Email",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 340]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-deliverable",
+                    "leftValue": "={{ $json.deliverability }}",
+                    "rightValue": "DELIVERABLE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "DELIVERABLE"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-risky",
+                    "leftValue": "={{ $json.deliverability }}",
+                    "rightValue": "RISKY",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "RISKY"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "route-undeliverable",
+                    "leftValue": "={{ $json.deliverability }}",
+                    "rightValue": "UNDELIVERABLE",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "UNDELIVERABLE"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000005",
+      "name": "Switch by Deliverability",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [1000, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "safe-status",
+              "name": "routing_action",
+              "value": "SEND_TO_SEQUENCER",
+              "type": "string"
+            },
+            {
+              "id": "safe-email",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "safe-score",
+              "name": "qualityScore",
+              "value": "={{ $json.qualityScore }}",
+              "type": "number"
+            },
+            {
+              "id": "safe-mx",
+              "name": "primaryMxHost",
+              "value": "={{ $json.mxRecords?.[0]?.host || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000006",
+      "name": "Ready for Outbound (DELIVERABLE)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, 180]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "risky-status",
+              "name": "routing_action",
+              "value": "MANUAL_REVIEW_OR_CATCHALL",
+              "type": "string"
+            },
+            {
+              "id": "risky-email",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "risky-reason",
+              "name": "mailboxStatus",
+              "value": "={{ $json.mailboxStatus }}",
+              "type": "string"
+            },
+            {
+              "id": "risky-role",
+              "name": "isRoleEmail",
+              "value": "={{ $json.isRoleEmail?.value ?? false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000007",
+      "name": "Quarantine Review (RISKY)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "drop-status",
+              "name": "routing_action",
+              "value": "SUPPRESS_DO_NOT_SEND",
+              "type": "string"
+            },
+            {
+              "id": "drop-email",
+              "name": "email",
+              "value": "={{ $json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "drop-autocorrect",
+              "name": "suggestedAutocorrect",
+              "value": "={{ $json.autocorrect || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "drop-disposable",
+              "name": "isDisposableEmail",
+              "value": "={{ $json.isDisposableEmail?.value ?? false }}",
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "c303f4b0-3003-4a00-9003-000000000008",
+      "name": "Suppress Bounce (UNDELIVERABLE)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1280, 500]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Email Payload)": {
+      "main": [
+        [
+          {
+            "node": "Expand Email List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Expand Email List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Expand Email List": {
+      "main": [
+        [
+          {
+            "node": "SignalFoundry Validate Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SignalFoundry Validate Email": {
+      "main": [
+        [
+          {
+            "node": "Switch by Deliverability",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch by Deliverability": {
+      "main": [
+        [
+          {
+            "node": "Ready for Outbound (DELIVERABLE)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Quarantine Review (RISKY)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Suppress Bounce (UNDELIVERABLE)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "SignalFoundry"
+    },
+    {
+      "name": "Email Deliverability"
+    }
+  ]
+}

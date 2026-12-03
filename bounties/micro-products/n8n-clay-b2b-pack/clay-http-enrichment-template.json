@@ -1,0 +1,78 @@
+{
+  "pack": "SignalFoundry Clay.com HTTP API Enrichment & Email Validation Templates",
+  "version": "1.0.0",
+  "baseUrl": "https://signal-suite-api.signalfoundry-labs.workers.dev",
+  "rapidApiHost": "signalfoundry-b2b-intelligence.p.rapidapi.com",
+  "authOptions": {
+    "directSignalFoundry": {
+      "description": "Use your free 25-call SignalFoundry trial key (POST /v1/trial/issue) or Pro API key",
+      "headers": {
+        "Authorization": "Bearer YOUR_SIGNALFOUNDRY_API_KEY",
+        "Content-Type": "application/json"
+      }
+    },
+    "rapidApiHub": {
+      "description": "Use your RapidAPI key (Free Basic tier: 50 calls/mo, Pro: $9/mo) at https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence",
+      "headers": {
+        "X-RapidAPI-Key": "YOUR_RAPIDAPI_KEY",
+        "X-RapidAPI-Host": "signalfoundry-b2b-intelligence.p.rapidapi.com",
+        "Content-Type": "application/json"
+      }
+    }
+  },
+  "columns": [
+    {
+      "columnName": "SignalFoundry — Domain Ad-Pixel & Tech Enricher",
+      "clayColumnType": "HTTP API",
+      "method": "POST",
+      "endpoint": "https://signal-suite-api.signalfoundry-labs.workers.dev/v1/enrich/domain",
+      "rapidApiEndpoint": "https://signalfoundry-b2b-intelligence.p.rapidapi.com/v1/enrich/domain",
+      "headers": {
+        "Authorization": "Bearer YOUR_SIGNALFOUNDRY_API_KEY",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "domain": "/Company Domain",
+        "maxInternalPages": 2
+      },
+      "fieldMappings": {
+        "Lead Score": "{{response.salesSignals.leadScore}}",
+        "Pitch Angles": "{{response.salesSignals.pitchAngles}}",
+        "Has Meta Pixel": "{{response.adPixels.metaPixel}}",
+        "Has Google Ads": "{{response.adPixels.googleAds}}",
+        "Has LinkedIn Insight": "{{response.adPixels.linkedinInsight}}",
+        "Has TikTok Pixel": "{{response.adPixels.tiktokPixel}}",
+        "Public Emails": "{{response.emails}}",
+        "Public Phones": "{{response.phones}}",
+        "LinkedIn URL": "{{response.socials.linkedin}}",
+        "Tech Stack": "{{response.techStack}}"
+      },
+      "conditionalRunFormula": "!!{{Company Domain}}"
+    },
+    {
+      "columnName": "SignalFoundry — Email MX & Deliverability Validator",
+      "clayColumnType": "HTTP API",
+      "method": "POST",
+      "endpoint": "https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email",
+      "rapidApiEndpoint": "https://signalfoundry-b2b-intelligence.p.rapidapi.com/v1/validate/email",
+      "headers": {
+        "Authorization": "Bearer YOUR_SIGNALFOUNDRY_API_KEY",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "/Work Email"
+      },
+      "fieldMappings": {
+        "Deliverability": "{{response.deliverability}}",
+        "Quality Score": "{{response.qualityScore}}",
+        "Mailbox Status": "{{response.mailboxStatus}}",
+        "MX Found": "{{response.isMxFound.value}}",
+        "Primary MX Host": "{{response.mxRecords[0].host}}",
+        "Is Disposable": "{{response.isDisposableEmail.value}}",
+        "Is Role Email": "{{response.isRoleEmail.value}}",
+        "Suggested Autocorrect": "{{response.autocorrect}}"
+      },
+      "conditionalRunFormula": "!!{{Work Email}}"
+    }
+  ]
+}

@@ -28,7 +28,8 @@ A self-hosted and cloud-monetized B2B recurring-revenue intelligence suite engin
 | **Growth & Outbound CLI** | `npx -y signalfoundry-cli` ([npm](https://www.npmjs.com/package/signalfoundry-cli)) | Terminal B2B intelligence | **BUILT & TESTED** |
 | **Self-Hosted Docker Engine** | `packages/self-hosted-engine` | $49 one-off / $19/mo self-hosted | **DOCKER-READY** |
 | **Curated B2B Data Drops** | `distribution/data-products/` | $49/drop or $79/mo data feeds | **AUTOMATED (CSV/JSON)** |
-| **RapidAPI Hub Gateway** | `distribution/rapidapi/` | $19–$199/mo marketplace tiers | **CONFIGURED & PREPPED** |
+| **RapidAPI Hub Gateway** | [rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence](https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence) | Free 50/mo, Pro `$9/mo` | **LIVE (Public)** |
+| **Apify Store Profile** | [apify.com/signalfoundry-labs](https://apify.com/signalfoundry-labs) | Pay-Per-Event Cloud Actors | **LIVE (Public)** |
 | **Glama Integration** | [glama.ai](https://glama.ai) (via `glama.json` + GitHub App) | Verified maintainer ownership | **CONNECTED** |
 
 ---
@@ -139,6 +140,12 @@ npm run test:live    # Live network smoke tests across all 4 extraction engines
 npm run monitor      # Live synthetic health monitor across all 4 products + 4 ATS platforms
 npm run preflight    # Check account/CLI readiness
 ```
+
+---
+
+## Support / Tip Jar
+
+Found this MIT MCP server useful? [Buy me a $5 coffee](https://paypal.me/davidkifer93/5) — or grab our live APIs on [RapidAPI Hub](https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence) (Free 50/mo, Pro `$9/mo`) and [Apify Store](https://apify.com/signalfoundry-labs).
 
 ---
 

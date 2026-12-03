@@ -1,0 +1,305 @@
+{
+  "name": "SignalFoundry 01 — SMB Ad-Pixel & Tech Stack Lead Enricher",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "signalfoundry-enrich-lead",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000001",
+      "name": "Webhook Trigger (Inbound Lead)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 240],
+      "webhookId": "signalfoundry-enrich-lead"
+    },
+    {
+      "parameters": {},
+      "id": "a101f4b0-1001-4a00-9001-000000000002",
+      "name": "Manual Test Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [220, 440]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "domain-input",
+              "name": "domain",
+              "value": "={{ $json.body?.domain || $json.domain || 'linear.app' }}",
+              "type": "string"
+            },
+            {
+              "id": "api-key-input",
+              "name": "apiKey",
+              "value": "={{ $env.SIGNALFOUNDRY_API_KEY || 'YOUR_SIGNALFOUNDRY_TRIAL_OR_PRO_KEY' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000003",
+      "name": "Normalize Domain & Key",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [480, 340]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://signal-suite-api.signalfoundry-labs.workers.dev/v1/enrich/domain",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.apiKey }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"domain\": \"{{ $json.domain }}\",\n  \"maxInternalPages\": 2\n}",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000004",
+      "name": "SignalFoundry Enrich Domain",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [740, 340]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "lead-score-gte-60",
+              "leftValue": "={{ Number($json.salesSignals?.leadScore ?? 0) }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000005",
+      "name": "IF Lead Score >= 60",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [1000, 340]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "crm-domain",
+              "name": "crm_domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-title",
+              "name": "crm_company_title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-score",
+              "name": "crm_lead_score",
+              "value": "={{ $json.salesSignals?.leadScore ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "crm-priority",
+              "name": "crm_tier",
+              "value": "HIGH_INTENT",
+              "type": "string"
+            },
+            {
+              "id": "crm-ad-pixels",
+              "name": "crm_ad_pixels",
+              "value": "={{ [ $json.adPixels?.metaPixel ? 'Meta Pixel' : null, $json.adPixels?.googleAds ? 'Google Ads' : null, $json.adPixels?.tiktokPixel ? 'TikTok Pixel' : null, $json.adPixels?.linkedinInsight ? 'LinkedIn Insight' : null ].filter(Boolean).join(', ') || 'None' }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-pitch-angles",
+              "name": "crm_pitch_angles",
+              "value": "={{ ($json.salesSignals?.pitchAngles || []).join(' | ') }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-emails",
+              "name": "crm_public_emails",
+              "value": "={{ ($json.emails || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-phones",
+              "name": "crm_public_phones",
+              "value": "={{ ($json.phones || []).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-linkedin",
+              "name": "crm_linkedin_url",
+              "value": "={{ $json.socials?.linkedin || '' }}",
+              "type": "string"
+            },
+            {
+              "id": "crm-enriched-at",
+              "name": "crm_enriched_at",
+              "value": "={{ $json.enrichedAt }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000006",
+      "name": "Format CRM Fields (Hot Lead)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1260, 240]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "nurture-domain",
+              "name": "crm_domain",
+              "value": "={{ $json.domain }}",
+              "type": "string"
+            },
+            {
+              "id": "nurture-score",
+              "name": "crm_lead_score",
+              "value": "={{ $json.salesSignals?.leadScore ?? 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "nurture-tier",
+              "name": "crm_tier",
+              "value": "NURTURE",
+              "type": "string"
+            },
+            {
+              "id": "nurture-pitch",
+              "name": "crm_pitch_angles",
+              "value": "={{ ($json.salesSignals?.pitchAngles || []).join(' | ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a101f4b0-1001-4a00-9001-000000000007",
+      "name": "Format CRM Fields (Nurture)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [1260, 460]
+    }
+  ],
+  "connections": {
+    "Webhook Trigger (Inbound Lead)": {
+      "main": [
+        [
+          {
+            "node": "Normalize Domain & Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Manual Test Trigger": {
+      "main": [
+        [
+          {
+            "node": "Normalize Domain & Key",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Domain & Key": {
+      "main": [
+        [
+          {
+            "node": "SignalFoundry Enrich Domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SignalFoundry Enrich Domain": {
+      "main": [
+        [
+          {
+            "node": "IF Lead Score >= 60",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "IF Lead Score >= 60": {
+      "main": [
+        [
+          {
+            "node": "Format CRM Fields (Hot Lead)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Format CRM Fields (Nurture)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": [
+    {
+      "name": "SignalFoundry"
+    },
+    {
+      "name": "B2B Enrichment"
+    }
+  ]
+}

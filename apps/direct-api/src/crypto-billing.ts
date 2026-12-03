@@ -439,6 +439,7 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   const starterPrice = env.POLAR_STARTER_PRICE_USD?.trim() || '5';
   const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
   const cardCheckout = resolveCardCheckout(env);
+  const apifyUrl = env.APIFY_STORE_PROFILE_URL || 'https://apify.com/signalfoundry-labs';
 
   const starterUri = buildSolanaPayUri(treasury, 1, brand, '1000 API Credits');
   const proUri = buildSolanaPayUri(treasury, 29, brand, '25000 API Credits');
@@ -550,7 +551,7 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="${origin}/"><span class="brand-dot" aria-hidden="true"></span>${brand}</a>
-      <span class="topbar-meta">Cloudflare Global Edge · Open-Source MIT · Instant API Key</span>
+      <span class="topbar-meta"><a class="topbar-link" href="/health" style="color:#34d399;">Live Edge Health (/health)</a> · <a class="topbar-link" href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener">Open-Source MIT (GitHub)</a> · <a class="topbar-link" href="${apifyUrl}" target="_blank" rel="noopener">5 Live Actors on Apify Store</a></span>
       <a class="topbar-link" href="${origin}/">&larr; Back to Live Demo &amp; Docs</a>
     </div>
   </header>
@@ -564,7 +565,7 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     <!-- Centered Enterprise-Trust B2B Card Checkout -->
     <section class="panel panel-primary" aria-label="B2B Credit and Debit Card Checkout">
       <div class="card-header-row">
-        <span class="pill pill-card">Secure B2B Checkout · Polar.sh (Stripe-Backed)</span>
+        <span class="pill pill-card">Secure Card Billing (Polar.sh / Stripe)</span>
         <span class="pill pill-guarantee">7-Day Refund Guarantee</span>
       </div>
       <h2>${cardCheckout.isOneTimeStarter ? 'Starter Pack — Credit / Debit Card' : `Pro Plan — $${monthlyPrice}/mo`}</h2>
@@ -579,7 +580,7 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
         <li>Drop-in ready for Clay HTTP columns, n8n, Make &amp; MCP AI agents</li>
       </ul>
 
-      <a class="card-pay-btn" id="polar-card-checkout" href="${cardCheckout.url}">${cardCheckout.label}</a>
+      <a class="card-pay-btn" id="polar-card-checkout" href="${cardCheckout.url}" target="_blank" rel="noopener">${cardCheckout.label}</a>
 
       <div class="trial-alt-row">
         Want to test in Clay/n8n first? <a href="${origin}/?trial=1#free-trial">Get 25 free API calls &rarr;</a>
@@ -587,16 +588,16 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
 
       <div class="trust-grid">
         <div class="trust-item">
-          <strong>Secure Card Checkout</strong>
-          <span>Processed via Polar.sh (Stripe-backed) · Visa, Mastercard, Apple Pay, Google Pay</span>
+          <strong>Secure Card Billing (Polar.sh / Stripe)</strong>
+          <span>Visa, Mastercard, Apple Pay, Google Pay · Global VAT/tax receipts</span>
         </div>
         <div class="trust-item">
-          <strong>Cancel Anytime in 1 Click</strong>
-          <span>No lock-in contracts · 7-day no-questions refund guarantee</span>
+          <strong>7-Day Refund Guarantee</strong>
+          <span>Cancel anytime in 1 click · 7-day no-questions refund guarantee</span>
         </div>
         <div class="trust-item">
-          <strong>Instant API Key Delivery</strong>
-          <span>Use immediately via <code>Authorization: Bearer</code> or <code>X-API-Key</code></span>
+          <strong>Verifiable Public Infrastructure</strong>
+          <span><a href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener">Open-Source MIT (GitHub)</a> · <a href="${apifyUrl}" target="_blank" rel="noopener">5 Live Actors on Apify Store</a> · <a href="/health">Live Edge Health (/health)</a></span>
         </div>
         <div class="trust-item">
           <strong>Direct Engineering Support</strong>

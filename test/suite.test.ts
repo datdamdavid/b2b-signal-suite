@@ -707,7 +707,7 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(limitedJson.upgrade.solanaUsdcUrl).toContain('/crypto-checkout');
     expect(limitedJson.upgrade.cardCheckoutUrl).toBe('https://buy.polar.sh/polar_cl_example');
 
-    // 4. Landing page / includes pre-populated live demo + Exact Fields table + Card-first CTA + $1 USDC link
+    // 4. Landing page / includes pre-populated live demo + Exact Fields table + strictly 2 hero CTAs + direct Polar.sh Pro CTA + verifiable proof
     const homeRes = await worker.fetch(
       new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/'),
       env
@@ -718,16 +718,24 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(homeHtml).toContain('/v1/demo/inspect');
     expect(homeHtml).toContain('aspmx.l.google.com');
     expect(homeHtml).toContain('Exact Fields Extracted (Every Call)');
-    expect(homeHtml).toContain('Card Pro: $29/mo ($1.16 / 1,000 calls, 25,000 calls)');
-    expect(homeHtml).toContain('Crypto Starter: $1 USDC ($1.00 / 1,000 calls, no card/KYC)');
-    expect(homeHtml).toContain('https://buy.polar.sh/polar_cl_example');
     expect(homeHtml).toContain('Get Free API Key (25 Live Calls)');
+    expect(homeHtml).toContain('Start Pro — $29/mo (25k calls)');
+    expect(homeHtml).toContain('Generate Free 25-Call Key');
+    expect(homeHtml).toContain('https://buy.polar.sh/polar_cl_example');
     expect(homeHtml).toContain('Open-Source MIT (GitHub)');
-    expect(homeHtml).toContain('Apify Store Listed');
+    expect(homeHtml).toContain('5 Live Actors on Apify Store');
+    expect(homeHtml).toContain('https://apify.com/signalfoundry-labs');
+    expect(homeHtml).toContain('Live Edge Health (/health)');
+    expect(homeHtml).toContain('Secure Card Billing (Polar.sh / Stripe)');
+    expect(homeHtml).toContain('7-Day Refund Guarantee');
+    expect(homeHtml).toContain('support@signalfoundry.dev');
+    expect(homeHtml).toContain('Autonomous Agent / Crypto Billing ($1 USDC)');
+    expect(homeHtml).not.toContain('no card/KYC');
+    expect(homeHtml).not.toContain('Zero Card / KYC');
     expect(homeHtml).not.toContain('Glama B-Rated');
     expect(homeHtml).not.toContain('Glama B-rated');
 
-    // 5. /crypto-checkout puts centered B2B Card Checkout first + collapses Solana QR SVGs into <details>
+    // 5. /crypto-checkout puts centered B2B Card Checkout first + verifiable proof + collapses Solana QR SVGs into <details>
     const starterEnv: Env = {
       ...env,
       POLAR_STARTER_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_starter5',
@@ -742,8 +750,11 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(checkoutHtml).not.toContain('checkout-demo-domain');
     expect(checkoutHtml).toContain('https://buy.polar.sh/polar_cl_starter5');
     expect(checkoutHtml).toContain('Unlock with Card — $5 (One-Time)');
-    expect(checkoutHtml).toContain('Polar.sh (Stripe-backed)');
-    expect(checkoutHtml).toContain('7-day no-questions refund guarantee');
+    expect(checkoutHtml).toContain('Secure Card Billing (Polar.sh / Stripe)');
+    expect(checkoutHtml).toContain('7-Day Refund Guarantee');
+    expect(checkoutHtml).toContain('Open-Source MIT (GitHub)');
+    expect(checkoutHtml).toContain('5 Live Actors on Apify Store');
+    expect(checkoutHtml).toContain('Live Edge Health (/health)');
     expect(checkoutHtml).toContain('support@signalfoundry.dev');
     expect(checkoutHtml).toContain('Get 25 free API calls');
     expect(checkoutHtml).toContain('<details class="crypto-disclosure" id="pay-tiers">');

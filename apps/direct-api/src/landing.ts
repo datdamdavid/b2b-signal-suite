@@ -102,12 +102,8 @@ export function renderLandingHtml(env: Env, origin: string): string {
   const brand = escapeHtml(env.PUBLIC_BRAND_NAME || 'SignalFoundry API');
   const price = escapeHtml(env.MONTHLY_PRICE_USD || '29');
   const cardCheckout = resolveCardCheckout(env);
-  const checkoutUrl = escapeHtml(
-    env.POLAR_CHECKOUT_URL || env.STRIPE_CHECKOUT_URL || '#pricing'
-  );
   const cardUrl = escapeHtml(cardCheckout.url);
-  const cardLabel = escapeHtml(cardCheckout.label);
-  const apifyUrl = escapeHtml(env.APIFY_STORE_PROFILE_URL || 'https://apify.com/store');
+  const apifyUrl = escapeHtml(env.APIFY_STORE_PROFILE_URL || 'https://apify.com/signalfoundry-labs');
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -805,23 +801,19 @@ export function renderLandingHtml(env: Env, origin: string): string {
             <li><a href="/openapi.json">OpenAPI 3.1</a></li>
           </ul>
         </nav>
-        <a class="btn-nav" href="#free-trial" id="nav-trial-cta" onclick="issueFreeTrialKey()">Free API Key (25 Calls)</a>
+        <a class="btn-nav" href="#free-trial" id="nav-trial-cta" onclick="issueFreeTrialKey()">Get Free API Key</a>
       </div>
     </div>
     <div class="trust-bar">
       <div class="container trust-strip">
         <div class="trust-items">
-          <span class="trust-live">● Operational</span>
-          <span class="trust-sep">·</span>
-          <span>Cloudflare Global Edge</span>
-          <span class="trust-sep">·</span>
-          <span>&lt;500ms avg</span>
+          <a class="trust-live" href="/health" style="text-decoration: none;">● Live Edge Health (/health)</a>
           <span class="trust-sep">·</span>
           <a class="trust-link" href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener">Open-Source MIT (GitHub)</a>
           <span class="trust-sep">·</span>
-          <a class="trust-link" href="${apifyUrl}" target="_blank" rel="noopener">Apify Store Listed</a>
+          <a class="trust-link" href="${apifyUrl}" target="_blank" rel="noopener">5 Live Actors on Apify Store</a>
           <span class="trust-sep">·</span>
-          <span>Cancel Anytime</span>
+          <span>Cloudflare Global Edge · &lt;500ms avg</span>
         </div>
       </div>
     </div>
@@ -836,10 +828,9 @@ export function renderLandingHtml(env: Env, origin: string): string {
       </p>
       <div class="cta-row">
         <button type="button" class="btn btn-primary" id="hero-trial-btn" onclick="issueFreeTrialKey()">Get Free API Key (25 Live Calls)</button>
-        <a class="btn btn-secondary" href="${cardUrl}">Pro Plan — $${price}/mo (25k calls)</a>
-        <a class="subtle-link" href="/crypto-checkout">Card &amp; Crypto Checkout &rarr;</a>
+        <a class="btn btn-secondary" id="hero-pro-btn" href="${cardUrl}" target="_blank" rel="noopener">Start Pro — $${price}/mo (25k calls)</a>
       </div>
-      <p class="hero-trust-note">No credit card required · Instant Clay, n8n &amp; MCP key · 7-day refund guarantee on Pro</p>
+      <p class="hero-trust-note">Secure Card Billing (Polar.sh / Stripe) · 7-Day Refund Guarantee · <a class="trust-link" href="mailto:support@signalfoundry.dev">support@signalfoundry.dev</a></p>
 
       <div class="trial-card" id="trial-key-card" aria-live="polite">
         <div class="trial-card-head">
@@ -902,11 +893,11 @@ export function renderLandingHtml(env: Env, origin: string): string {
         <div class="upgrade-banner" id="demo-upgrade-cta">
           <div class="upgrade-banner-copy">
             <strong>Ready for production volume? Instant API key delivery.</strong>
-            <span>Card Pro: $${price}/mo ($1.16 / 1,000 calls, 25,000 calls) · Crypto Starter: $1 USDC ($1.00 / 1,000 calls, no card/KYC)</span>
+            <span>Pro Plan: $${price}/mo ($1.16 / 1,000 calls, 25,000 calls) · Secure Card Billing (Polar.sh / Stripe) · 7-Day Refund Guarantee</span>
           </div>
           <div class="upgrade-banner-actions">
-            <a class="btn btn-primary" href="${cardUrl}">${cardLabel}</a>
-            <a class="btn btn-secondary" href="/crypto-checkout">Crypto Starter — $1 USDC</a>
+            <a class="btn btn-primary" href="${cardUrl}" target="_blank" rel="noopener">Start Pro — $${price}/mo (25k calls)</a>
+            <button type="button" class="btn btn-secondary" onclick="issueFreeTrialKey(); document.getElementById('free-trial').scrollIntoView({ behavior: 'smooth' });">Generate Free 25-Call Key</button>
           </div>
         </div>
       </div>
@@ -1126,8 +1117,24 @@ Body:
     <!-- Pricing Tiers -->
     <section id="pricing" aria-labelledby="pricing-heading">
       <h2 id="pricing-heading">Simple, Transparent Pricing</h2>
-      <p class="section-sub">Start with a B2B card subscription, grab a $1 zero-KYC crypto starter pack, or pay per event on Apify.</p>
+      <p class="section-sub">Start with a free 25-call API key, upgrade to Pro Direct API for production volume, or pay per event on Apify &amp; RapidAPI.</p>
       <div class="card-grid">
+        <article class="card">
+          <div>
+            <span class="badge" style="margin-bottom: 0.65rem; color: var(--success); border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.1);">Free Trial</span>
+            <h3>Developer Sandbox Key</h3>
+            <p class="price-tag">$0 <span>/ 30 days</span></p>
+            <p class="price-unit">25 live API calls · Instant 1-click key</p>
+            <ul>
+              <li>Works across all 6 production endpoints immediately</li>
+              <li>Drop-in ready for Clay HTTP columns, n8n, Make &amp; MCP</li>
+              <li>No credit card required to generate your key</li>
+              <li>Upgrade anytime to 25,000 monthly calls</li>
+            </ul>
+          </div>
+          <footer><button type="button" class="btn btn-secondary" style="width: 100%;" onclick="issueFreeTrialKey(); document.getElementById('free-trial').scrollIntoView({ behavior: 'smooth' });">Generate Free 25-Call Key</button></footer>
+        </article>
+
         <article class="card" style="border-color: var(--accent);">
           <div>
             <span class="badge" style="margin-bottom: 0.65rem;">Recommended · Card Pro</span>
@@ -1137,27 +1144,11 @@ Body:
             <ul>
               <li>Unlocks all 6 endpoints (Email MX, SMB Pixels, ATS Hiring, Pricing, GEO, Compliance)</li>
               <li>Concurrent batch processing up to 20 items/request</li>
-              <li>Instant API key delivery + global VAT/tax invoices</li>
-              <li>Cancel anytime · Zero setup fees</li>
+              <li>Secure Card Billing (Polar.sh / Stripe) + global VAT/tax invoices</li>
+              <li>7-Day Refund Guarantee · Cancel anytime in 1 click</li>
             </ul>
           </div>
-          <footer><a class="btn btn-primary" style="width: 100%;" href="${checkoutUrl}">${cardLabel}</a></footer>
-        </article>
-
-        <article class="card">
-          <div>
-            <span class="badge" style="margin-bottom: 0.65rem; color: var(--success); border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.1);">Zero Card / KYC</span>
-            <h3>Crypto Starter (Solana USDC)</h3>
-            <p class="price-tag">$1 <span>USDC</span></p>
-            <p class="price-unit">$1.00 / 1,000 calls · 1,000 prepaid calls</p>
-            <ul>
-              <li>Instant on-chain verification &amp; API key minting</li>
-              <li>No credit card, no signup, no recurring commitment</li>
-              <li>Native HTTP 402 (<code>x402</code>) agent micropayments supported</li>
-              <li>$29 USDC Pro Pack (25,000 calls) also available</li>
-            </ul>
-          </div>
-          <footer><a class="btn btn-secondary" style="width: 100%;" href="/crypto-checkout">Pay $1 USDC (Solana Pay)</a></footer>
+          <footer><a class="btn btn-primary" style="width: 100%;" href="${cardUrl}" target="_blank" rel="noopener">Start Pro — $${price}/mo (25k calls)</a></footer>
         </article>
 
         <article class="card">
@@ -1167,17 +1158,18 @@ Body:
             <p class="price-tag">$0.004 <span>/ event</span></p>
             <p class="price-unit">Or $79–$199/mo RapidAPI SLA tiers</p>
             <ul>
-              <li>Zero monthly commitment on Apify Store</li>
+              <li>5 Live Actors on Apify Store with zero monthly commitment</li>
               <li>Native Apify MCP Server &amp; Actor integrations</li>
               <li>Ultra ($79/mo) &amp; Mega ($199/mo) overage tiers on RapidAPI</li>
             </ul>
           </div>
           <footer style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
-            <a class="btn btn-secondary" style="flex: 1;" href="${apifyUrl}">Apify Store</a>
-            <a class="btn btn-secondary" style="flex: 1;" href="https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence" target="_blank">RapidAPI &rarr;</a>
+            <a class="btn btn-secondary" style="flex: 1;" href="${apifyUrl}" target="_blank" rel="noopener">Apify Store</a>
+            <a class="btn btn-secondary" style="flex: 1;" href="https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence" target="_blank" rel="noopener">RapidAPI &rarr;</a>
           </footer>
         </article>
       </div>
+      <p style="margin-block: 1rem 0; font-size: 0.85rem; color: var(--muted);">Programmatic on-chain billing for AI agents: <a class="trust-link" href="/crypto-checkout">Autonomous Agent / Crypto Billing ($1 USDC) &rarr;</a></p>
     </section>
 
     <!-- Production Operational Specification -->
@@ -1243,7 +1235,7 @@ Body:
 
   <footer class="site-footer">
     <div class="container">
-      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener" style="color: var(--accent);">GitHub (MIT)</a> · <a href="mailto:support@signalfoundry.dev" style="color: var(--accent);">support@signalfoundry.dev</a> · <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/crypto-checkout" style="color: var(--accent);">Checkout</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
+      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener" style="color: var(--accent);">Open-Source MIT (GitHub)</a> · <a href="${apifyUrl}" target="_blank" rel="noopener" style="color: var(--accent);">5 Live Actors on Apify Store</a> · <a href="/health" style="color: var(--accent);">Live Edge Health (/health)</a> · <a href="mailto:support@signalfoundry.dev" style="color: var(--accent);">support@signalfoundry.dev</a> · <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/crypto-checkout" style="color: var(--accent);">Autonomous Agent / Crypto Billing ($1 USDC)</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
     </div>
   </footer>
 
@@ -1442,7 +1434,7 @@ Body:
         } else {
           title.style.color = 'var(--warning)';
           title.textContent = data.error || 'Trial key already issued for this IP.';
-          sub.textContent = 'Upgrade to Pro ($29/mo, 25k calls) or $1 USDC Starter Pack';
+          sub.textContent = 'Upgrade to Pro ($29/mo, 25k calls) via Polar.sh / Stripe';
         }
       } catch (err) {
         title.style.color = 'var(--danger)';

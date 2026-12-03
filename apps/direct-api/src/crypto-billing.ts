@@ -456,7 +456,7 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     : `$${monthlyPrice} <span>/ month</span>`;
   const cardPriceSub = cardCheckout.isOneTimeStarter
     ? 'One-time starter pack · Instant API key delivery'
-    : '$1.16 / 1,000 calls · 25,000 calls/month · Cancel anytime';
+    : '25,000 API calls · $1.16 / 1,000 calls';
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -468,42 +468,57 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     *, *::before, *::after { box-sizing: border-box; }
     body { margin:0; background:#0b0f17; color:#f1f5f9; font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; line-height:1.5; }
     .topbar { border-bottom:1px solid #26324a; background:rgba(11,15,23,0.94); padding:0.75rem 1.25rem; }
-    .topbar-inner { max-width:1060px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; }
+    .topbar-inner { max-width:960px; margin:0 auto; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; }
     .brand { font-weight:700; font-size:1.05rem; color:#f1f5f9; text-decoration:none; display:inline-flex; align-items:center; gap:0.5rem; }
     .brand-dot { width:8px; height:8px; border-radius:999px; background:#34d399; box-shadow:0 0 8px rgba(52,211,153,0.6); }
     .topbar-meta { font-size:0.8rem; color:#94a3b8; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
     .topbar-link { font-size:0.86rem; color:#7dd3fc; text-decoration:none; font-weight:500; }
     .topbar-link:hover { text-decoration:underline; }
 
-    .wrap { max-width:1060px; margin:0 auto; padding:1.75rem 1.25rem 3rem; }
-    .hero-head { margin-bottom:1.4rem; }
-    .hero-head h1 { font-size:clamp(1.55rem, 3vw, 2.05rem); margin:0 0 0.35rem; letter-spacing:-0.025em; }
-    .hero-head p { margin:0; color:#94a3b8; font-size:0.96rem; max-width:70ch; }
+    .wrap { max-width:680px; margin:0 auto; padding:2rem 1.25rem 3.25rem; }
+    .hero-head { text-align:center; margin-bottom:1.5rem; }
+    .hero-head h1 { font-size:clamp(1.6rem, 3.2vw, 2.1rem); margin:0 0 0.4rem; letter-spacing:-0.025em; }
+    .hero-head p { margin:0 auto; color:#94a3b8; font-size:0.96rem; max-width:56ch; }
 
-    .checkout-grid { display:grid; grid-template-columns:1fr 1.15fr; gap:1.35rem; align-items:stretch; }
-    @media (max-width: 860px) { .checkout-grid { grid-template-columns:1fr; } }
+    .panel { background:#121826; border:1px solid #26324a; border-radius:16px; padding:1.75rem; }
+    .panel-primary { border-color:#38bdf8; box-shadow:0 12px 40px rgba(14,165,233,0.12), 0 0 0 1px rgba(56,189,248,0.22); background:linear-gradient(180deg,#141e33 0%,#121826 100%); }
 
-    .panel { background:#121826; border:1px solid #26324a; border-radius:14px; padding:1.5rem; display:flex; flex-direction:column; justify-content:space-between; }
-    .panel-primary { border-color:#38bdf8; box-shadow:0 0 0 1px rgba(56,189,248,0.22); background:linear-gradient(180deg,#141e33 0%,#121826 100%); }
-
-    .pill { display:inline-block; width:fit-content; font-size:0.72rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:0.22rem 0.65rem; border-radius:999px; margin-bottom:0.7rem; }
+    .card-header-row { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.75rem; }
+    .pill { display:inline-block; width:fit-content; font-size:0.72rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; padding:0.24rem 0.68rem; border-radius:999px; }
     .pill-card { color:#38bdf8; background:rgba(56,189,248,0.14); border:1px solid rgba(56,189,248,0.35); }
-    .pill-crypto { color:#34d399; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.3); }
+    .pill-guarantee { color:#34d399; background:rgba(52,211,153,0.12); border:1px solid rgba(52,211,153,0.3); }
 
-    .panel h2 { font-size:1.25rem; margin:0 0 0.3rem; color:#f8fafc; }
-    .price-big { font-size:2.35rem; font-weight:800; color:#fff; line-height:1.05; margin:0.55rem 0 0.2rem; letter-spacing:-0.03em; }
-    .price-big span { font-size:0.95rem; font-weight:500; color:#94a3b8; }
-    .price-unit { font-size:0.82rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#34d399; margin:0 0 1rem; }
+    .panel h2 { font-size:1.35rem; margin:0 0 0.25rem; color:#f8fafc; }
+    .price-big { font-size:2.55rem; font-weight:800; color:#fff; line-height:1.05; margin:0.45rem 0 0.2rem; letter-spacing:-0.03em; }
+    .price-big span { font-size:1rem; font-weight:500; color:#94a3b8; }
+    .price-unit { font-size:0.86rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#34d399; margin:0 0 1.15rem; }
 
-    .feature-list { list-style:none; padding:0; margin:0 0 1.25rem; display:grid; gap:0.55rem; font-size:0.9rem; color:#cbd5e1; }
+    .feature-list { list-style:none; padding:0; margin:0 0 1.35rem; display:grid; gap:0.55rem; font-size:0.92rem; color:#cbd5e1; }
     .feature-list li::before { content:"✓ "; color:#34d399; font-weight:700; margin-right:0.35rem; }
 
-    .card-pay-btn { display:inline-flex; align-items:center; justify-content:center; width:100%; text-decoration:none; padding:0.9rem 1.25rem; border-radius:10px; font-weight:700; font-size:0.98rem; background:#0ea5e9; color:#04101c; transition:background 0.15s ease; }
+    .card-pay-btn { display:inline-flex; align-items:center; justify-content:center; width:100%; text-decoration:none; padding:0.95rem 1.35rem; border-radius:10px; font-weight:700; font-size:1rem; background:#0ea5e9; color:#04101c; transition:background 0.15s ease; }
     .card-pay-btn:hover { background:#38bdf8; }
-    .card-trust { margin-top:0.7rem; font-size:0.78rem; color:#94a3b8; text-align:center; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; }
 
-    .crypto-sub { font-size:0.84rem; color:#94a3b8; margin:0 0 0.95rem; }
-    .tiers { display:grid; grid-template-columns:1fr 1fr; gap:0.9rem; }
+    .trial-alt-row { margin-top:0.85rem; text-align:center; font-size:0.88rem; color:#94a3b8; }
+    .trial-alt-row a { color:#7dd3fc; font-weight:600; text-decoration:none; }
+    .trial-alt-row a:hover { text-decoration:underline; }
+
+    .trust-grid { margin-top:1.35rem; padding-top:1.15rem; border-top:1px solid rgba(38,50,74,0.85); display:grid; grid-template-columns:1fr 1fr; gap:0.7rem 1rem; font-size:0.8rem; color:#cbd5e1; }
+    @media (max-width: 560px) { .trust-grid { grid-template-columns:1fr; } }
+    .trust-item { display:flex; flex-direction:column; gap:0.12rem; }
+    .trust-item strong { color:#f8fafc; font-size:0.82rem; }
+    .trust-item span, .trust-item a { color:#94a3b8; text-decoration:none; font-size:0.78rem; }
+    .trust-item a:hover { color:#38bdf8; text-decoration:underline; }
+
+    .crypto-disclosure { margin-top:1.4rem; background:#121826; border:1px solid #26324a; border-radius:14px; overflow:hidden; }
+    .crypto-disclosure summary { list-style:none; cursor:pointer; padding:1rem 1.35rem; font-size:0.9rem; font-weight:600; color:#94a3b8; display:flex; align-items:center; justify-content:space-between; gap:0.75rem; transition:color 0.15s ease, background 0.15s ease; }
+    .crypto-disclosure summary::-webkit-details-marker { display:none; }
+    .crypto-disclosure summary:hover { color:#f1f5f9; background:rgba(30,41,59,0.5); }
+    .crypto-disclosure[open] summary { border-bottom:1px solid #26324a; color:#34d399; }
+    .crypto-body { padding:1.35rem; }
+
+    .crypto-sub { font-size:0.84rem; color:#94a3b8; margin:0 0 1rem; }
+    .tiers { display:grid; grid-template-columns:1fr 1fr; gap:0.95rem; }
     @media (max-width: 540px) { .tiers { grid-template-columns:1fr; } }
     .tier { background:#0b0f17; border:1px solid #26324a; border-radius:12px; padding:0.95rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
     .tier.featured { border-color:rgba(52,211,153,0.55); }
@@ -516,12 +531,12 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     .pay-btn:hover { border-color:#34d399; color:#34d399; }
     .wallet-hint { font-size:0.72rem; color:#7c8aa5; margin-top:0.4rem; }
 
-    .verify-section { margin-top:1.35rem; background:#121826; border:1px solid #26324a; border-radius:14px; padding:1.25rem 1.5rem; }
-    .verify-section h2 { font-size:1.02rem; margin:0 0 0.35rem; color:#f1f5f9; }
-    .verify-section p { margin:0 0 0.85rem; font-size:0.85rem; color:#94a3b8; }
-    .verify-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; align-items:end; }
-    @media (max-width: 760px) { .verify-grid { grid-template-columns:1fr; } }
-    .box { background:#06080d; border:1px solid #28334a; border-radius:8px; padding:0.65rem 0.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; color:#34d399; font-size:0.8rem; }
+    .verify-section { margin-top:1.25rem; padding-top:1.15rem; border-top:1px solid #26324a; }
+    .verify-section h3 { font-size:0.98rem; margin:0 0 0.3rem; color:#f1f5f9; }
+    .verify-section p { margin:0 0 0.85rem; font-size:0.83rem; color:#94a3b8; }
+    .verify-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.15rem; align-items:end; }
+    @media (max-width: 620px) { .verify-grid { grid-template-columns:1fr; } }
+    .box { background:#06080d; border:1px solid #28334a; border-radius:8px; padding:0.65rem 0.8rem; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; color:#34d399; font-size:0.78rem; }
     label { display:block; font-size:0.8rem; color:#cbd5e1; margin-top:0.65rem; margin-bottom:0.25rem; }
     input { width:100%; padding:0.62rem 0.8rem; background:#06080d; border:1px solid #2e3b55; border-radius:8px; color:#fff; font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.84rem; }
     button { margin-top:0.75rem; width:100%; padding:0.7rem 1rem; background:#0ea5e9; color:#04101c; font-weight:700; border:none; border-radius:8px; cursor:pointer; font-size:0.88rem; }
@@ -535,88 +550,107 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   <header class="topbar">
     <div class="topbar-inner">
       <a class="brand" href="${origin}/"><span class="brand-dot" aria-hidden="true"></span>${brand}</a>
-      <span class="topbar-meta">Cloudflare Global Edge · &lt;500ms avg · Instant API Key</span>
+      <span class="topbar-meta">Cloudflare Global Edge · Open-Source MIT · Instant API Key</span>
       <a class="topbar-link" href="${origin}/">&larr; Back to Live Demo &amp; Docs</a>
     </div>
   </header>
 
   <main class="wrap">
     <div class="hero-head">
-      <h1>Get Your ${brand} Key — Instant Provisioning</h1>
-      <p>Start with B2B Credit / Debit Card checkout (automated VAT/tax invoices) or fund a zero-KYC starter pack with Solana USDC.</p>
+      <h1>Start Your ${brand} Subscription</h1>
+      <p>Enterprise-grade B2B domain enrichment, email MX validation, and hiring signals with instant API key provisioning.</p>
     </div>
 
-    <div class="checkout-grid">
-      <!-- Column 1: Primary B2B Card Checkout (Above the Fold) -->
-      <section class="panel panel-primary" aria-label="Credit and Debit Card Checkout">
-        <div>
-          <span class="pill pill-card">Recommended · B2B Card Checkout</span>
-          <h2>${cardCheckout.isOneTimeStarter ? 'Starter Pack — Credit / Debit Card' : 'Pro Plan — Credit / Debit Card'}</h2>
-          <div class="price-big">${cardPriceHeadline}</div>
-          <p class="price-unit">${cardPriceSub}</p>
-          <ul class="feature-list">
-            <li>Instant API key delivered immediately upon checkout</li>
-            <li>All 6 endpoints: Email MX, SMB Ad Pixels, ATS Hiring, Pricing Diff, AI-Search (GEO) &amp; Security</li>
-            <li>Batch up to 20 domains/emails per request at edge speed</li>
-            <li>Global VAT / GST compliant tax receipts &amp; invoices</li>
-            <li>Works out-of-the-box with Clay, n8n, Make &amp; MCP agents</li>
-          </ul>
-        </div>
-        <div>
-          <a class="card-pay-btn" id="polar-card-checkout" href="${cardCheckout.url}">${cardCheckout.label}</a>
-          <div class="card-trust">Visa · Mastercard · Apple Pay · Google Pay · Instant Key Delivery</div>
-        </div>
-      </section>
+    <!-- Centered Enterprise-Trust B2B Card Checkout -->
+    <section class="panel panel-primary" aria-label="B2B Credit and Debit Card Checkout">
+      <div class="card-header-row">
+        <span class="pill pill-card">Secure B2B Checkout · Polar.sh (Stripe-Backed)</span>
+        <span class="pill pill-guarantee">7-Day Refund Guarantee</span>
+      </div>
+      <h2>${cardCheckout.isOneTimeStarter ? 'Starter Pack — Credit / Debit Card' : `Pro Plan — $${monthlyPrice}/mo`}</h2>
+      <div class="price-big">${cardPriceHeadline}</div>
+      <p class="price-unit">${cardPriceSub}</p>
 
-      <!-- Column 2: Instant Crypto (Solana USDC) -->
-      <section class="panel" id="pay-tiers" aria-label="Instant Crypto Solana USDC Checkout">
-        <div>
-          <span class="pill pill-crypto">Zero Card / Zero KYC · Solana Mainnet</span>
-          <h2>Instant Crypto (Solana USDC)</h2>
-          <p class="crypto-sub">Starter: <strong>$1 USDC</strong> ($1.00 / 1,000 calls, no signup) · Pro: <strong>$29 USDC</strong> (25,000 calls). Scan or tap with Phantom, Solflare, or Backpack.</p>
+      <ul class="feature-list">
+        <li>Instant API key delivery immediately upon checkout confirmation</li>
+        <li>All 6 production endpoints: Email MX, SMB Ad Pixels, ATS Hiring, Pricing Diff, AI-Search (GEO) &amp; Compliance</li>
+        <li>Concurrent batch processing (up to 20 items/request) at &lt;500ms edge latency</li>
+        <li>Automated global VAT / GST compliant tax receipts &amp; invoices</li>
+        <li>Drop-in ready for Clay HTTP columns, n8n, Make &amp; MCP AI agents</li>
+      </ul>
 
-          <div class="tiers">
-            <div class="tier featured">
-              <h3>Crypto Starter</h3>
-              <div class="price">1 USDC</div>
-              <p class="desc">1,000 calls · $1.00 / 1k</p>
-              <div class="qr-card">${starterQrSvg}</div>
-              <a class="pay-btn" id="solana-pay-starter" href="${starterUri}">Pay 1 USDC</a>
-              <div class="wallet-hint">Solana Pay · Phantom / Solflare</div>
-            </div>
-            <div class="tier">
-              <h3>Crypto Pro Pack</h3>
-              <div class="price">29 USDC</div>
-              <p class="desc">25,000 calls · $1.16 / 1k</p>
-              <div class="qr-card">${proQrSvg}</div>
-              <a class="pay-btn" id="solana-pay-pro" href="${proUri}">Pay 29 USDC</a>
-              <div class="wallet-hint">Solana Pay · Phantom / Solflare</div>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+      <a class="card-pay-btn" id="polar-card-checkout" href="${cardCheckout.url}">${cardCheckout.label}</a>
 
-    <!-- Step 2: Verify On-Chain Solana Payment -->
-    <section class="verify-section" aria-label="Verify Solana USDC Transaction">
-      <h2>Paid with Solana USDC? Mint Your API Key On-Chain</h2>
-      <p>After sending 1 USDC or 29 USDC to the treasury wallet below, paste your confirmed Solana transaction signature to mint your API key immediately.</p>
-      <div class="verify-grid">
-        <div>
-          <label for="wallet" style="margin-top:0;">Solana USDC Treasury Address (SPL)</label>
-          <div class="box" id="wallet">${treasury}</div>
-          <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText('${treasury}'); this.innerText='Copied Wallet Address ✓';">Copy Solana Address</button>
+      <div class="trial-alt-row">
+        Want to test in Clay/n8n first? <a href="${origin}/?trial=1#free-trial">Get 25 free API calls &rarr;</a>
+      </div>
+
+      <div class="trust-grid">
+        <div class="trust-item">
+          <strong>Secure Card Checkout</strong>
+          <span>Processed via Polar.sh (Stripe-backed) · Visa, Mastercard, Apple Pay, Google Pay</span>
         </div>
-        <div>
-          <label for="sig" style="margin-top:0;">Solana Tx Signature</label>
-          <input id="sig" placeholder="e.g. 5xK9..." />
-          <label for="email">Optional Email (for receipts)</label>
-          <input id="email" type="email" placeholder="you@company.com" />
-          <button type="button" onclick="verifyTx()">Verify On-Chain &amp; Issue API Key</button>
+        <div class="trust-item">
+          <strong>Cancel Anytime in 1 Click</strong>
+          <span>No lock-in contracts · 7-day no-questions refund guarantee</span>
+        </div>
+        <div class="trust-item">
+          <strong>Instant API Key Delivery</strong>
+          <span>Use immediately via <code>Authorization: Bearer</code> or <code>X-API-Key</code></span>
+        </div>
+        <div class="trust-item">
+          <strong>Direct Engineering Support</strong>
+          <span><a href="mailto:support@signalfoundry.dev">support@signalfoundry.dev</a> · <a href="https://github.com/datdamdavid/b2b-signal-suite/issues" target="_blank" rel="noopener">GitHub Issues</a></span>
         </div>
       </div>
-      <div class="out" id="out"></div>
     </section>
+
+    <!-- Collapsible Crypto / Autonomous Agent Billing Disclosure -->
+    <details class="crypto-disclosure" id="pay-tiers">
+      <summary>Autonomous AI Agent or Crypto Billing? Pay with $1 USDC on Solana Pay / x402 &rarr;</summary>
+      <div class="crypto-body">
+        <p class="crypto-sub">Prepaid Solana Mainnet USDC packs for autonomous agents and crypto-native teams. Starter: <strong>$1 USDC</strong> (1,000 calls, $1.00 / 1k) · Pro: <strong>$29 USDC</strong> (25,000 calls). Scan or tap with Phantom, Solflare, or Backpack.</p>
+
+        <div class="tiers">
+          <div class="tier featured">
+            <h3>Crypto Starter</h3>
+            <div class="price">1 USDC</div>
+            <p class="desc">1,000 calls · $1.00 / 1k</p>
+            <div class="qr-card">${starterQrSvg}</div>
+            <a class="pay-btn" id="solana-pay-starter" href="${starterUri}">Pay 1 USDC</a>
+            <div class="wallet-hint">Solana Pay · Phantom / Solflare</div>
+          </div>
+          <div class="tier">
+            <h3>Crypto Pro Pack</h3>
+            <div class="price">29 USDC</div>
+            <p class="desc">25,000 calls · $1.16 / 1k</p>
+            <div class="qr-card">${proQrSvg}</div>
+            <a class="pay-btn" id="solana-pay-pro" href="${proUri}">Pay 29 USDC</a>
+            <div class="wallet-hint">Solana Pay · Phantom / Solflare</div>
+          </div>
+        </div>
+
+        <div class="verify-section" aria-label="Verify Solana USDC Transaction">
+          <h3>Paid with Solana USDC? Mint Your API Key On-Chain</h3>
+          <p>After sending 1 USDC or 29 USDC to the treasury wallet below, paste your confirmed Solana transaction signature to mint your API key immediately.</p>
+          <div class="verify-grid">
+            <div>
+              <label for="wallet" style="margin-top:0;">Solana USDC Treasury Address (SPL)</label>
+              <div class="box" id="wallet">${treasury}</div>
+              <button type="button" class="btn-copy" onclick="navigator.clipboard.writeText('${treasury}'); this.innerText='Copied Wallet Address ✓';">Copy Solana Address</button>
+            </div>
+            <div>
+              <label for="sig" style="margin-top:0;">Solana Tx Signature</label>
+              <input id="sig" placeholder="e.g. 5xK9..." />
+              <label for="email">Optional Email (for receipts)</label>
+              <input id="email" type="email" placeholder="you@company.com" />
+              <button type="button" onclick="verifyTx()">Verify On-Chain &amp; Issue API Key</button>
+            </div>
+          </div>
+          <div class="out" id="out"></div>
+        </div>
+      </div>
+    </details>
   </main>
 
   <script>

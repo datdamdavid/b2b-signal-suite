@@ -27,7 +27,9 @@ export interface Env {
 
 export interface ApiKeyRecord {
   key: string;
-  source: 'polar' | 'stripe' | 'admin' | 'rapidapi' | 'solana-usdc';
+  source: 'polar' | 'stripe' | 'admin' | 'rapidapi' | 'solana-usdc' | 'trial';
+  tier?: 'trial' | 'starter' | 'pro';
+  trial?: boolean;
   active: boolean;
   customerEmail?: string;
   subscriptionId?: string;
@@ -207,6 +209,116 @@ export async function checkDailyDemoRateLimit(
   const next = used + 1;
   memoryDailyDemoCounts.set(key, next);
   return { allowed: true, remaining: Math.max(0, dailyLimit - next), limit: dailyLimit, key };
+}
+
+const TRIAL_CREDITS = 25;
+const TRIAL_TTL_SECONDS = 2_592_000; // 30 days
+const memoryTrialIps = new Set<string>();
+
+export async function handleTrialKeyIssue(
+  req: Request,
+  env: Env,
+  origin: string
+): Promise<Response> {
+  const corsHeaders: Record<string, string> = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+    'Access-Control-Allow-Headers':
+      'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret, X-Payment-Tx, X-Payment',
+  };
+
+  const rawIp =
+    req.headers.get('cf-connecting-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'anon';
+  const ip = rawIp.replace(/[^a-zA-Z0-9.:_-]/g, '').slice(0, 64) || 'anon';
+  const rlKey = `trial_rl:${ip}`;
+  const cardCheckout = resolveCardCheckout(env);
+
+  if (env.API_KEYS) {
+    const existing = await env.API_KEYS.get(rlKey);
+    if (existing) {
+      return new Response(
+        JSON.stringify(
+          {
+            error:
+              'A free trial API key (25 live calls) has already been issued for this IP address in the last 30 days.',
+            retryAfterDays: 30,
+            upgrade: {
+              cardCheckoutUrl: cardCheckout.url,
+              cardLabel: cardCheckout.label,
+              cryptoCheckoutUrl: `${origin}/crypto-checkout`,
+            },
+          },
+          null,
+          2
+        ),
+        { status: 429, headers: corsHeaders }
+      );
+    }
+  } else {
+    if (memoryTrialIps.size > 5_000) memoryTrialIps.clear();
+    if (memoryTrialIps.has(rlKey)) {
+      return new Response(
+        JSON.stringify(
+          {
+            error:
+              'A free trial API key (25 live calls) has already been issued for this IP address in the last 30 days.',
+            retryAfterDays: 30,
+            upgrade: {
+              cardCheckoutUrl: cardCheckout.url,
+              cardLabel: cardCheckout.label,
+              cryptoCheckoutUrl: `${origin}/crypto-checkout`,
+            },
+          },
+          null,
+          2
+        ),
+        { status: 429, headers: corsHeaders }
+      );
+    }
+  }
+
+  const apiKey = generateApiKey('sf_trial_');
+  const record: ApiKeyRecord = {
+    key: apiKey,
+    source: 'trial',
+    tier: 'trial',
+    trial: true,
+    active: true,
+    monthlyQuota: TRIAL_CREDITS,
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (env.API_KEYS) {
+    await env.API_KEYS.put(`key:${apiKey}`, JSON.stringify(record), {
+      expirationTtl: TRIAL_TTL_SECONDS,
+    });
+    await env.API_KEYS.put(rlKey, apiKey, {
+      expirationTtl: TRIAL_TTL_SECONDS,
+    });
+  } else {
+    memoryTrialIps.add(rlKey);
+  }
+
+  return new Response(
+    JSON.stringify(
+      {
+        status: 'ok',
+        apiKey,
+        tier: 'trial',
+        trial: true,
+        credits: TRIAL_CREDITS,
+        expiresInDays: 30,
+        headerUsage: `Authorization: Bearer ${apiKey}`,
+        curlExample: `curl -X POST "${origin}/v1/validate/email" \\\n  -H "Authorization: Bearer ${apiKey}" \\\n  -H "Content-Type: application/json" \\\n  -d '{"email": "alex@stripe.com"}'`,
+      },
+      null,
+      2
+    ),
+    { status: 200, headers: corsHeaders }
+  );
 }
 
 export function resolveCardCheckout(env: Env): {

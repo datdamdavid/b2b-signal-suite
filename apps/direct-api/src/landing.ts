@@ -107,7 +107,6 @@ export function renderLandingHtml(env: Env, origin: string): string {
   );
   const cardUrl = escapeHtml(cardCheckout.url);
   const cardLabel = escapeHtml(cardCheckout.label);
-  const cardShortLabel = escapeHtml(cardCheckout.shortLabel);
   const apifyUrl = escapeHtml(env.APIFY_STORE_PROFILE_URL || 'https://apify.com/store');
 
   return `<!DOCTYPE html>
@@ -272,6 +271,84 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
     .trust-sep {
       color: #475569;
+    }
+
+    .trust-link {
+      color: var(--muted);
+      text-decoration: none;
+      border-bottom: 1px dotted rgba(148, 163, 184, 0.45);
+    }
+
+    .trust-link:hover, .trust-link:focus-visible {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .hero-trust-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+      font-family: var(--font-mono);
+    }
+
+    .trial-card {
+      display: none;
+      margin-block-start: 0.5rem;
+      padding: 1.1rem 1.25rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(52, 211, 153, 0.08));
+      border: 1px solid rgba(52, 211, 153, 0.45);
+      gap: 0.75rem;
+    }
+
+    .trial-card.visible {
+      display: grid;
+    }
+
+    .trial-card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--success);
+    }
+
+    .trial-key-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      align-items: center;
+    }
+
+    .trial-key-box {
+      flex: 1 1 280px;
+      background: #05080f;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--success);
+      word-break: break-all;
+    }
+
+    .trial-btn-sm {
+      padding: 0.48rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .trial-btn-sm:hover {
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     .hero {
@@ -728,7 +805,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
             <li><a href="/openapi.json">OpenAPI 3.1</a></li>
           </ul>
         </nav>
-        <a class="btn-nav" href="${cardUrl}">Get API Key</a>
+        <a class="btn-nav" href="#free-trial" id="nav-trial-cta" onclick="issueFreeTrialKey()">Free API Key (25 Calls)</a>
       </div>
     </div>
     <div class="trust-bar">
@@ -740,27 +817,42 @@ export function renderLandingHtml(env: Env, origin: string): string {
           <span class="trust-sep">·</span>
           <span>&lt;500ms avg</span>
           <span class="trust-sep">·</span>
-          <span>Glama B-Rated MCP</span>
+          <a class="trust-link" href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener">Open-Source MIT (GitHub)</a>
           <span class="trust-sep">·</span>
-          <span>MIT Open Source</span>
+          <a class="trust-link" href="${apifyUrl}" target="_blank" rel="noopener">Apify Store Listed</a>
           <span class="trust-sep">·</span>
-          <span>$1.00–$1.16 / 1k calls</span>
+          <span>Cancel Anytime</span>
         </div>
       </div>
     </div>
   </header>
 
   <main class="container">
-    <div class="hero">
+    <div class="hero" id="free-trial">
       <span class="badge">B2B Data Validation &amp; Enrichment API · Built for Clay, n8n, Make &amp; AI Agents</span>
       <h1>Replace $500/mo Data Subscriptions With One Fast Edge API.</h1>
       <p class="lead">
         Enrich any B2B domain with live ad pixels, booking stack, Cloudflare DoH MX deliverability, ATS hiring intent, and AI-Search (GEO) readiness in &lt;500ms.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="${cardUrl}">${cardShortLabel}</a>
-        <a class="btn btn-secondary" href="#sandbox">Try Live Demo</a>
-        <a class="subtle-link" href="/crypto-checkout">Or pay $1 USDC with zero signup &rarr;</a>
+        <button type="button" class="btn btn-primary" id="hero-trial-btn" onclick="issueFreeTrialKey()">Get Free API Key (25 Live Calls)</button>
+        <a class="btn btn-secondary" href="${cardUrl}">Pro Plan — $${price}/mo (25k calls)</a>
+        <a class="subtle-link" href="/crypto-checkout">Card &amp; Crypto Checkout &rarr;</a>
+      </div>
+      <p class="hero-trust-note">No credit card required · Instant Clay, n8n &amp; MCP key · 7-day refund guarantee on Pro</p>
+
+      <div class="trial-card" id="trial-key-card" aria-live="polite">
+        <div class="trial-card-head">
+          <span id="trial-status-title">Generating your 25-call Free Trial API Key...</span>
+          <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--muted);" id="trial-status-sub">All 6 endpoints · 30-day validity</span>
+        </div>
+        <div class="trial-key-row" id="trial-key-controls" style="display: none;">
+          <div class="trial-key-box" id="trial-key-value"></div>
+          <button type="button" class="trial-btn-sm" id="copy-trial-key" onclick="copyTrialText('key')">Copy API Key</button>
+          <button type="button" class="trial-btn-sm" id="copy-trial-header" onclick="copyTrialText('header')">Copy Clay/n8n Header</button>
+          <button type="button" class="trial-btn-sm" id="copy-trial-curl" onclick="copyTrialText('curl')">Copy cURL</button>
+        </div>
+        <pre id="trial-curl-pre" style="display: none; max-height: 140px;"><code id="trial-curl-code"></code></pre>
       </div>
     </div>
 
@@ -1144,14 +1236,14 @@ Body:
       </details>
       <details name="faq">
         <summary>Can AI agents (Claude, Cursor, Custom GPTs) call this directly?</summary>
-        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, connect via our Glama B-rated MCP Server, or use HTTP 402 (<code>/.well-known/x402.json</code>) micropayments.</p>
+        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, connect via our open-source Model Context Protocol (MCP) Server, or use HTTP 402 (<code>/.well-known/x402.json</code>) micropayments.</p>
       </details>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/crypto-checkout" style="color: var(--accent);">Checkout</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
+      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="https://github.com/datdamdavid/b2b-signal-suite" target="_blank" rel="noopener" style="color: var(--accent);">GitHub (MIT)</a> · <a href="mailto:support@signalfoundry.dev" style="color: var(--accent);">support@signalfoundry.dev</a> · <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/crypto-checkout" style="color: var(--accent);">Checkout</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
     </div>
   </footer>
 
@@ -1285,6 +1377,108 @@ Body:
         btn.textContent = 'Run Live Check';
       }
     });
+
+    // 1-Click Free Trial API Key Generator (25 live calls)
+    let issuedTrialData = null;
+
+    function renderTrialData(data) {
+      issuedTrialData = data;
+      const card = document.getElementById('trial-key-card');
+      const title = document.getElementById('trial-status-title');
+      const sub = document.getElementById('trial-status-sub');
+      const controls = document.getElementById('trial-key-controls');
+      const keyVal = document.getElementById('trial-key-value');
+      const curlPre = document.getElementById('trial-curl-pre');
+      const curlCode = document.getElementById('trial-curl-code');
+
+      card.classList.add('visible');
+      title.style.color = 'var(--success)';
+      title.textContent = '✓ Free Trial API Key Active (' + (data.credits || 25) + ' Live Calls)';
+      sub.textContent = 'Valid ' + (data.expiresInDays || 30) + ' days · Works in Clay, n8n, Make & MCP';
+      keyVal.textContent = data.apiKey;
+      controls.style.display = 'flex';
+      curlCode.textContent = data.curlExample;
+      curlPre.style.display = 'block';
+    }
+
+    async function issueFreeTrialKey() {
+      const card = document.getElementById('trial-key-card');
+      const title = document.getElementById('trial-status-title');
+      const sub = document.getElementById('trial-status-sub');
+      const controls = document.getElementById('trial-key-controls');
+      const curlPre = document.getElementById('trial-curl-pre');
+      const heroBtn = document.getElementById('hero-trial-btn');
+
+      if (issuedTrialData) {
+        renderTrialData(issuedTrialData);
+        return;
+      }
+
+      try {
+        const cached = localStorage.getItem('sf_trial_key_v1');
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (parsed && parsed.apiKey) {
+            renderTrialData(parsed);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      card.classList.add('visible');
+      title.style.color = 'var(--accent)';
+      title.textContent = 'Minting your 25-call Free Trial API Key...';
+      sub.textContent = 'No credit card required';
+      controls.style.display = 'none';
+      curlPre.style.display = 'none';
+      if (heroBtn) heroBtn.disabled = true;
+
+      try {
+        const res = await fetch('/v1/trial/issue', { method: 'POST' });
+        const data = await res.json();
+        if (res.ok && data.apiKey) {
+          try { localStorage.setItem('sf_trial_key_v1', JSON.stringify(data)); } catch (_) {}
+          renderTrialData(data);
+        } else {
+          title.style.color = 'var(--warning)';
+          title.textContent = data.error || 'Trial key already issued for this IP.';
+          sub.textContent = 'Upgrade to Pro ($29/mo, 25k calls) or $1 USDC Starter Pack';
+        }
+      } catch (err) {
+        title.style.color = 'var(--danger)';
+        title.textContent = 'Unable to issue trial key: ' + String(err);
+      } finally {
+        if (heroBtn) heroBtn.disabled = false;
+      }
+    }
+
+    function copyTrialText(kind) {
+      if (!issuedTrialData) return;
+      const text =
+        kind === 'key'
+          ? issuedTrialData.apiKey
+          : kind === 'header'
+            ? issuedTrialData.headerUsage
+            : issuedTrialData.curlExample;
+      const btnId =
+        kind === 'key'
+          ? 'copy-trial-key'
+          : kind === 'header'
+            ? 'copy-trial-header'
+            : 'copy-trial-curl';
+      const el = document.getElementById(btnId);
+      const prev = el ? el.textContent : '';
+      navigator.clipboard.writeText(text).then(() => {
+        if (el) {
+          el.textContent = 'Copied ✓';
+          setTimeout(() => { el.textContent = prev; }, 1800);
+        }
+      });
+    }
+
+    if (new URLSearchParams(window.location.search).get('trial') === '1') {
+      issueFreeTrialKey();
+    }
   </script>
 </body>
 </html>`;

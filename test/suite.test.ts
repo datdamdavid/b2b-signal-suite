@@ -721,8 +721,13 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(homeHtml).toContain('Card Pro: $29/mo ($1.16 / 1,000 calls, 25,000 calls)');
     expect(homeHtml).toContain('Crypto Starter: $1 USDC ($1.00 / 1,000 calls, no card/KYC)');
     expect(homeHtml).toContain('https://buy.polar.sh/polar_cl_example');
+    expect(homeHtml).toContain('Get Free API Key (25 Live Calls)');
+    expect(homeHtml).toContain('Open-Source MIT (GitHub)');
+    expect(homeHtml).toContain('Apify Store Listed');
+    expect(homeHtml).not.toContain('Glama B-Rated');
+    expect(homeHtml).not.toContain('Glama B-rated');
 
-    // 5. /crypto-checkout puts Card Checkout first (no duplicated live playground) + preserves Solana QR SVGs
+    // 5. /crypto-checkout puts centered B2B Card Checkout first + collapses Solana QR SVGs into <details>
     const starterEnv: Env = {
       ...env,
       POLAR_STARTER_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_starter5',
@@ -737,9 +742,112 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(checkoutHtml).not.toContain('checkout-demo-domain');
     expect(checkoutHtml).toContain('https://buy.polar.sh/polar_cl_starter5');
     expect(checkoutHtml).toContain('Unlock with Card — $5 (One-Time)');
+    expect(checkoutHtml).toContain('Polar.sh (Stripe-backed)');
+    expect(checkoutHtml).toContain('7-day no-questions refund guarantee');
+    expect(checkoutHtml).toContain('support@signalfoundry.dev');
+    expect(checkoutHtml).toContain('Get 25 free API calls');
+    expect(checkoutHtml).toContain('<details class="crypto-disclosure" id="pay-tiers">');
     expect(checkoutHtml.indexOf('id="polar-card-checkout"')).toBeLessThan(
       checkoutHtml.indexOf('id="solana-pay-starter"')
     );
     expect((checkoutHtml.match(/<svg /g) ?? []).length).toBe(2);
+  });
+
+  it('issues a working 25-credit trial key on POST /v1/trial/issue and blocks repeat IP with 429', async () => {
+    const kv = new MemoryKv();
+    const env: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+      POLAR_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_example',
+      API_KEYS: kv,
+    };
+
+    // 1. First request from IP issues a real sf_trial_ key with 25 credits
+    const issueRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/trial/issue', {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': '198.51.100.42' },
+      }),
+      env
+    );
+    expect(issueRes.status).toBe(200);
+    const issued = (await issueRes.json()) as {
+      status: string;
+      apiKey: string;
+      tier: string;
+      trial: boolean;
+      credits: number;
+      headerUsage: string;
+      curlExample: string;
+    };
+    expect(issued.status).toBe('ok');
+    expect(issued.apiKey).toMatch(/^sf_trial_[0-9a-f]{48}$/);
+    expect(issued.tier).toBe('trial');
+    expect(issued.trial).toBe(true);
+    expect(issued.credits).toBe(25);
+    expect(issued.headerUsage).toBe(`Authorization: Bearer ${issued.apiKey}`);
+    expect(issued.curlExample).toContain(issued.apiKey);
+
+    // 2. Stored KV record has trial: true and tier: 'trial', and rate-limit key trial_rl:<ip> is set
+    const storedRaw = await kv.get(`key:${issued.apiKey}`);
+    expect(storedRaw).not.toBeNull();
+    const stored = JSON.parse(storedRaw!) as {
+      active: boolean;
+      source: string;
+      tier: string;
+      trial: boolean;
+      monthlyQuota: number;
+    };
+    expect(stored).toMatchObject({
+      active: true,
+      source: 'trial',
+      tier: 'trial',
+      trial: true,
+      monthlyQuota: 25,
+    });
+    expect(await kv.get('trial_rl:198.51.100.42')).toBe(issued.apiKey);
+
+    // 3. Issued key authenticates on /v1/account/usage
+    const usageRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/account/usage', {
+        headers: { Authorization: `Bearer ${issued.apiKey}` },
+      }),
+      env
+    );
+    expect(usageRes.status).toBe(200);
+    const usage = (await usageRes.json()) as {
+      active: boolean;
+      source: string;
+      monthlyQuota: number;
+      remainingCredits: number;
+    };
+    expect(usage).toMatchObject({
+      active: true,
+      source: 'trial',
+      monthlyQuota: 25,
+      remainingCredits: 25,
+    });
+
+    // 4. Repeat request from same IP returns 429
+    const repeatRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/trial/issue', {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': '198.51.100.42' },
+      }),
+      env
+    );
+    expect(repeatRes.status).toBe(429);
+    const repeatJson = (await repeatRes.json()) as { error: string; retryAfterDays: number };
+    expect(repeatJson.error).toContain('already been issued');
+    expect(repeatJson.retryAfterDays).toBe(30);
+
+    // 5. Different IP can still claim its own trial key
+    const otherIpRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/trial/issue', {
+        method: 'POST',
+        headers: { 'cf-connecting-ip': '198.51.100.99' },
+      }),
+      env
+    );
+    expect(otherIpRes.status).toBe(200);
   });
 });

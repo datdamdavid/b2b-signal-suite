@@ -16,6 +16,7 @@ import {
   checkDemoIpRateLimit,
   extractBearerOrHeaderKey,
   handleStripeWebhook,
+  handleTrialKeyIssue,
   resolveCardCheckout,
   type Env,
 } from './auth-billing.js';
@@ -244,6 +245,10 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/v1/account/usage') {
       return handleAccountUsage(req, env);
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/trial/issue') {
+      return handleTrialKeyIssue(req, env, url.origin);
     }
 
     // Zero-signup live domain inspector (3 free calls/day per IP, KV demo_rl:<ip>:<YYYY-MM-DD>)

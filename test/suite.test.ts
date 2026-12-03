@@ -9,7 +9,12 @@ import {
   parseAtsTarget,
 } from '../packages/core/src/index.js';
 import worker from '../apps/direct-api/src/index.js';
-import type { Env, KvLike } from '../apps/direct-api/src/auth-billing.js';
+import {
+  authenticateRequest,
+  timingSafeEqual,
+  type Env,
+  type KvLike,
+} from '../apps/direct-api/src/auth-billing.js';
 
 class MemoryKv implements KvLike {
   private store = new Map<string, string>();
@@ -860,5 +865,109 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
       env
     );
     expect(otherIpRes.status).toBe(200);
+  });
+});
+
+describe('RapidAPI Marketplace Proxy Secret Auth', () => {
+  it('verifies constant-time timingSafeEqual for matching, mismatched, and UTF-8 inputs', () => {
+    expect(timingSafeEqual('rapid_secret_abc123', 'rapid_secret_abc123')).toBe(true);
+    expect(timingSafeEqual('rapid_secret_abc123', 'rapid_secret_abc124')).toBe(false);
+    expect(timingSafeEqual('short', 'longer_secret')).toBe(false);
+    expect(timingSafeEqual('', '')).toBe(true);
+    expect(timingSafeEqual('secrèt-🔑', 'secrèt-🔑')).toBe(true);
+    expect(timingSafeEqual('secrèt-🔑', 'secrèt-🔒')).toBe(false);
+  });
+
+  it('authenticates valid X-RapidAPI-Proxy-Secret, tags rapidapi source/headers, and bypasses KV credit deduction', async () => {
+    const kv = new MemoryKv();
+    const env: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+      RAPIDAPI_PROXY_SECRET: 'rapi_proxy_secret_prod_999',
+      API_KEYS: kv,
+    };
+
+    const authReq = new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-RapidAPI-Proxy-Secret': 'rapi_proxy_secret_prod_999',
+        'X-RapidAPI-User': 'rapid_buyer_42',
+        'X-RapidAPI-Subscription': 'PRO',
+      },
+      body: JSON.stringify({ email: 'not-an-email' }),
+    });
+
+    const authResult = await authenticateRequest(authReq, env, 1);
+    expect(authResult).toEqual({
+      authorized: true,
+      source: 'rapidapi',
+      rapidApiUser: 'rapid_buyer_42',
+      rapidApiSubscription: 'PRO',
+    });
+
+    const res = await worker.fetch(authReq, env);
+    expect(res.status).toBe(200);
+    expect(res.headers.get('X-Auth-Source')).toBe('rapidapi');
+    expect(res.headers.get('X-RapidAPI-User')).toBe('rapid_buyer_42');
+    expect(res.headers.get('X-RapidAPI-Subscription')).toBe('PRO');
+    expect(res.headers.get('X-RateLimit-Remaining')).toBeNull();
+  });
+
+  it('rejects wrong X-RapidAPI-Proxy-Secret with HTTP 401', async () => {
+    const env: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+      RAPIDAPI_PROXY_SECRET: 'rapi_proxy_secret_prod_999',
+    };
+
+    const res = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-RapidAPI-Proxy-Secret': 'wrong_secret_value',
+        },
+        body: JSON.stringify({ email: 'alex@stripe.com' }),
+      }),
+      env
+    );
+    expect(res.status).toBe(401);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toContain('Invalid X-RapidAPI-Proxy-Secret');
+  });
+
+  it('fails closed with HTTP 401 when RAPIDAPI_PROXY_SECRET is unset or empty', async () => {
+    const unsetEnv: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+    };
+    const emptyEnv: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+      RAPIDAPI_PROXY_SECRET: '   ',
+    };
+
+    const resUnset = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-RapidAPI-Proxy-Secret': 'any_secret_header',
+        },
+        body: JSON.stringify({ email: 'alex@stripe.com' }),
+      }),
+      unsetEnv
+    );
+    expect(resUnset.status).toBe(401);
+
+    const resEmpty = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/validate/email', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-RapidAPI-Proxy-Secret': '',
+        },
+        body: JSON.stringify({ email: 'alex@stripe.com' }),
+      }),
+      emptyEnv
+    );
+    expect(resEmpty.status).toBe(401);
   });
 });

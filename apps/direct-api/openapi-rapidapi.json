@@ -1,0 +1,488 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SignalFoundry B2B Intelligence & Enrichment API",
+    "version": "1.0.0",
+    "description": "Real-time B2B sales intelligence, domain enrichment, email verification, ATS hiring signals, SaaS pricing diff monitoring, AI-search (GEO / llms.txt) readiness, and security compliance auditing API. Built on Cloudflare Edge for Clay, n8n, Make.com, CRM enrichment pipelines, and AI SDR workflows.",
+    "contact": {
+      "name": "SignalFoundry Labs",
+      "email": "support@signalfoundry.dev",
+      "url": "https://signal-suite-api.signalfoundry-labs.workers.dev"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://signal-suite-api.signalfoundry-labs.workers.dev",
+      "description": "Cloudflare Workers Global Edge Production"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Lead Enrichment",
+      "description": "SMB & B2B domain enrichment: ad pixels, vertical booking/POS stack, verified emails, phones, socials, and cold-email pitch angles."
+    },
+    {
+      "name": "Email Verification",
+      "description": "Real-time email syntax validation, 5,000+ disposable domain detection, Cloudflare DoH MX verification, typo detection, and deliverability scoring."
+    },
+    {
+      "name": "Hiring & Buying Intent",
+      "description": "Live tech stack, salary bands, compliance, and GTM buying signals extracted from Greenhouse, Lever, Ashby, and Workable boards."
+    },
+    {
+      "name": "Competitive Intelligence",
+      "description": "Automated SaaS pricing page extraction and stateful plan/price change diffing."
+    },
+    {
+      "name": "AI-SEO & Compliance Audits",
+      "description": "AI-search (GEO) readiness audits with auto-generated llms.txt drafts, plus SOC 2 / ISO 27001 / HIPAA / Trust Center security audits."
+    },
+    {
+      "name": "System",
+      "description": "Service health and uptime monitoring."
+    }
+  ],
+  "paths": {
+    "/v1/enrich/domain": {
+      "post": {
+        "tags": ["Lead Enrichment"],
+        "operationId": "enrichDomain",
+        "summary": "Enrich B2B / SMB Domain(s) with Ad Pixels, Tech Stack & Contacts",
+        "description": "Crawls a single domain or batch of up to 10 domains at the edge to extract Meta/Google/TikTok/LinkedIn ad pixels, vertical SMB tools (Toast, ServiceTitan, Jobber, Mindbody, Calendly, GoHighLevel, Podium), verified emails, phone numbers, social profiles, JSON-LD local business ratings, lead score, and personalized cold-email pitch angles.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Single domain or website URL to enrich.",
+                    "example": "toasttab.com"
+                  },
+                  "domains": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional batch of up to 10 domains to enrich concurrently.",
+                    "example": ["toasttab.com", "stripe.com", "figma.com"]
+                  },
+                  "maxInternalPages": {
+                    "type": "integer",
+                    "default": 2,
+                    "minimum": 0,
+                    "maximum": 4,
+                    "description": "Maximum number of internal pages (e.g., /contact, /about) to inspect per domain."
+                  }
+                }
+              },
+              "examples": {
+                "singleDomain": {
+                  "summary": "Enrich a single B2B/SMB domain (toasttab.com)",
+                  "value": {
+                    "domain": "toasttab.com",
+                    "maxInternalPages": 2
+                  }
+                },
+                "batchDomains": {
+                  "summary": "Batch enrich multiple domains",
+                  "value": {
+                    "domains": ["stripe.com", "figma.com", "toasttab.com"],
+                    "maxInternalPages": 1
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Enriched domain signal payload (or `{ count, results }` when `domains` array is provided).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "domain": { "type": "string", "example": "toasttab.com" },
+                    "reachable": { "type": "boolean", "example": true },
+                    "httpStatus": { "type": "integer", "example": 200 },
+                    "title": { "type": "string", "example": "Toast POS | Restaurant Point of Sale & Management System" },
+                    "adPixels": { "type": "object" },
+                    "techStack": { "type": "object" },
+                    "emails": { "type": "array", "items": { "type": "string" } },
+                    "phones": { "type": "array", "items": { "type": "string" } },
+                    "socials": { "type": "object" },
+                    "salesSignals": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing or invalid domain parameter." },
+          "401": { "description": "Unauthorized — invalid API key or RapidAPI proxy secret." }
+        }
+      }
+    },
+    "/v1/validate/email": {
+      "post": {
+        "tags": ["Email Verification"],
+        "operationId": "validateEmailPost",
+        "summary": "Validate Email Deliverability, MX Records, Typos & Disposable Domains",
+        "description": "Validates single or batch emails (up to 20 per call) using RFC syntax checks, a 5,000+ disposable domain blocklist, live Cloudflare DNS-over-HTTPS (DoH) MX record lookup, free/role-account detection, typo autocorrection suggestions, and a 0-100 deliverability quality score.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "description": "Single email address to validate.",
+                    "example": "alex@stripe.com"
+                  },
+                  "emails": {
+                    "type": "array",
+                    "maxItems": 20,
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Optional batch of up to 20 email addresses to validate concurrently.",
+                    "example": ["alex@stripe.com", "design@figma.com", "sales@toasttab.com"]
+                  }
+                }
+              },
+              "examples": {
+                "singleEmail": {
+                  "summary": "Validate a single work email (stripe.com)",
+                  "value": {
+                    "email": "alex@stripe.com"
+                  }
+                },
+                "batchEmails": {
+                  "summary": "Batch validate up to 20 emails",
+                  "value": {
+                    "emails": ["alex@stripe.com", "design@figma.com", "sales@toasttab.com"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Email deliverability report with DoH MX records and quality score.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "email": { "type": "string", "example": "alex@stripe.com" },
+                    "deliverability": { "type": "string", "example": "DELIVERABLE" },
+                    "qualityScore": { "type": "number", "example": 0.95 },
+                    "mxRecords": { "type": "array", "items": { "type": "string" } },
+                    "isValidFormat": { "type": "object" },
+                    "isMxFound": { "type": "object" },
+                    "isDisposableEmail": { "type": "object" },
+                    "isFreeEmail": { "type": "object" },
+                    "isRoleEmail": { "type": "object" }
+                  }
+                }
+              }
+            }
+          },
+          "400": { "description": "Missing email or emails parameter." },
+          "401": { "description": "Unauthorized." }
+        }
+      },
+      "get": {
+        "tags": ["Email Verification"],
+        "operationId": "validateEmailGet",
+        "summary": "Quick Email Validation via Query Parameter",
+        "description": "Convenience GET endpoint to validate a single email address via query string.",
+        "parameters": [
+          {
+            "name": "email",
+            "in": "query",
+            "required": true,
+            "description": "Email address to validate.",
+            "schema": {
+              "type": "string",
+              "example": "alex@stripe.com"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Email deliverability report."
+          },
+          "400": { "description": "Missing email query parameter." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/v1/signals/hiring": {
+      "post": {
+        "tags": ["Hiring & Buying Intent"],
+        "operationId": "getHiringSignals",
+        "summary": "Extract ATS Hiring Signals, Tech Stack & Salary Bands",
+        "description": "Queries public Greenhouse, Lever, Ashby, or Workable job boards to extract live hiring velocity, detected engineering & GTM tech stacks (Snowflake, dbt, OpenAI, Salesforce, Clay, AWS), compliance initiatives (SOC 2, HIPAA, Vanta/Drata), and disclosed salary bands.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["target"],
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "description": "ATS shorthand (`greenhouse:<slug>`, `lever:<slug>`, `ashby:<slug>`, `workable:<slug>`) or full public job board URL.",
+                    "example": "greenhouse:figma"
+                  },
+                  "keywords": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Optional keywords to filter matching roles.",
+                    "example": ["security", "data"]
+                  },
+                  "techFilter": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "description": "Optional tech stack keywords to filter roles.",
+                    "example": ["TypeScript", "Snowflake"]
+                  },
+                  "postedWithinDays": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Only include jobs posted within the last N days.",
+                    "example": 30
+                  },
+                  "remoteOnly": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Restrict results to remote-eligible roles."
+                  }
+                }
+              },
+              "examples": {
+                "figmaGreenhouse": {
+                  "summary": "Extract Figma hiring & tech stack signals (Greenhouse)",
+                  "value": {
+                    "target": "greenhouse:figma",
+                    "postedWithinDays": 30,
+                    "remoteOnly": false
+                  }
+                },
+                "stripeGreenhouse": {
+                  "summary": "Extract Stripe hiring signals (Greenhouse)",
+                  "value": {
+                    "target": "greenhouse:stripe",
+                    "keywords": ["payments", "risk"]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured company hiring summary, tech stack frequencies, salary ranges, and normalized job listings."
+          },
+          "400": { "description": "Missing or invalid ATS target." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/v1/monitor/pricing": {
+      "post": {
+        "tags": ["Competitive Intelligence"],
+        "operationId": "monitorPricingDiff",
+        "summary": "Extract SaaS Pricing Tiers & Compute Plan-Level Diffs",
+        "description": "Scrapes and normalizes a SaaS pricing page into structured plans (monthly/annual price, billing model, free tier, annual discount, feature bullets) and automatically diffs it against the previously saved snapshot or a caller-supplied `previousSnapshot`.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["url"],
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Public SaaS pricing page URL.",
+                    "example": "https://figma.com/pricing"
+                  },
+                  "previousSnapshot": {
+                    "type": "object",
+                    "description": "Optional prior PricingPageSnapshot JSON to diff against instead of edge KV storage."
+                  }
+                }
+              },
+              "examples": {
+                "figmaPricing": {
+                  "summary": "Monitor Figma pricing page",
+                  "value": {
+                    "url": "https://figma.com/pricing"
+                  }
+                },
+                "stripePricing": {
+                  "summary": "Monitor Stripe pricing page",
+                  "value": {
+                    "url": "https://stripe.com/pricing"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Structured pricing snapshot and diff events (`changed`, `events`, `current`, `previous`)."
+          },
+          "400": { "description": "Missing or invalid pricing URL." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/v1/audit/ai-readiness": {
+      "post": {
+        "tags": ["AI-SEO & Compliance Audits"],
+        "operationId": "auditAiSeoReadiness",
+        "summary": "AI-Search (GEO), AI Crawler Robots.txt & llms.txt Auditor",
+        "description": "Audits 1 to 10 domains for Generative Engine Optimization (GEO) readiness: checks `robots.txt` policies for GPTBot, ClaudeBot, PerplexityBot, OAI-SearchBot, and Google-Extended, verifies `/llms.txt`, `/llms-full.txt`, `sitemap.xml`, and JSON-LD schema, computes an AI readiness score, and optionally generates a ready-to-deploy `llms.txt` draft.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "description": "Single domain or URL to audit.",
+                    "example": "https://stripe.com"
+                  },
+                  "urls": {
+                    "type": "array",
+                    "maxItems": 10,
+                    "items": { "type": "string" },
+                    "description": "Optional batch of up to 10 URLs to audit concurrently.",
+                    "example": ["https://stripe.com", "https://figma.com"]
+                  },
+                  "generateDraft": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Whether to auto-generate a spec-compliant suggested `llms.txt` draft."
+                  }
+                }
+              },
+              "examples": {
+                "stripeGeoAudit": {
+                  "summary": "Audit Stripe for AI-Search (GEO) & llms.txt",
+                  "value": {
+                    "url": "https://stripe.com",
+                    "generateDraft": true
+                  }
+                },
+                "batchGeoAudit": {
+                  "summary": "Batch GEO audit",
+                  "value": {
+                    "urls": ["https://stripe.com", "https://figma.com", "https://toasttab.com"],
+                    "generateDraft": false
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "AI-search readiness score, AI crawler policies, JSON-LD types, agency pitch angles, and suggested `llms.txt`."
+          },
+          "400": { "description": "Missing url or urls parameter." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/v1/audit/compliance": {
+      "post": {
+        "tags": ["AI-SEO & Compliance Audits"],
+        "operationId": "auditCompliance",
+        "summary": "Audit Company Security Posture, Trust Centers & Compliance Certs",
+        "description": "Inspects a company domain for SOC 2 Type I/II, ISO 27001, HIPAA, GDPR, PCI-DSS badges, hosted Trust Centers (Vanta, Drata, SafeBase, Secureframe, OneTrust), and RFC 9116 `/.well-known/security.txt` disclosure policies.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domain": {
+                    "type": "string",
+                    "description": "Company domain name to audit.",
+                    "example": "stripe.com"
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Alternative full website URL (used if `domain` is omitted).",
+                    "example": "https://figma.com"
+                  }
+                }
+              },
+              "examples": {
+                "stripeCompliance": {
+                  "summary": "Audit Stripe security & compliance posture",
+                  "value": {
+                    "domain": "stripe.com"
+                  }
+                },
+                "figmaCompliance": {
+                  "summary": "Audit Figma security & compliance posture",
+                  "value": {
+                    "domain": "figma.com"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Detected certifications, Trust Center URL/vendor, security.txt status, and compliance gap recommendations."
+          },
+          "400": { "description": "Missing domain or url parameter." },
+          "401": { "description": "Unauthorized." }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "tags": ["System"],
+        "operationId": "healthCheck",
+        "summary": "Edge Health Check",
+        "description": "Returns service health status, brand name, and current UTC timestamp from the Cloudflare edge.",
+        "responses": {
+          "200": {
+            "description": "Service is healthy.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": { "type": "string", "example": "ok" },
+                    "service": { "type": "string", "example": "SignalFoundry API" },
+                    "timestamp": { "type": "string", "format": "date-time" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

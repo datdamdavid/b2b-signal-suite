@@ -18,6 +18,7 @@ import {
   handleStripeWebhook,
   handleTrialKeyIssue,
   resolveCardCheckout,
+  verifyRapidApiProxySecret,
   type Env,
 } from './auth-billing.js';
 import { handleAccountUsage, handlePolarWebhook } from './polar-webhook.js';
@@ -46,15 +47,11 @@ const CORS_HEADERS: Record<string, string> = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret, X-Payment-Tx, X-Payment',
+    'Content-Type, Authorization, X-API-Key, X-RapidAPI-Proxy-Secret, X-RapidAPI-User, X-RapidAPI-Subscription, X-Payment-Tx, X-Payment',
 };
 
 function hasAnyAuthOrPayment(req: Request, env: Env): boolean {
-  const hasRapidApi = Boolean(
-    env.RAPIDAPI_PROXY_SECRET &&
-      req.headers.get('x-rapidapi-proxy-secret') === env.RAPIDAPI_PROXY_SECRET
-  );
-  if (hasRapidApi) return true;
+  if (verifyRapidApiProxySecret(req, env)) return true;
   if (extractBearerOrHeaderKey(req)) return true;
   if (req.headers.get('x-payment-tx')?.trim()) return true;
   return false;
@@ -71,24 +68,28 @@ async function authorizePaidRequest(
   description: string,
   unitsCost = 1
 ): Promise<PaidAuthOutcome> {
-  const hasRapidApi = Boolean(
-    env.RAPIDAPI_PROXY_SECRET &&
-      req.headers.get('x-rapidapi-proxy-secret') === env.RAPIDAPI_PROXY_SECRET
-  );
+  const hasRapidApiHeader = req.headers.get('x-rapidapi-proxy-secret') !== null;
   const hasApiKey = Boolean(extractBearerOrHeaderKey(req));
 
-  if (hasRapidApi || hasApiKey) {
+  if (hasRapidApiHeader || hasApiKey) {
     const auth = await authenticateRequest(req, env, unitsCost);
     if (!auth.authorized) {
       return { ok: false, response: jsonResponse({ error: auth.reason }, 401) };
     }
-    return {
-      ok: true,
-      extraHeaders:
-        auth.remainingQuota !== undefined
-          ? { 'X-RateLimit-Remaining': String(auth.remainingQuota) }
-          : {},
-    };
+    const extraHeaders: Record<string, string> = {};
+    if (auth.remainingQuota !== undefined) {
+      extraHeaders['X-RateLimit-Remaining'] = String(auth.remainingQuota);
+    }
+    if (auth.source === 'rapidapi') {
+      extraHeaders['X-Auth-Source'] = 'rapidapi';
+      if (auth.rapidApiUser) {
+        extraHeaders['X-RapidAPI-User'] = auth.rapidApiUser;
+      }
+      if (auth.rapidApiSubscription) {
+        extraHeaders['X-RapidAPI-Subscription'] = auth.rapidApiSubscription;
+      }
+    }
+    return { ok: true, extraHeaders };
   }
 
   const paymentTx = req.headers.get('x-payment-tx')?.trim();

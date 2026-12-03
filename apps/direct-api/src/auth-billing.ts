@@ -42,6 +42,16 @@ export interface AuthResult {
   reason?: string;
   source?: ApiKeyRecord['source'];
   remainingQuota?: number;
+  rapidApiUser?: string;
+  rapidApiSubscription?: string;
+}
+
+export function verifyRapidApiProxySecret(req: Request, env: Env): boolean {
+  const configured = env.RAPIDAPI_PROXY_SECRET?.trim() ?? '';
+  if (!configured) return false;
+  const provided = req.headers.get('x-rapidapi-proxy-secret');
+  if (!provided) return false;
+  return timingSafeEqual(provided, configured);
 }
 
 const DEFAULT_MONTHLY_QUOTA = 25_000;
@@ -60,10 +70,25 @@ export async function authenticateRequest(
   env: Env,
   unitsCost = 1
 ): Promise<AuthResult> {
-  // 1. RapidAPI Marketplace pass-through (instant extra revenue channel)
-  const rapidSecret = req.headers.get('x-rapidapi-proxy-secret');
-  if (env.RAPIDAPI_PROXY_SECRET && rapidSecret === env.RAPIDAPI_PROXY_SECRET) {
-    return { authorized: true, source: 'rapidapi' };
+  // 1. RapidAPI Marketplace pass-through (constant-time proxy secret verification; RapidAPI meters billing)
+  const rapidSecretHeader = req.headers.get('x-rapidapi-proxy-secret');
+  if (rapidSecretHeader !== null) {
+    if (verifyRapidApiProxySecret(req, env)) {
+      const rapidApiUser = req.headers.get('x-rapidapi-user')?.trim() || undefined;
+      const rapidApiSubscription = req.headers.get('x-rapidapi-subscription')?.trim() || undefined;
+      return {
+        authorized: true,
+        source: 'rapidapi',
+        ...(rapidApiUser ? { rapidApiUser } : {}),
+        ...(rapidApiSubscription ? { rapidApiSubscription } : {}),
+      };
+    }
+    return {
+      authorized: false,
+      reason: env.RAPIDAPI_PROXY_SECRET?.trim()
+        ? 'Invalid X-RapidAPI-Proxy-Secret header.'
+        : 'RapidAPI proxy authentication is not configured.',
+    };
   }
 
   const apiKey = extractBearerOrHeaderKey(req);
@@ -452,11 +477,18 @@ export function generateApiKey(prefix = 'sf_live_'): string {
   return `${prefix}${token}`;
 }
 
-function timingSafeEqualStr(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let diff = 0;
-  for (let i = 0; i < a.length; i++) {
-    diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+export function timingSafeEqual(a: string, b: string): boolean {
+  const enc = new TextEncoder();
+  const aBytes = enc.encode(a);
+  const bBytes = enc.encode(b);
+  const maxLen = Math.max(aBytes.length, bBytes.length);
+  let diff = aBytes.length ^ bBytes.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (aBytes[i] ?? 0) ^ (bBytes[i] ?? 0);
   }
   return diff === 0;
+}
+
+function timingSafeEqualStr(a: string, b: string): boolean {
+  return timingSafeEqual(a, b);
 }

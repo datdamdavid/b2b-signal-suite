@@ -10,10 +10,12 @@
           "aiReadinessScore",
           "llmsTxt.exists",
           "llmsFullTxtExists",
+          "aiCrawlers.GPTBot",
+          "aiCrawlers.ClaudeBot",
+          "aiCrawlers.PerplexityBot",
           "hasSitemapXml",
           "openGraphComplete",
           "jsonLdTypes",
-          "aiCrawlers",
           "agencyPitchAngles"
         ]
       },
@@ -21,9 +23,12 @@
         "component": "table",
         "properties": {
           "domain": { "label": "Domain", "format": "text" },
-          "aiReadinessScore": { "label": "AI Readiness", "format": "number" },
+          "aiReadinessScore": { "label": "AI Readiness (0-100)", "format": "number" },
           "llmsTxt.exists": { "label": "llms.txt", "format": "boolean" },
           "llmsFullTxtExists": { "label": "llms-full.txt", "format": "boolean" },
+          "aiCrawlers.GPTBot": { "label": "GPTBot", "format": "text" },
+          "aiCrawlers.ClaudeBot": { "label": "ClaudeBot", "format": "text" },
+          "aiCrawlers.PerplexityBot": { "label": "PerplexityBot", "format": "text" },
           "hasSitemapXml": { "label": "Sitemap", "format": "boolean" },
           "openGraphComplete": { "label": "Open Graph", "format": "boolean" },
           "jsonLdTypes": { "label": "JSON-LD Types", "format": "array" },

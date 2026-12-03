@@ -6,7 +6,7 @@
     "urls": {
       "title": "Target URLs or Domains",
       "type": "array",
-      "description": "List of website URLs or bare domains to audit for AI search visibility (llms.txt, AI crawler access, structured data, sitemap, Open Graph).",
+      "description": "Paste 1 to 50,000+ website URLs or bare domains to audit for AI search readiness (/llms.txt, AI crawler robots.txt rules, JSON-LD, sitemap.xml, Open Graph). Charged $0.006 ($6 / 1,000) per reachable site.",
       "editor": "stringList",
       "default": [
         "https://cloudflare.com",
@@ -18,23 +18,23 @@
       ]
     },
     "concurrency": {
-      "title": "Concurrency",
+      "title": "Parallel Concurrency",
       "type": "integer",
-      "description": "Number of sites audited in parallel.",
+      "description": "Number of websites audited in parallel (1–25). Use 8 for small lists or 15–25 for 1,000+ site batches.",
       "default": 8,
       "minimum": 1,
       "maximum": 25
     },
     "onlyReachable": {
-      "title": "Exclude Unreachable Sites",
+      "title": "Exclude Unreachable Sites (Pay Only for Live Sites)",
       "type": "boolean",
-      "description": "Only push reachable websites to the output dataset (ensures you only pay per successfully audited site).",
+      "description": "Skip dead or unreachable URLs from the output dataset so you are only charged ($0.006) for reachable, audited websites.",
       "default": true
     },
     "generateDraft": {
       "title": "Generate Suggested llms.txt Draft",
       "type": "boolean",
-      "description": "Build a spec-compliant llms.txt markdown draft from the site's top internal links and sitemap URLs.",
+      "description": "Auto-generate a spec-compliant /llms.txt Markdown draft from each site's title, meta description, key internal links, and sitemap.xml.",
       "default": true
     }
   },

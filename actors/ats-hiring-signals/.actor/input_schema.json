@@ -6,7 +6,7 @@
     "targets": {
       "title": "ATS Board URLs or Shorthands",
       "type": "array",
-      "description": "Public ATS board URLs (boards.greenhouse.io/..., jobs.ashbyhq.com/..., jobs.lever.co/..., apply.workable.com/...) or shorthand like 'ashby:linear' or 'greenhouse:cloudflare'.",
+      "description": "Public ATS board URLs (boards.greenhouse.io/..., jobs.ashbyhq.com/..., jobs.lever.co/..., apply.workable.com/...) or shorthands like 'ashby:linear' or 'greenhouse:cloudflare'. Charged $0.015 ($15 / 1,000) per successfully analyzed board; invalid/404 boards are $0.",
       "editor": "stringList",
       "default": [
         "https://jobs.ashbyhq.com/linear",
@@ -20,35 +20,35 @@
     "keywords": {
       "title": "Role / Keyword Filter (Optional)",
       "type": "array",
-      "description": "Only return jobs matching at least one keyword in title, department, or stack.",
+      "description": "Only return jobs matching at least one keyword in title, department, or detected tech stack.",
       "editor": "stringList",
       "default": []
     },
     "techFilter": {
       "title": "Tech Stack Filter (Optional)",
       "type": "array",
-      "description": "Only return jobs mentioning specific tools (e.g., Snowflake, Kubernetes, TypeScript, Salesforce).",
+      "description": "Only return jobs mentioning specific tools (e.g., Snowflake, dbt, Kubernetes, OpenAI, TypeScript, Salesforce).",
       "editor": "stringList",
       "default": []
     },
     "postedWithinDays": {
       "title": "Posted Within Days (Optional)",
       "type": "integer",
-      "description": "Filter to recent roles opened/updated within the last N days.",
+      "description": "Filter matched jobs to roles opened or updated within the last N days (1–365).",
       "minimum": 1,
       "maximum": 365
     },
     "remoteOnly": {
       "title": "Remote Roles Only",
       "type": "boolean",
-      "description": "Restrict matched jobs to remote roles.",
+      "description": "Restrict matched jobs to remote roles (workplaceType === 'remote').",
       "default": false
     },
     "outputMode": {
       "title": "Dataset Output Granularity",
       "type": "string",
       "editor": "select",
-      "description": "Emit one rich company intent summary per target ('company_summary') or one row per matched job ('jobs').",
+      "description": "Emit one aggregated company intent summary per target ('company_summary', recommended) or one flat row per matched job ('jobs').",
       "enum": ["company_summary", "jobs"],
       "default": "company_summary"
     }

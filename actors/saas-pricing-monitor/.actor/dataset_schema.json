@@ -23,6 +23,9 @@
           "changed": { "label": "Changed Since Last Run", "format": "boolean" },
           "changeCount": { "label": "Diff Count", "format": "number" },
           "events": { "label": "Change Events", "format": "array" },
+          "current.hasFreeTier": { "label": "Free Tier", "format": "boolean" },
+          "current.hasAnnualDiscount": { "label": "Annual Discount", "format": "boolean" },
+          "current.hasEnterpriseCustomTier": { "label": "Enterprise Tier", "format": "boolean" },
           "current.plans": { "label": "Extracted Plans", "format": "array" }
         }
       }

@@ -23,6 +23,8 @@
           "ats": { "label": "ATS", "format": "text" },
           "totalOpenRoles": { "label": "Total Open Roles", "format": "number" },
           "rolesPostedLast14Days": { "label": "New (14d)", "format": "number" },
+          "remoteRoleCount": { "label": "Remote Roles", "format": "number" },
+          "salaryDisclosedCount": { "label": "With Salary", "format": "number" },
           "companyTechStack": { "label": "Detected Tech Stack", "format": "array" },
           "buyingSignals": { "label": "SDR Buying Signals", "format": "array" }
         }

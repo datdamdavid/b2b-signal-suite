@@ -1,4 +1,4 @@
-import type { ApiKeyRecord, Env } from './auth-billing.js';
+import { resolveCardCheckout, type ApiKeyRecord, type Env } from './auth-billing.js';
 import { renderQrSvg } from './qr-svg.js';
 
 export const SOLANA_USDC_MINT = 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v';
@@ -436,6 +436,7 @@ export async function handleSolanaUsdcVerify(req: Request, env: Env): Promise<Re
 export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
   const brand = env.PUBLIC_BRAND_NAME || 'SignalFoundry API';
   const treasury = env.SOLANA_TREASURY_WALLET || DEFAULT_SOLANA_TREASURY;
+  const cardCheckout = resolveCardCheckout(env);
 
   const starterUri = buildSolanaPayUri(treasury, 1, brand, '1000 API Credits');
   const proUri = buildSolanaPayUri(treasury, 29, brand, '25000 API Credits');
@@ -453,13 +454,32 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pay with USDC (Solana) — ${brand}</title>
+  <title>Try Live &amp; Checkout — ${brand}</title>
   <style>
     body { margin:0; background:#090b10; color:#eef2f7; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; padding:2rem 1rem; }
-    .wrap { max-width:740px; margin:0 auto; background:#111520; border:1px solid #242b3d; border-radius:16px; padding:2rem; }
+    .wrap { max-width:780px; margin:0 auto; background:#111520; border:1px solid #242b3d; border-radius:16px; padding:2rem; }
     h1 { font-size:1.65rem; margin:0 0 0.5rem; }
+    h2 { font-size:1.15rem; margin:0 0 0.5rem; color:#f1f5f9; }
     p { color:#9aa6bd; line-height:1.6; }
     .badge { display:inline-block; font-size:0.75rem; font-weight:700; letter-spacing:0.04em; text-transform:uppercase; color:#14f195; background:rgba(20,241,149,0.1); border:1px solid rgba(20,241,149,0.3); padding:0.25rem 0.6rem; border-radius:999px; margin-bottom:0.75rem; }
+    .demo-panel { background:#0b0e16; border:1px solid #283652; border-radius:12px; padding:1.25rem; margin-bottom:1.75rem; }
+    .demo-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.65rem; }
+    .demo-pill { font-size:0.78rem; color:#94a3b8; font-family:monospace; }
+    .demo-chips { display:flex; flex-wrap:wrap; gap:0.45rem; align-items:center; margin-bottom:0.75rem; font-size:0.8rem; color:#94a3b8; }
+    .chip { width:auto; margin:0; padding:0.25rem 0.6rem; font-size:0.78rem; font-family:monospace; background:#151d2e; color:#cbd5e1; border:1px solid #2a3650; border-radius:6px; cursor:pointer; }
+    .chip:hover { border-color:#38bdf8; color:#38bdf8; background:#192338; }
+    .demo-row { display:flex; flex-wrap:wrap; gap:0.6rem; }
+    .demo-row input { flex:1 1 220px; width:auto; }
+    .demo-row button { width:auto; margin:0; padding:0.7rem 1.25rem; white-space:nowrap; }
+    .demo-pre { margin-top:0.85rem; padding:0.9rem; border-radius:8px; background:#05080f; border:1px solid #222e46; font-family:monospace; font-size:0.8rem; color:#cbd5e1; overflow-x:auto; max-height:280px; white-space:pre-wrap; }
+    .demo-cta { margin-top:0.9rem; padding:0.85rem 1rem; border-radius:10px; background:linear-gradient(135deg,rgba(20,241,149,0.08),rgba(56,189,248,0.1)); border:1px solid rgba(56,189,248,0.32); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; }
+    .demo-cta-text { font-size:0.86rem; color:#e2e8f0; }
+    .demo-cta-text strong { color:#fff; }
+    .demo-cta-btns { display:flex; flex-wrap:wrap; gap:0.55rem; }
+    .mini-btn { display:inline-block; text-decoration:none; padding:0.5rem 0.85rem; border-radius:8px; font-weight:700; font-size:0.82rem; }
+    .mini-btn-sol { background:linear-gradient(135deg,#14f195,#9945ff); color:#050810; }
+    .mini-btn-card { background:#0ea5e9; color:#041018; }
+    .mini-btn-card:hover { background:#38bdf8; }
     .tiers { display:grid; grid-template-columns:1fr 1fr; gap:1.15rem; margin:1.35rem 0; }
     @media (max-width: 640px) { .tiers { grid-template-columns:1fr; } }
     .tier { background:#0b0e16; border:1px solid #253047; border-radius:12px; padding:1.15rem; display:flex; flex-direction:column; align-items:center; text-align:center; }
@@ -471,6 +491,11 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     .qr-card svg { display:block; width:184px; height:184px; }
     .pay-btn { display:inline-block; width:100%; box-sizing:border-box; text-align:center; text-decoration:none; padding:0.72rem 0.9rem; border-radius:8px; font-weight:700; font-size:0.9rem; background:linear-gradient(135deg,#14f195,#9945ff); color:#050810; transition:opacity 0.15s ease; }
     .pay-btn:hover { opacity:0.92; }
+    .card-alt { margin:1.15rem 0 1.4rem; padding:1rem 1.15rem; border-radius:12px; background:#0d1424; border:1px solid #2a3a5c; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.85rem; }
+    .card-alt-copy { font-size:0.88rem; color:#cbd5e1; }
+    .card-alt-copy strong { display:block; color:#fff; font-size:0.95rem; margin-bottom:0.15rem; }
+    .card-pay-btn { display:inline-block; text-decoration:none; padding:0.72rem 1.15rem; border-radius:8px; font-weight:700; font-size:0.9rem; background:#0ea5e9; color:#041018; white-space:nowrap; }
+    .card-pay-btn:hover { background:#38bdf8; }
     .wallet-hint { font-size:0.76rem; color:#7c8aa5; margin-top:0.5rem; }
     .box { background:#06080d; border:1px solid #28334a; border-radius:8px; padding:0.9rem; font-family:monospace; word-break:break-all; color:#34d399; margin:0.65rem 0; font-size:0.88rem; }
     label { display:block; font-size:0.85rem; color:#cbd5e1; margin-top:1rem; margin-bottom:0.35rem; }
@@ -483,9 +508,36 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
 </head>
 <body>
   <div class="wrap">
-    <span class="badge">Solana Pay · Instant USDC Provisioning</span>
-    <h1>Pay with USDC on Solana</h1>
-    <p>Zero card fees, zero KYC, instant on-chain verification, and automatic API key provisioning for <strong>${brand}</strong>. Scan a Solana Pay QR code or tap directly with Phantom / Solflare.</p>
+    <!-- Zero-Signup Live Interactive Demo -->
+    <div class="demo-panel" id="live-demo">
+      <div class="demo-top">
+        <h2>⚡ Try It Live — Free (No Signup)</h2>
+        <span class="demo-pill" id="checkout-demo-status">3 free live checks / day</span>
+      </div>
+      <p style="margin:0 0 0.75rem;font-size:0.88rem;">Test any domain right now before you pay. Returns live SMB ad-pixel &amp; tech enrichment, Cloudflare DoH MX records, and AI-Search (GEO) readiness.</p>
+      <div class="demo-chips">
+        <span>Try:</span>
+        <button type="button" class="chip" onclick="runCheckoutDemo('stripe.com')">stripe.com</button>
+        <button type="button" class="chip" onclick="runCheckoutDemo('linear.app')">linear.app</button>
+        <button type="button" class="chip" onclick="runCheckoutDemo('calendly.com')">calendly.com</button>
+      </div>
+      <div class="demo-row">
+        <input id="checkout-demo-domain" type="text" value="stripe.com" placeholder="Enter any domain (e.g. stripe.com)" />
+        <button type="button" id="checkout-demo-btn" onclick="runCheckoutDemo()">Run Live Check</button>
+      </div>
+      <pre class="demo-pre" id="checkout-demo-out">// Click "Run Live Check" to see real Enrichment + MX + GEO JSON output in &lt;2s.</pre>
+      <div class="demo-cta">
+        <div class="demo-cta-text"><strong>Unlock 1,000 calls for $1 USDC or Card</strong> — instant API key provisioning.</div>
+        <div class="demo-cta-btns">
+          <a class="mini-btn mini-btn-sol" href="#pay-tiers">Pay $1 USDC ↓</a>
+          <a class="mini-btn mini-btn-card" id="demo-card-checkout" href="${cardCheckout.url}">${cardCheckout.shortLabel}</a>
+        </div>
+      </div>
+    </div>
+
+    <span class="badge" id="pay-tiers">Solana Pay · Instant USDC Provisioning · Or Card via Polar.sh</span>
+    <h1>Pay with USDC on Solana (or Card)</h1>
+    <p>Zero card fees, zero KYC, instant on-chain verification, and automatic API key provisioning for <strong>${brand}</strong>. Scan a Solana Pay QR code, tap directly with Phantom / Solflare, or use instant Card checkout below.</p>
 
     <div class="tiers">
       <div class="tier featured">
@@ -506,6 +558,14 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
       </div>
     </div>
 
+    <div class="card-alt">
+      <div class="card-alt-copy">
+        <strong>💳 Prefer Credit / Debit Card?</strong>
+        <span>${cardCheckout.isOneTimeStarter ? 'One-time card payment via Polar.sh with instant API key delivery &amp; tax receipt.' : 'Instant Polar.sh card checkout with automatic license key delivery &amp; global VAT/tax receipts.'}</span>
+      </div>
+      <a class="card-pay-btn" id="polar-card-checkout" href="${cardCheckout.url}">${cardCheckout.label}</a>
+    </div>
+
     <div style="font-size:0.85rem;color:#cbd5e1;margin-top:1rem;"><strong>Step 1 (Manual Transfer Option):</strong> Or send USDC (Solana SPL) directly to this treasury address:</div>
     <div class="box" id="wallet">${treasury}</div>
     <button type="button" style="background:#1e293b;color:#e2e8f0;margin-top:0.25rem;" onclick="navigator.clipboard.writeText('${treasury}'); this.innerText='Copied Wallet Address ✓';">Copy Solana Address</button>
@@ -521,6 +581,33 @@ export function renderCryptoCheckoutHtml(env: Env, origin: string): string {
     <p style="margin-top:1.5rem;font-size:0.85rem;"><a href="${origin}/">← Back to ${brand}</a></p>
   </div>
   <script>
+    async function runCheckoutDemo(presetDomain) {
+      const input = document.getElementById('checkout-demo-domain');
+      const out = document.getElementById('checkout-demo-out');
+      const btn = document.getElementById('checkout-demo-btn');
+      const status = document.getElementById('checkout-demo-status');
+      if (presetDomain) input.value = presetDomain;
+      const domain = input.value.trim();
+      if (!domain) return;
+      btn.disabled = true;
+      btn.textContent = 'Running...';
+      out.textContent = '// Running live Enrichment + Cloudflare DoH MX + AI-Search (GEO) check for ' + domain + '...';
+      try {
+        const res = await fetch('/v1/demo/inspect?domain=' + encodeURIComponent(domain));
+        const data = await res.json();
+        out.textContent = JSON.stringify(data, null, 2);
+        if (status && data && data.demo && typeof data.demo.remainingToday === 'number') {
+          const ms = typeof data.latencyMs === 'number' ? data.latencyMs + 'ms · ' : '';
+          status.textContent = ms + data.demo.remainingToday + ' of ' + data.demo.dailyLimit + ' free checks left today';
+        }
+      } catch (e) {
+        out.textContent = JSON.stringify({ error: 'Request failed: ' + e.message }, null, 2);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Live Check';
+      }
+    }
+
     async function verifyTx() {
       const out = document.getElementById('out');
       out.style.display = 'block';

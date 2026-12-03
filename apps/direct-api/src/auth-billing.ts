@@ -10,6 +10,8 @@ export interface Env {
   PUBLIC_BRAND_NAME?: string;
   MONTHLY_PRICE_USD?: string;
   POLAR_CHECKOUT_URL?: string;
+  POLAR_STARTER_CHECKOUT_URL?: string;
+  POLAR_STARTER_PRICE_USD?: string;
   STRIPE_CHECKOUT_URL?: string;
   APIFY_STORE_PROFILE_URL?: string;
   POLAR_ORG_ID?: string;
@@ -167,6 +169,70 @@ export async function checkDemoIpRateLimit(
   if (used >= 5) return { allowed: false, remaining: 0 };
   await kv.put(key, String(used + 1), { expirationTtl: 3600 });
   return { allowed: true, remaining: 5 - (used + 1) };
+}
+
+const memoryDailyDemoCounts = new Map<string, number>();
+
+export async function checkDailyDemoRateLimit(
+  req: Request,
+  kv?: KvLike,
+  dailyLimit = 3
+): Promise<{ allowed: boolean; remaining: number; limit: number; key: string }> {
+  const rawIp =
+    req.headers.get('cf-connecting-ip') ??
+    req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ??
+    'anon';
+  const ip = rawIp.replace(/[^a-zA-Z0-9.:_-]/g, '').slice(0, 64) || 'anon';
+  const dayBucket = new Date().toISOString().slice(0, 10); // YYYY-MM-DD
+  const key = `demo_rl:${ip}:${dayBucket}`;
+
+  if (kv) {
+    const used = Number((await kv.get(key)) ?? '0');
+    if (used >= dailyLimit) {
+      return { allowed: false, remaining: 0, limit: dailyLimit, key };
+    }
+    const next = used + 1;
+    await kv.put(key, String(next), { expirationTtl: 86_400 });
+    return { allowed: true, remaining: Math.max(0, dailyLimit - next), limit: dailyLimit, key };
+  }
+
+  // In-memory fallback when KV binding is unavailable (e.g., local dev / unit tests)
+  if (memoryDailyDemoCounts.size > 5_000) {
+    memoryDailyDemoCounts.clear();
+  }
+  const used = memoryDailyDemoCounts.get(key) ?? 0;
+  if (used >= dailyLimit) {
+    return { allowed: false, remaining: 0, limit: dailyLimit, key };
+  }
+  const next = used + 1;
+  memoryDailyDemoCounts.set(key, next);
+  return { allowed: true, remaining: Math.max(0, dailyLimit - next), limit: dailyLimit, key };
+}
+
+export function resolveCardCheckout(env: Env): {
+  url: string;
+  label: string;
+  shortLabel: string;
+  isOneTimeStarter: boolean;
+} {
+  const starterUrl = env.POLAR_STARTER_CHECKOUT_URL?.trim();
+  if (starterUrl) {
+    const starterPrice = env.POLAR_STARTER_PRICE_USD?.trim() || '5';
+    return {
+      url: starterUrl,
+      label: `One-Time Card Checkout — $${starterPrice} (Polar.sh)`,
+      shortLabel: `$${starterPrice} Card (One-Time)`,
+      isOneTimeStarter: true,
+    };
+  }
+  const monthlyPrice = env.MONTHLY_PRICE_USD?.trim() || '29';
+  const polarUrl = env.POLAR_CHECKOUT_URL?.trim() || env.STRIPE_CHECKOUT_URL?.trim() || '#pricing';
+  return {
+    url: polarUrl,
+    label: `Pay with Card — $${monthlyPrice}/mo (Polar.sh)`,
+    shortLabel: `Card — $${monthlyPrice}/mo (25k Calls)`,
+    isOneTimeStarter: false,
+  };
 }
 
 export async function verifyHmacSha256Hex(

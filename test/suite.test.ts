@@ -657,3 +657,83 @@ describe('x402 Agent Micropayments (HTTP 402 & /.well-known/x402.json)', () => {
     expect(Array.from(downloaded)).toEqual(Array.from(fakeZipBytes));
   });
 });
+
+describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
+  it('validates domain input, enforces 3/day demo_rl:<ip>:<YYYY-MM-DD> rate limit, and renders live demo + card CTA on / and /crypto-checkout', async () => {
+    const kv = new MemoryKv();
+    const env: Env = {
+      PUBLIC_BRAND_NAME: 'SignalFoundry API',
+      POLAR_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_example',
+      API_KEYS: kv,
+    };
+
+    // 1. Missing domain returns 400 and does not consume quota
+    const missingRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/demo/inspect', {
+        headers: { 'cf-connecting-ip': '203.0.113.10' },
+      }),
+      env
+    );
+    expect(missingRes.status).toBe(400);
+
+    // 2. SSRF/private host returns 400 and does not consume quota
+    const ssrfRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/demo/inspect?domain=127.0.0.1', {
+        headers: { 'cf-connecting-ip': '203.0.113.10' },
+      }),
+      env
+    );
+    expect(ssrfRes.status).toBe(400);
+
+    // 3. Pre-fill 3 daily demo calls in KV using demo_rl:<ip>:<YYYY-MM-DD> and confirm 4th returns 429
+    const today = new Date().toISOString().slice(0, 10);
+    const rlKey = `demo_rl:203.0.113.10:${today}`;
+    expect(await kv.get(rlKey)).toBeNull();
+    await kv.put(rlKey, '3');
+
+    const limitedRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/v1/demo/inspect?domain=stripe.com', {
+        headers: { 'cf-connecting-ip': '203.0.113.10' },
+      }),
+      env
+    );
+    expect(limitedRes.status).toBe(429);
+    expect(limitedRes.headers.get('X-Demo-Remaining')).toBe('0');
+    const limitedJson = (await limitedRes.json()) as {
+      error: string;
+      upgrade: { solanaUsdcUrl: string; cardCheckoutUrl: string };
+    };
+    expect(limitedJson.error).toContain('3/day');
+    expect(limitedJson.upgrade.solanaUsdcUrl).toContain('/crypto-checkout');
+    expect(limitedJson.upgrade.cardCheckoutUrl).toBe('https://buy.polar.sh/polar_cl_example');
+
+    // 4. Landing page / includes zero-signup live demo + $1 USDC + Polar Card CTA
+    const homeRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/'),
+      env
+    );
+    expect(homeRes.status).toBe(200);
+    const homeHtml = await homeRes.text();
+    expect(homeHtml).toContain('Try It Live — Free (No Signup)');
+    expect(homeHtml).toContain('/v1/demo/inspect');
+    expect(homeHtml).toContain('Unlock 1,000 live API calls for $1 USDC or Card');
+    expect(homeHtml).toContain('https://buy.polar.sh/polar_cl_example');
+
+    // 5. /crypto-checkout includes live demo + One-Time Card Checkout when POLAR_STARTER_CHECKOUT_URL is set
+    const starterEnv: Env = {
+      ...env,
+      POLAR_STARTER_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_starter5',
+      POLAR_STARTER_PRICE_USD: '5',
+    };
+    const checkoutRes = await worker.fetch(
+      new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/crypto-checkout'),
+      starterEnv
+    );
+    expect(checkoutRes.status).toBe(200);
+    const checkoutHtml = await checkoutRes.text();
+    expect(checkoutHtml).toContain('Try It Live — Free (No Signup)');
+    expect(checkoutHtml).toContain('/v1/demo/inspect');
+    expect(checkoutHtml).toContain('https://buy.polar.sh/polar_cl_starter5');
+    expect(checkoutHtml).toContain('One-Time Card Checkout — $5 (Polar.sh)');
+  });
+});

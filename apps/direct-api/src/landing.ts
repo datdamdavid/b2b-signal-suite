@@ -1,11 +1,15 @@
-import type { Env } from './auth-billing.js';
+import { resolveCardCheckout, type Env } from './auth-billing.js';
 
 export function renderLandingHtml(env: Env, origin: string): string {
   const brand = escapeHtml(env.PUBLIC_BRAND_NAME || 'SignalFoundry API');
   const price = escapeHtml(env.MONTHLY_PRICE_USD || '29');
+  const cardCheckout = resolveCardCheckout(env);
   const checkoutUrl = escapeHtml(
     env.POLAR_CHECKOUT_URL || env.STRIPE_CHECKOUT_URL || '#pricing'
   );
+  const cardUrl = escapeHtml(cardCheckout.url);
+  const cardLabel = escapeHtml(cardCheckout.label);
+  const cardShortLabel = escapeHtml(cardCheckout.shortLabel);
   const apifyUrl = escapeHtml(env.APIFY_STORE_PROFILE_URL || 'https://apify.com/store');
 
   return `<!DOCTYPE html>
@@ -90,10 +94,10 @@ export function renderLandingHtml(env: Env, origin: string): string {
     }
 
     .hero {
-      padding-block: 4rem 3rem;
+      padding-block: 2.5rem 1.75rem;
       display: grid;
-      gap: 1.5rem;
-      max-inline-size: 820px;
+      gap: 1.15rem;
+      max-inline-size: 860px;
     }
 
     .badge {
@@ -165,6 +169,60 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
     .btn-secondary:hover, .btn-secondary:focus-visible {
       border-color: var(--accent);
+    }
+
+    .btn-solana {
+      background: linear-gradient(135deg, #14f195, #9945ff);
+      color: #050810;
+      font-weight: 700;
+    }
+
+    .btn-solana:hover, .btn-solana:focus-visible {
+      opacity: 0.92;
+    }
+
+    .demo-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .demo-meta {
+      font-size: 0.82rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .upgrade-banner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      background: linear-gradient(135deg, rgba(20, 241, 149, 0.08), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+
+    .upgrade-banner-copy strong {
+      display: block;
+      font-size: 0.98rem;
+      color: var(--text);
+    }
+
+    .upgrade-banner-copy span {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .upgrade-banner-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
     }
 
     section {
@@ -416,29 +474,40 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
   <main class="container">
     <div class="hero">
-      <span class="badge">Built for Clay, n8n, Make &amp; AI Agents</span>
+      <span class="badge">Zero-Signup Live Demo · Built for Clay, n8n, Make &amp; AI Agents</span>
       <h1>Replace $500/mo Data Subscriptions With One Fast Edge API.</h1>
       <p class="lead">
-        Validate emails with Cloudflare DoH MX lookups and typo auto-correct, enrich SMB domains with live ad pixels &amp; booking tools, and monitor ATS hiring signals—all with sub-180ms edge latency.
+        Run a free live domain check below—get real-time SMB ad-pixel &amp; tech enrichment, Cloudflare DoH MX deliverability, and AI-Search (GEO) readiness in &lt;2 seconds.
       </p>
       <div class="cta-row">
-        <a class="btn btn-primary" href="${checkoutUrl}">Get Pro API Key — $${price}/mo</a>
-        <a class="btn btn-secondary" href="/crypto-checkout">Pay with USDC (from $1)</a>
-        <a class="btn btn-secondary" href="${apifyUrl}">Pay-Per-Event on Apify Store</a>
+        <a class="btn btn-solana" href="/crypto-checkout">Unlock 1,000 Calls — $1 USDC</a>
+        <a class="btn btn-primary" href="${cardUrl}">${cardLabel}</a>
+        <a class="btn btn-secondary" href="${apifyUrl}">Pay-Per-Event on Apify</a>
       </div>
     </div>
 
-    <!-- Live Interactive Playground -->
-    <section id="sandbox" aria-labelledby="sandbox-heading">
-      <h2 id="sandbox-heading">⚡ Live Interactive API Playground</h2>
+    <!-- Live Interactive Playground (Above the Fold) -->
+    <section id="sandbox" aria-labelledby="sandbox-heading" style="padding-block-start: 1.5rem; border-block-start: none;">
+      <div class="demo-header-row" style="margin-block-end: 1rem;">
+        <h2 id="sandbox-heading" style="margin: 0;">⚡ Try It Live — Free (No Signup)</h2>
+        <span class="demo-meta" id="demo-status-pill">3 free live checks / day · No API key required</span>
+      </div>
       <div class="sandbox-box">
         <div class="sandbox-tabs">
-          <button type="button" class="sandbox-tab-btn active" id="mode-email" onclick="setSandboxMode('email')">✉️ Email Deliverability &amp; MX</button>
-          <button type="button" class="sandbox-tab-btn" id="mode-domain" onclick="setSandboxMode('domain')">🌐 SMB Domain &amp; Ad Pixels</button>
+          <button type="button" class="sandbox-tab-btn active" id="mode-inspect" onclick="setSandboxMode('inspect')">🔍 Full Domain Inspect (Enrich + MX + GEO)</button>
+          <button type="button" class="sandbox-tab-btn" id="mode-email" onclick="setSandboxMode('email')">✉️ Email Deliverability &amp; MX</button>
+          <button type="button" class="sandbox-tab-btn" id="mode-domain" onclick="setSandboxMode('domain')">🌐 SMB Ad Pixels</button>
         </div>
 
         <!-- Presets -->
-        <div class="preset-chips" id="email-presets">
+        <div class="preset-chips" id="inspect-presets">
+          <span>Quick test:</span>
+          <button type="button" class="chip-btn" onclick="testInspect('stripe.com')">stripe.com</button>
+          <button type="button" class="chip-btn" onclick="testInspect('linear.app')">linear.app</button>
+          <button type="button" class="chip-btn" onclick="testInspect('calendly.com')">calendly.com</button>
+          <button type="button" class="chip-btn" onclick="testInspect('getjobber.com')">getjobber.com</button>
+        </div>
+        <div class="preset-chips" id="email-presets" style="display: none;">
           <span>Quick test:</span>
           <button type="button" class="chip-btn" onclick="testEmail('alex@stripe.com')">alex@stripe.com (Valid)</button>
           <button type="button" class="chip-btn" onclick="testEmail('user@gmai.com')">user@gmai.com (Typo Fix)</button>
@@ -454,11 +523,22 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
         <form id="demo-form" class="sandbox-form">
           <label for="demo-input" class="visually-hidden">Target to inspect</label>
-          <input id="demo-input" name="target" type="text" value="alex@stripe.com" placeholder="Enter email address (e.g. name@company.com)" required>
-          <button type="submit" class="btn btn-primary" id="demo-btn">Run Live Test</button>
+          <input id="demo-input" name="target" type="text" value="stripe.com" placeholder="Enter any domain (e.g. stripe.com, linear.app)" required>
+          <button type="submit" class="btn btn-primary" id="demo-btn">Run Live Check</button>
         </form>
 
-        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">// Click "Run Live Test" to execute real-time DoH MX lookup &amp; deliverability scoring.</code></pre>
+        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">// Click "Run Live Check" to inspect any domain with real-time Enrichment + Cloudflare DoH MX + AI-Search (GEO) signals.</code></pre>
+
+        <div class="upgrade-banner" id="demo-upgrade-cta">
+          <div class="upgrade-banner-copy">
+            <strong>Unlock 1,000 live API calls for $1 USDC or Card</strong>
+            <span>Instant API key provisioning · Zero KYC with Solana Pay · Or instant Card checkout via Polar.sh</span>
+          </div>
+          <div class="upgrade-banner-actions">
+            <a class="btn btn-solana" href="/crypto-checkout">Pay $1 USDC (Solana Pay)</a>
+            <a class="btn btn-primary" href="${cardUrl}">${cardShortLabel}</a>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -750,41 +830,54 @@ Body:
     });
 
     // Sandbox Mode Switcher
-    let currentMode = 'email';
+    let currentMode = 'inspect';
     function setSandboxMode(mode) {
       currentMode = mode;
+      const inspectBtn = document.getElementById('mode-inspect');
       const emailBtn = document.getElementById('mode-email');
       const domainBtn = document.getElementById('mode-domain');
+      const inspectPresets = document.getElementById('inspect-presets');
       const emailPresets = document.getElementById('email-presets');
       const domainPresets = document.getElementById('domain-presets');
       const input = document.getElementById('demo-input');
       const output = document.getElementById('demo-output');
 
-      if (mode === 'email') {
-        emailBtn.classList.add('active');
-        domainBtn.classList.remove('active');
-        emailPresets.style.display = 'flex';
-        domainPresets.style.display = 'none';
+      inspectBtn.classList.toggle('active', mode === 'inspect');
+      emailBtn.classList.toggle('active', mode === 'email');
+      domainBtn.classList.toggle('active', mode === 'domain');
+      inspectPresets.style.display = mode === 'inspect' ? 'flex' : 'none';
+      emailPresets.style.display = mode === 'email' ? 'flex' : 'none';
+      domainPresets.style.display = mode === 'domain' ? 'flex' : 'none';
+
+      if (mode === 'inspect') {
+        input.value = 'stripe.com';
+        input.placeholder = 'Enter any domain (e.g. stripe.com, linear.app)';
+        output.textContent = '// Click "Run Live Check" to inspect any domain with real-time Enrichment + Cloudflare DoH MX + AI-Search (GEO) signals.';
+      } else if (mode === 'email') {
         input.value = 'alex@stripe.com';
         input.placeholder = 'Enter email address (e.g. name@company.com)';
-        output.textContent = '// Click "Run Live Test" to execute real-time DoH MX lookup & deliverability scoring.';
+        output.textContent = '// Click "Run Live Check" to execute real-time DoH MX lookup & deliverability scoring.';
       } else {
-        domainBtn.classList.add('active');
-        emailBtn.classList.remove('active');
-        domainPresets.style.display = 'flex';
-        emailPresets.style.display = 'none';
         input.value = 'calendly.com';
         input.placeholder = 'e.g. getjobber.com or localroofer.com';
-        output.textContent = '// Click "Run Live Test" to inspect ad pixels, booking stack & contacts.';
+        output.textContent = '// Click "Run Live Check" to inspect ad pixels, booking stack & contacts.';
       }
     }
 
+    function testInspect(dom) {
+      setSandboxMode('inspect');
+      document.getElementById('demo-input').value = dom;
+      document.getElementById('demo-form').dispatchEvent(new Event('submit'));
+    }
+
     function testEmail(addr) {
+      setSandboxMode('email');
       document.getElementById('demo-input').value = addr;
       document.getElementById('demo-form').dispatchEvent(new Event('submit'));
     }
 
     function testDomain(dom) {
+      setSandboxMode('domain');
       document.getElementById('demo-input').value = dom;
       document.getElementById('demo-form').dispatchEvent(new Event('submit'));
     }
@@ -794,46 +887,46 @@ Body:
     const input = document.getElementById('demo-input');
     const output = document.getElementById('demo-output');
     const btn = document.getElementById('demo-btn');
+    const statusPill = document.getElementById('demo-status-pill');
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const val = input.value.trim();
       if (!val) return;
       btn.disabled = true;
-      btn.textContent = 'Executing...';
+      btn.textContent = 'Running...';
 
-      if (currentMode === 'email') {
-        output.textContent = '// Querying Cloudflare DoH MX records & calculating deliverability score...';
-        try {
-          const res = await fetch('/v1/demo/validate-email', {
+      try {
+        let res;
+        if (currentMode === 'inspect') {
+          output.textContent = '// Running live Enrichment + Cloudflare DoH MX + AI-Search (GEO) check...';
+          res = await fetch('/v1/demo/inspect?domain=' + encodeURIComponent(val));
+        } else if (currentMode === 'email') {
+          output.textContent = '// Querying Cloudflare DoH MX records & calculating deliverability score...';
+          res = await fetch('/v1/demo/validate-email', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: val }),
           });
-          const data = await res.json();
-          output.textContent = JSON.stringify(data, null, 2);
-        } catch (err) {
-          output.textContent = JSON.stringify({ error: String(err) }, null, 2);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Run Live Test';
-        }
-      } else {
-        output.textContent = '// Fetching live HTML, pixels, booking stack & contacts...';
-        try {
-          const res = await fetch('/v1/demo/enrich', {
+        } else {
+          output.textContent = '// Fetching live HTML, pixels, booking stack & contacts...';
+          res = await fetch('/v1/demo/enrich', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ domain: val }),
           });
-          const data = await res.json();
-          output.textContent = JSON.stringify(data, null, 2);
-        } catch (err) {
-          output.textContent = JSON.stringify({ error: String(err) }, null, 2);
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Run Live Test';
         }
+        const data = await res.json();
+        output.textContent = JSON.stringify(data, null, 2);
+        if (statusPill && data && data.demo && typeof data.demo.remainingToday === 'number') {
+          const latency = typeof data.latencyMs === 'number' ? data.latencyMs + 'ms · ' : '';
+          statusPill.textContent = latency + data.demo.remainingToday + ' of ' + data.demo.dailyLimit + ' free checks left today';
+        }
+      } catch (err) {
+        output.textContent = JSON.stringify({ error: String(err) }, null, 2);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Run Live Check';
       }
     });
   </script>

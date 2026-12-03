@@ -6,14 +6,17 @@ import {
   enrichSmbDomain,
   fetchCompanyHiringSignals,
   mapConcurrent,
+  normalizeUrl,
   validateEmail,
   type PricingPageSnapshot,
 } from '@signal-suite/core';
 import {
   authenticateRequest,
+  checkDailyDemoRateLimit,
   checkDemoIpRateLimit,
   extractBearerOrHeaderKey,
   handleStripeWebhook,
+  resolveCardCheckout,
   type Env,
 } from './auth-billing.js';
 import { handleAccountUsage, handlePolarWebhook } from './polar-webhook.js';
@@ -241,6 +244,122 @@ export default {
 
     if (req.method === 'GET' && url.pathname === '/v1/account/usage') {
       return handleAccountUsage(req, env);
+    }
+
+    // Zero-signup live domain inspector (3 free calls/day per IP, KV demo_rl:<ip>:<YYYY-MM-DD>)
+    if ((req.method === 'GET' || req.method === 'POST') && url.pathname === '/v1/demo/inspect') {
+      let rawDomain: string | null | undefined = url.searchParams.get('domain');
+      if (!rawDomain && req.method === 'POST') {
+        const body = (await safeJson(req)) as { domain?: string };
+        rawDomain = body?.domain;
+      }
+      if (!rawDomain || typeof rawDomain !== 'string' || !rawDomain.trim()) {
+        return jsonResponse(
+          { error: 'Provide a domain via ?domain=stripe.com or JSON body { "domain": "stripe.com" }.' },
+          400
+        );
+      }
+
+      let normalized: URL;
+      try {
+        normalized = normalizeUrl(rawDomain.trim());
+      } catch (err: unknown) {
+        return jsonResponse(
+          { error: err instanceof Error ? err.message : 'Invalid or disallowed domain.' },
+          400
+        );
+      }
+
+      const cardCheckout = resolveCardCheckout(env);
+      const rate = await checkDailyDemoRateLimit(req, env.API_KEYS, 3);
+      if (!rate.allowed) {
+        return jsonResponse(
+          {
+            error:
+              'Daily free demo limit reached (3/day). Unlock 1,000 live calls for $1 USDC or instant Card checkout.',
+            demo: { remainingToday: 0, dailyLimit: rate.limit },
+            upgrade: {
+              solanaUsdcUrl: `${url.origin}/crypto-checkout`,
+              cardCheckoutUrl: cardCheckout.url,
+              cardLabel: cardCheckout.label,
+            },
+          },
+          429,
+          { 'X-Demo-Remaining': '0', 'X-Demo-Limit': String(rate.limit) }
+        );
+      }
+
+      const startedAt = Date.now();
+      const hostname = normalized.hostname.replace(/^www\./i, '');
+      const [enrichSettled, mxSettled, geoSettled] = await Promise.allSettled([
+        enrichSmbDomain(hostname, { maxInternalPages: 0, checkLlmsTxt: false, timeoutMs: 4_500 }),
+        validateEmail(`hello@${hostname}`),
+        auditAiSearchReadiness(hostname, { generateDraft: false, timeoutMs: 4_500 }),
+      ]);
+
+      const enrichment =
+        enrichSettled.status === 'fulfilled'
+          ? {
+              reachable: enrichSettled.value.reachable,
+              httpStatus: enrichSettled.value.httpStatus,
+              title: enrichSettled.value.title,
+              adPixels: enrichSettled.value.adPixels,
+              techStack: enrichSettled.value.techStack,
+              emails: enrichSettled.value.emails,
+              phones: enrichSettled.value.phones,
+              socials: enrichSettled.value.socials,
+              salesSignals: enrichSettled.value.salesSignals,
+            }
+          : { reachable: false, error: 'Enrichment probe timed out' };
+
+      const mx =
+        mxSettled.status === 'fulfilled'
+          ? {
+              deliverability: mxSettled.value.deliverability,
+              qualityScore: mxSettled.value.qualityScore,
+              hasMxRecords: mxSettled.value.isMxFound.value,
+              mxRecords: mxSettled.value.mxRecords,
+              isDisposable: mxSettled.value.isDisposableEmail.value,
+              isFreeProvider: mxSettled.value.isFreeEmail.value,
+            }
+          : { hasMxRecords: false, error: 'MX lookup unavailable' };
+
+      const geo =
+        geoSettled.status === 'fulfilled'
+          ? {
+              aiReadinessScore: geoSettled.value.aiReadinessScore,
+              llmsTxtExists: geoSettled.value.llmsTxt.exists,
+              llmsFullTxtExists: geoSettled.value.llmsFullTxtExists,
+              hasSitemapXml: geoSettled.value.hasSitemapXml,
+              aiCrawlers: geoSettled.value.aiCrawlers,
+              jsonLdTypes: geoSettled.value.jsonLdTypes,
+            }
+          : { error: 'GEO audit timed out' };
+
+      return jsonResponse(
+        {
+          domain: hostname,
+          latencyMs: Date.now() - startedAt,
+          demo: {
+            remainingToday: rate.remaining,
+            dailyLimit: rate.limit,
+          },
+          enrichment,
+          mx,
+          geo,
+          upgrade: {
+            offer: 'Unlock 1,000 API calls for $1 USDC (Solana Pay) or instant Card checkout',
+            solanaUsdcUrl: `${url.origin}/crypto-checkout`,
+            cardCheckoutUrl: cardCheckout.url,
+            cardLabel: cardCheckout.label,
+          },
+        },
+        200,
+        {
+          'X-Demo-Remaining': String(rate.remaining),
+          'X-Demo-Limit': String(rate.limit),
+        }
+      );
     }
 
     // Live rate-limited demo endpoint for landing page conversion

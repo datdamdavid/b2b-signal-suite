@@ -707,7 +707,7 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     expect(limitedJson.upgrade.solanaUsdcUrl).toContain('/crypto-checkout');
     expect(limitedJson.upgrade.cardCheckoutUrl).toBe('https://buy.polar.sh/polar_cl_example');
 
-    // 4. Landing page / includes zero-signup live demo + $1 USDC + Polar Card CTA
+    // 4. Landing page / includes pre-populated live demo + Exact Fields table + Card-first CTA + $1 USDC link
     const homeRes = await worker.fetch(
       new Request('https://signal-suite-api.signalfoundry-labs.workers.dev/'),
       env
@@ -716,10 +716,13 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     const homeHtml = await homeRes.text();
     expect(homeHtml).toContain('Try It Live — Free (No Signup)');
     expect(homeHtml).toContain('/v1/demo/inspect');
-    expect(homeHtml).toContain('Unlock 1,000 live API calls for $1 USDC or Card');
+    expect(homeHtml).toContain('aspmx.l.google.com');
+    expect(homeHtml).toContain('Exact Fields Extracted (Every Call)');
+    expect(homeHtml).toContain('Card Pro: $29/mo ($1.16 / 1,000 calls, 25,000 calls)');
+    expect(homeHtml).toContain('Crypto Starter: $1 USDC ($1.00 / 1,000 calls, no card/KYC)');
     expect(homeHtml).toContain('https://buy.polar.sh/polar_cl_example');
 
-    // 5. /crypto-checkout includes live demo + One-Time Card Checkout when POLAR_STARTER_CHECKOUT_URL is set
+    // 5. /crypto-checkout puts Card Checkout first (no duplicated live playground) + preserves Solana QR SVGs
     const starterEnv: Env = {
       ...env,
       POLAR_STARTER_CHECKOUT_URL: 'https://buy.polar.sh/polar_cl_starter5',
@@ -731,9 +734,12 @@ describe('Conversion Funnel: Zero-Signup Live Demo & Card Checkout', () => {
     );
     expect(checkoutRes.status).toBe(200);
     const checkoutHtml = await checkoutRes.text();
-    expect(checkoutHtml).toContain('Try It Live — Free (No Signup)');
-    expect(checkoutHtml).toContain('/v1/demo/inspect');
+    expect(checkoutHtml).not.toContain('checkout-demo-domain');
     expect(checkoutHtml).toContain('https://buy.polar.sh/polar_cl_starter5');
-    expect(checkoutHtml).toContain('One-Time Card Checkout — $5 (Polar.sh)');
+    expect(checkoutHtml).toContain('Unlock with Card — $5 (One-Time)');
+    expect(checkoutHtml.indexOf('id="polar-card-checkout"')).toBeLessThan(
+      checkoutHtml.indexOf('id="solana-pay-starter"')
+    );
+    expect((checkoutHtml.match(/<svg /g) ?? []).length).toBe(2);
   });
 });

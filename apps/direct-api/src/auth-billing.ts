@@ -220,8 +220,8 @@ export function resolveCardCheckout(env: Env): {
     const starterPrice = env.POLAR_STARTER_PRICE_USD?.trim() || '5';
     return {
       url: starterUrl,
-      label: `One-Time Card Checkout — $${starterPrice} (Polar.sh)`,
-      shortLabel: `$${starterPrice} Card (One-Time)`,
+      label: `Unlock with Card — $${starterPrice} (One-Time)`,
+      shortLabel: `Unlock with Card — $${starterPrice}`,
       isOneTimeStarter: true,
     };
   }
@@ -229,8 +229,8 @@ export function resolveCardCheckout(env: Env): {
   const polarUrl = env.POLAR_CHECKOUT_URL?.trim() || env.STRIPE_CHECKOUT_URL?.trim() || '#pricing';
   return {
     url: polarUrl,
-    label: `Pay with Card — $${monthlyPrice}/mo (Polar.sh)`,
-    shortLabel: `Card — $${monthlyPrice}/mo (25k Calls)`,
+    label: `Start Pro Plan — $${monthlyPrice}/mo (25,000 calls)`,
+    shortLabel: `Get API Key — $${monthlyPrice}/mo (25k calls)`,
     isOneTimeStarter: false,
   };
 }

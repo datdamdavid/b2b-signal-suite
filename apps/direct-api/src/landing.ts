@@ -1,5 +1,103 @@
 import { resolveCardCheckout, type Env } from './auth-billing.js';
 
+const SAMPLE_INSPECT_JSON = JSON.stringify(
+  {
+    domain: 'stripe.com',
+    latencyMs: 312,
+    enrichment: {
+      reachable: true,
+      httpStatus: 200,
+      title: 'Stripe | Financial Infrastructure to Grow Your Revenue',
+      adPixels: {
+        googleAds: true,
+        metaPixel: true,
+        linkedInInsight: true,
+        gtm: true,
+      },
+      techStack: {
+        cms: 'Custom',
+        analytics: ['Segment', 'GA4'],
+        verticalSmbTools: [],
+        chatWidgets: ['Intercom'],
+      },
+      socials: {
+        linkedin: 'https://www.linkedin.com/company/stripe',
+        twitter: 'https://x.com/stripe',
+      },
+      salesSignals: {
+        runningPaidAds: true,
+        leadScore: 94,
+      },
+    },
+    mx: {
+      deliverability: 'DELIVERABLE',
+      qualityScore: 0.96,
+      hasMxRecords: true,
+      mxRecords: [{ priority: 1, exchange: 'aspmx.l.google.com' }],
+      isDisposable: false,
+      isFreeProvider: false,
+    },
+    geo: {
+      aiReadinessScore: 92,
+      llmsTxtExists: true,
+      hasSitemapXml: true,
+      aiCrawlers: {
+        GPTBot: 'allowed',
+        ClaudeBot: 'allowed',
+        PerplexityBot: 'allowed',
+      },
+      jsonLdTypes: ['Organization', 'WebSite'],
+    },
+  },
+  null,
+  2
+);
+
+const SAMPLE_EMAIL_JSON = JSON.stringify(
+  {
+    email: 'alex@stripe.com',
+    deliverability: 'DELIVERABLE',
+    qualityScore: 0.96,
+    isValidFormat: { value: true },
+    isDisposableEmail: { value: false },
+    isFreeEmail: { value: false },
+    isRoleEmail: { value: false },
+    isMxFound: { value: true },
+    mxRecords: [
+      { priority: 1, exchange: 'aspmx.l.google.com' },
+      { priority: 5, exchange: 'alt1.aspmx.l.google.com' },
+    ],
+    didYouMean: null,
+  },
+  null,
+  2
+);
+
+const SAMPLE_DOMAIN_JSON = JSON.stringify(
+  {
+    domain: 'calendly.com',
+    reachable: true,
+    httpStatus: 200,
+    adPixels: {
+      googleAds: true,
+      metaPixel: true,
+      linkedInInsight: true,
+      gtm: true,
+    },
+    techStack: {
+      verticalSmbTools: ['Calendly'],
+      analytics: ['GA4', 'Segment'],
+    },
+    salesSignals: {
+      runningPaidAds: true,
+      missingRetargetingPixel: false,
+      leadScore: 91,
+    },
+  },
+  null,
+  2
+);
+
 export function renderLandingHtml(env: Env, origin: string): string {
   const brand = escapeHtml(env.PUBLIC_BRAND_NAME || 'SignalFoundry API');
   const price = escapeHtml(env.MONTHLY_PRICE_USD || '29');
@@ -24,8 +122,8 @@ export function renderLandingHtml(env: Env, origin: string): string {
       color-scheme: dark;
       --bg: #0b0f17;
       --surface: #121826;
-      --surface-elevated: #1a2234;
-      --border: #28344e;
+      --surface-elevated: #182133;
+      --border: #26324a;
       --text: #f1f5f9;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -40,22 +138,29 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
     *, *::before, *::after { box-sizing: border-box; }
 
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
       font-family: var(--font-sans);
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.55;
     }
 
     .container {
-      inline-size: min(1120px, 100% - 2.5rem);
+      inline-size: min(1140px, 100% - 2.5rem);
       margin-inline: auto;
     }
 
     header.site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(11, 15, 23, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-block-end: 1px solid var(--border);
-      padding-block: 1rem;
     }
 
     .nav-bar {
@@ -64,14 +169,34 @@ export function renderLandingHtml(env: Env, origin: string): string {
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
+      padding-block: 0.7rem;
     }
 
     .brand {
       font-weight: 700;
-      font-size: 1.125rem;
+      font-size: 1.08rem;
       color: var(--text);
       text-decoration: none;
       letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 9999px;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(52, 211, 153, 0.65);
+      display: inline-block;
+    }
+
+    .nav-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
     }
 
     nav ul {
@@ -80,72 +205,128 @@ export function renderLandingHtml(env: Env, origin: string): string {
       list-style: none;
       margin: 0;
       padding: 0;
-      gap: 1.25rem;
+      gap: 1.15rem;
     }
 
     nav a {
       color: var(--muted);
       text-decoration: none;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
+      font-weight: 500;
     }
 
     nav a:hover, nav a:focus-visible {
       color: var(--accent);
     }
 
+    .btn-nav {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.45rem 0.95rem;
+      border-radius: 8px;
+      background: var(--accent-strong);
+      color: #04101c;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+
+    .btn-nav:hover, .btn-nav:focus-visible {
+      background: var(--accent);
+    }
+
+    .trust-bar {
+      border-block-start: 1px solid rgba(38, 50, 74, 0.7);
+      background: rgba(18, 24, 38, 0.75);
+      padding-block: 0.38rem;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1.25rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .trust-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem 0.85rem;
+    }
+
+    .trust-live {
+      color: var(--success);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .trust-sep {
+      color: #475569;
+    }
+
     .hero {
-      padding-block: 2.5rem 1.75rem;
+      padding-block: 1.75rem 1.15rem;
       display: grid;
-      gap: 1.15rem;
-      max-inline-size: 860px;
+      gap: 0.85rem;
+      max-inline-size: 920px;
     }
 
     .badge {
       display: inline-block;
       inline-size: fit-content;
-      padding-block: 0.25rem;
-      padding-inline: 0.75rem;
+      padding-block: 0.22rem;
+      padding-inline: 0.7rem;
       background: rgba(56, 189, 248, 0.12);
       color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.25);
+      border: 1px solid rgba(56, 189, 248, 0.28);
       border-radius: 9999px;
-      font-size: 0.8rem;
+      font-size: 0.76rem;
       font-weight: 600;
       letter-spacing: 0.04em;
       text-transform: uppercase;
     }
 
     h1 {
-      font-size: clamp(2rem, 5vw, 3.25rem);
-      line-height: 1.15;
+      font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+      line-height: 1.12;
       letter-spacing: -0.03em;
       margin: 0;
     }
 
     p.lead {
-      font-size: 1.125rem;
+      font-size: 1.05rem;
       color: var(--muted);
       margin: 0;
-      max-inline-size: 65ch;
+      max-inline-size: 70ch;
     }
 
     .cta-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 1rem;
+      gap: 0.85rem;
       align-items: center;
-      margin-block-start: 0.5rem;
+      margin-block-start: 0.35rem;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding-block: 0.75rem;
-      padding-inline: 1.5rem;
-      border-radius: var(--radius);
-      font-weight: 600;
-      font-size: 0.95rem;
+      padding-block: 0.7rem;
+      padding-inline: 1.35rem;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.94rem;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
@@ -171,14 +352,17 @@ export function renderLandingHtml(env: Env, origin: string): string {
       border-color: var(--accent);
     }
 
-    .btn-solana {
-      background: linear-gradient(135deg, #14f195, #9945ff);
-      color: #050810;
-      font-weight: 700;
+    .subtle-link {
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 500;
+      text-decoration: none;
+      padding-inline-start: 0.25rem;
     }
 
-    .btn-solana:hover, .btn-solana:focus-visible {
-      opacity: 0.92;
+    .subtle-link:hover, .subtle-link:focus-visible {
+      color: var(--accent);
+      text-decoration: underline;
     }
 
     .demo-header-row {
@@ -190,7 +374,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
     }
 
     .demo-meta {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--muted);
       font-family: var(--font-mono);
     }
@@ -201,20 +385,20 @@ export function renderLandingHtml(env: Env, origin: string): string {
       align-items: center;
       justify-content: space-between;
       gap: 1rem;
-      padding: 1rem 1.25rem;
+      padding: 0.95rem 1.2rem;
       border-radius: var(--radius);
-      background: linear-gradient(135deg, rgba(20, 241, 149, 0.08), rgba(56, 189, 248, 0.1));
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.12), rgba(56, 189, 248, 0.05));
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
     .upgrade-banner-copy strong {
       display: block;
-      font-size: 0.98rem;
+      font-size: 0.96rem;
       color: var(--text);
     }
 
     .upgrade-banner-copy span {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
     }
 
@@ -226,31 +410,38 @@ export function renderLandingHtml(env: Env, origin: string): string {
     }
 
     section {
-      padding-block: 3rem;
+      padding-block: 2.5rem;
       border-block-start: 1px solid var(--border);
     }
 
     h2 {
-      font-size: 1.75rem;
+      font-size: 1.65rem;
       letter-spacing: -0.02em;
       margin-block-start: 0;
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.25rem;
+    }
+
+    .section-sub {
+      color: var(--muted);
+      margin-block: -0.85rem 1.35rem;
+      font-size: 0.96rem;
     }
 
     .sandbox-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.5rem;
+      padding: 1.15rem 1.25rem;
       display: grid;
-      gap: 1.25rem;
+      gap: 0.85rem;
     }
 
     .sandbox-tabs {
       display: flex;
-      gap: 0.5rem;
+      flex-wrap: wrap;
+      gap: 0.45rem;
       border-bottom: 1px solid var(--border);
-      padding-bottom: 0.75rem;
+      padding-bottom: 0.6rem;
     }
 
     .sandbox-tab-btn {
@@ -258,8 +449,8 @@ export function renderLandingHtml(env: Env, origin: string): string {
       border: none;
       color: var(--muted);
       font-weight: 600;
-      font-size: 0.9rem;
-      padding: 0.5rem 1rem;
+      font-size: 0.86rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 6px;
       cursor: pointer;
     }
@@ -272,19 +463,19 @@ export function renderLandingHtml(env: Env, origin: string): string {
     .sandbox-form {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      gap: 0.65rem;
     }
 
     .sandbox-form input[type="text"] {
       flex: 1 1 280px;
-      padding-block: 0.75rem;
-      padding-inline: 1rem;
-      border-radius: var(--radius);
+      padding-block: 0.65rem;
+      padding-inline: 0.95rem;
+      border-radius: 10px;
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
-      font-size: 0.95rem;
-      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-family: var(--font-mono);
     }
 
     .sandbox-form input[type="text"]:focus {
@@ -295,9 +486,9 @@ export function renderLandingHtml(env: Env, origin: string): string {
     .preset-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       align-items: center;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       color: var(--muted);
     }
 
@@ -305,9 +496,9 @@ export function renderLandingHtml(env: Env, origin: string): string {
       background: var(--surface-elevated);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 0.25rem 0.65rem;
-      border-radius: 4px;
-      font-size: 0.8rem;
+      padding: 0.22rem 0.6rem;
+      border-radius: 5px;
+      font-size: 0.78rem;
       cursor: pointer;
       font-family: var(--font-mono);
     }
@@ -320,28 +511,88 @@ export function renderLandingHtml(env: Env, origin: string): string {
     pre {
       background: #05080f;
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
       overflow-x: auto;
       font-family: var(--font-mono);
-      font-size: 0.85rem;
-      line-height: 1.5;
+      font-size: 0.8rem;
+      line-height: 1.48;
       color: #cbd5e1;
       margin: 0;
-      max-height: 380px;
+      max-height: 310px;
+    }
+
+    /* Extracted Fields Proof Table */
+    .fields-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .fields-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .fields-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+
+    .fields-card-header {
+      padding: 0.8rem 1.1rem;
+      background: var(--surface-elevated);
+      border-block-end: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .fields-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .fields-table tr {
+      border-block-end: 1px solid rgba(38, 50, 74, 0.7);
+    }
+
+    .fields-table tr:last-child {
+      border-block-end: none;
+    }
+
+    .fields-table td {
+      padding: 0.65rem 1.1rem;
+      vertical-align: top;
+    }
+
+    .fields-table td.field-key {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      white-space: nowrap;
+      width: 42%;
+    }
+
+    .fields-table td.field-desc {
+      color: var(--muted);
     }
 
     .card-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-      gap: 1.5rem;
+      gap: 1.35rem;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.5rem;
+      padding: 1.4rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -350,13 +601,13 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
     .card h3 {
       margin: 0;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       color: var(--text);
     }
 
     .card ul {
       margin: 0;
-      padding-inline-start: 1.25rem;
+      padding-inline-start: 1.2rem;
       color: var(--muted);
       font-size: 0.9rem;
     }
@@ -370,10 +621,10 @@ export function renderLandingHtml(env: Env, origin: string): string {
     }
 
     .price-tag {
-      font-size: 2.25rem;
+      font-size: 2.15rem;
       font-weight: 800;
       color: var(--text);
-      margin: 0;
+      margin: 0 0 0.35rem;
       line-height: 1;
     }
 
@@ -381,6 +632,13 @@ export function renderLandingHtml(env: Env, origin: string): string {
       font-size: 0.9rem;
       font-weight: 400;
       color: var(--muted);
+    }
+
+    .price-unit {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      color: var(--success);
+      margin: 0 0 0.85rem;
     }
 
     /* Tabs Component */
@@ -420,7 +678,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
 
     footer.site-footer {
       border-block-start: 1px solid var(--border);
-      padding-block: 2.5rem;
+      padding-block: 2.25rem;
       font-size: 0.875rem;
       color: var(--muted);
     }
@@ -458,39 +716,59 @@ export function renderLandingHtml(env: Env, origin: string): string {
 <body>
   <header class="site-header">
     <div class="container nav-bar">
-      <a class="brand" href="/">${brand}</a>
-      <nav aria-label="Main Navigation">
-        <ul>
-          <li><a href="#sandbox">Live Playground</a></li>
-          <li><a href="#endpoints">Endpoints</a></li>
-          <li><a href="#quickstart">Quickstart</a></li>
-          <li><a href="#pricing">Pricing</a></li>
-          <li><a href="/openapi.json">OpenAPI 3.1</a></li>
-          <li><a href="/llms.txt">llms.txt</a></li>
-        </ul>
-      </nav>
+      <a class="brand" href="/"><span class="brand-dot" aria-hidden="true"></span>${brand}</a>
+      <div class="nav-right">
+        <nav aria-label="Main Navigation">
+          <ul>
+            <li><a href="#sandbox">Live Playground</a></li>
+            <li><a href="#fields">Extracted Fields</a></li>
+            <li><a href="#endpoints">Endpoints</a></li>
+            <li><a href="#quickstart">Quickstart</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="/openapi.json">OpenAPI 3.1</a></li>
+          </ul>
+        </nav>
+        <a class="btn-nav" href="${cardUrl}">Get API Key</a>
+      </div>
+    </div>
+    <div class="trust-bar">
+      <div class="container trust-strip">
+        <div class="trust-items">
+          <span class="trust-live">● Operational</span>
+          <span class="trust-sep">·</span>
+          <span>Cloudflare Global Edge</span>
+          <span class="trust-sep">·</span>
+          <span>&lt;500ms avg</span>
+          <span class="trust-sep">·</span>
+          <span>Glama B-Rated MCP</span>
+          <span class="trust-sep">·</span>
+          <span>MIT Open Source</span>
+          <span class="trust-sep">·</span>
+          <span>$1.00–$1.16 / 1k calls</span>
+        </div>
+      </div>
     </div>
   </header>
 
   <main class="container">
     <div class="hero">
-      <span class="badge">Zero-Signup Live Demo · Built for Clay, n8n, Make &amp; AI Agents</span>
+      <span class="badge">B2B Data Validation &amp; Enrichment API · Built for Clay, n8n, Make &amp; AI Agents</span>
       <h1>Replace $500/mo Data Subscriptions With One Fast Edge API.</h1>
       <p class="lead">
-        Run a free live domain check below—get real-time SMB ad-pixel &amp; tech enrichment, Cloudflare DoH MX deliverability, and AI-Search (GEO) readiness in &lt;2 seconds.
+        Enrich any B2B domain with live ad pixels, booking stack, Cloudflare DoH MX deliverability, ATS hiring intent, and AI-Search (GEO) readiness in &lt;500ms.
       </p>
       <div class="cta-row">
-        <a class="btn btn-solana" href="/crypto-checkout">Unlock 1,000 Calls — $1 USDC</a>
-        <a class="btn btn-primary" href="${cardUrl}">${cardLabel}</a>
-        <a class="btn btn-secondary" href="${apifyUrl}">Pay-Per-Event on Apify</a>
+        <a class="btn btn-primary" href="${cardUrl}">${cardShortLabel}</a>
+        <a class="btn btn-secondary" href="#sandbox">Try Live Demo</a>
+        <a class="subtle-link" href="/crypto-checkout">Or pay $1 USDC with zero signup &rarr;</a>
       </div>
     </div>
 
-    <!-- Live Interactive Playground (Above the Fold) -->
-    <section id="sandbox" aria-labelledby="sandbox-heading" style="padding-block-start: 1.5rem; border-block-start: none;">
-      <div class="demo-header-row" style="margin-block-end: 1rem;">
-        <h2 id="sandbox-heading" style="margin: 0;">⚡ Try It Live — Free (No Signup)</h2>
-        <span class="demo-meta" id="demo-status-pill">3 free live checks / day · No API key required</span>
+    <!-- Live Interactive Playground (Above the Fold, Pre-Populated) -->
+    <section id="sandbox" aria-labelledby="sandbox-heading" style="padding-block-start: 0.75rem; padding-block-end: 2rem; border-block-start: none;">
+      <div class="demo-header-row" style="margin-block-end: 0.75rem;">
+        <h2 id="sandbox-heading" style="margin: 0; font-size: 1.3rem;">⚡ Try It Live — Free (No Signup)</h2>
+        <span class="demo-meta" id="demo-status-pill">Pre-loaded: stripe.com (312ms) · 3 free live checks / day · No API key required</span>
       </div>
       <div class="sandbox-box">
         <div class="sandbox-tabs">
@@ -527,17 +805,80 @@ export function renderLandingHtml(env: Env, origin: string): string {
           <button type="submit" class="btn btn-primary" id="demo-btn">Run Live Check</button>
         </form>
 
-        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">// Click "Run Live Check" to inspect any domain with real-time Enrichment + Cloudflare DoH MX + AI-Search (GEO) signals.</code></pre>
+        <pre role="region" aria-label="Live JSON API output" tabindex="0"><code id="demo-output">${escapeHtml(SAMPLE_INSPECT_JSON)}</code></pre>
 
         <div class="upgrade-banner" id="demo-upgrade-cta">
           <div class="upgrade-banner-copy">
-            <strong>Unlock 1,000 live API calls for $1 USDC or Card</strong>
-            <span>Instant API key provisioning · Zero KYC with Solana Pay · Or instant Card checkout via Polar.sh</span>
+            <strong>Ready for production volume? Instant API key delivery.</strong>
+            <span>Card Pro: $${price}/mo ($1.16 / 1,000 calls, 25,000 calls) · Crypto Starter: $1 USDC ($1.00 / 1,000 calls, no card/KYC)</span>
           </div>
           <div class="upgrade-banner-actions">
-            <a class="btn btn-solana" href="/crypto-checkout">Pay $1 USDC (Solana Pay)</a>
-            <a class="btn btn-primary" href="${cardUrl}">${cardShortLabel}</a>
+            <a class="btn btn-primary" href="${cardUrl}">${cardLabel}</a>
+            <a class="btn btn-secondary" href="/crypto-checkout">Crypto Starter — $1 USDC</a>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exact Fields Extracted Proof Table -->
+    <section id="fields" aria-labelledby="fields-heading">
+      <h2 id="fields-heading">Exact Fields Extracted (Every Call)</h2>
+      <p class="section-sub">Typed, deterministic JSON outputs ready for Clay HTTP columns, n8n workflows, CRM enrichment, and AI agent tool calls.</p>
+      <div class="fields-grid">
+        <div class="fields-card">
+          <div class="fields-card-header">Domain Enrichment, Contacts &amp; Email MX</div>
+          <table class="fields-table">
+            <tbody>
+              <tr>
+                <td class="field-key">mx.deliverability<br>mx.mxRecords[]</td>
+                <td class="field-desc">Live Cloudflare DoH MX hostnames, priorities &amp; 0.00–1.00 deliverability score</td>
+              </tr>
+              <tr>
+                <td class="field-key">mx.isDisposable<br>mx.didYouMean</td>
+                <td class="field-desc">5,000+ disposable domain blocklist, role-account flag &amp; typo autocorrect</td>
+              </tr>
+              <tr>
+                <td class="field-key">enrichment.adPixels</td>
+                <td class="field-desc">Google Ads (<code>AW-</code>), Meta Pixel, LinkedIn Insight, TikTok &amp; GTM container IDs</td>
+              </tr>
+              <tr>
+                <td class="field-key">enrichment.techStack</td>
+                <td class="field-desc">Booking &amp; vertical SMB stack (Calendly, ServiceTitan, Jobber, Mindbody, Toast, Podium)</td>
+              </tr>
+              <tr>
+                <td class="field-key">enrichment.emails[]<br>phones[] / socials</td>
+                <td class="field-desc">De-obfuscated emails, normalized phones, LinkedIn/X/IG links &amp; sales pitch angles</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="fields-card">
+          <div class="fields-card-header">Hiring Intent, SaaS Pricing &amp; AI-Search (GEO)</div>
+          <table class="fields-table">
+            <tbody>
+              <tr>
+                <td class="field-key">hiring.openRoles[]<br>detectedTechStack[]</td>
+                <td class="field-desc">Greenhouse, Lever, Ashby &amp; Workable roles + 35+ stack signals (Snowflake, dbt, SOC 2)</td>
+              </tr>
+              <tr>
+                <td class="field-key">hiring.salaryMin<br>hiring.salaryMax</td>
+                <td class="field-desc">Normalized compensation bands, workplace type (remote/hybrid) &amp; 14-day velocity</td>
+              </tr>
+              <tr>
+                <td class="field-key">pricing.plans[]<br>diff.events[]</td>
+                <td class="field-desc">Monthly/annual SaaS tiers, per-seat billing &amp; KV baseline price-change diffs</td>
+              </tr>
+              <tr>
+                <td class="field-key">geo.aiReadinessScore<br>geo.llmsTxtExists</td>
+                <td class="field-desc"><code>/llms.txt</code> validation, GPTBot/ClaudeBot/PerplexityBot rules &amp; auto-generated draft</td>
+              </tr>
+              <tr>
+                <td class="field-key">compliance.certs[]<br>trustCenterUrl</td>
+                <td class="field-desc">SOC 2 Type II, ISO 27001, HIPAA, Vanta/Drata Trust Centers &amp; RFC 9116 <code>security.txt</code></td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -553,7 +894,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
             <ul>
               <li>DNS-over-HTTPS live MX record resolution with hostnames &amp; priorities</li>
               <li>5,000+ disposable domain blacklist &amp; free provider detector</li>
-              <li>Domain typo auto-correction (e.g. <code>gmai.com -> gmail.com</code>)</li>
+              <li>Domain typo auto-correction (e.g. <code>gmai.com -&gt; gmail.com</code>)</li>
               <li>Local-part entropy scoring to catch random bot addresses</li>
             </ul>
           </div>
@@ -641,7 +982,7 @@ export function renderLandingHtml(env: Env, origin: string): string {
         <div role="tabpanel" id="panel-curl" aria-labelledby="tab-curl" tabindex="0">
           <div class="tabpanel-inner">
             <pre role="region" aria-label="cURL snippet" tabindex="0"><code>curl -X POST "${escapeHtml(origin)}/v1/validate/email" \\
-  -H "Authorization: Bearer YOUR_POLAR_LICENSE_KEY" \\
+  -H "Authorization: Bearer YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"email": "alex@stripe.com"}'</code></pre>
           </div>
@@ -668,7 +1009,7 @@ console.log(validation.deliverability, validation.qualityScore);</code></pre>
 
 res = requests.post(
     "${escapeHtml(origin)}/v1/validate/email",
-    headers={"Authorization": "Bearer YOUR_POLAR_LICENSE_KEY"},
+    headers={"Authorization": "Bearer YOUR_API_KEY"},
     json={"email": "alex@stripe.com"}
 )
 data = res.json()
@@ -681,7 +1022,7 @@ print(f"Status: {data['deliverability']} | Score: {data['qualityScore']}")</code
             <pre role="region" aria-label="Clay HTTP column setup" tabindex="0"><code>Method: POST
 URL: ${escapeHtml(origin)}/v1/validate/email
 Headers:
-  Authorization: Bearer YOUR_POLAR_LICENSE_KEY
+  Authorization: Bearer YOUR_API_KEY
   Content-Type: application/json
 Body:
   { "email": "{{Email_Column}}" }</code></pre>
@@ -692,48 +1033,57 @@ Body:
 
     <!-- Pricing Tiers -->
     <section id="pricing" aria-labelledby="pricing-heading">
-      <h2 id="pricing-heading">Simple, Predictable Pricing</h2>
+      <h2 id="pricing-heading">Simple, Transparent Pricing</h2>
+      <p class="section-sub">Start with a B2B card subscription, grab a $1 zero-KYC crypto starter pack, or pay per event on Apify.</p>
       <div class="card-grid">
-        <article class="card">
-          <h3>Pay-Per-Event (Apify Store)</h3>
-          <div>
-            <p class="price-tag">$0.004 <span>/ enriched item</span></p>
-            <ul>
-              <li>Zero monthly commitment</li>
-              <li>Native Apify Store &amp; MCP Server integration</li>
-              <li>Only pay for reachable, successful results</li>
-            </ul>
-          </div>
-          <footer><a class="btn btn-secondary" href="${apifyUrl}">Run on Apify Store</a></footer>
-        </article>
-
         <article class="card" style="border-color: var(--accent);">
-          <span class="badge" style="margin-bottom: 0.5rem;">Recommended</span>
-          <h3>Pro Direct API</h3>
           <div>
+            <span class="badge" style="margin-bottom: 0.65rem;">Recommended · Card Pro</span>
+            <h3>Pro Direct API</h3>
             <p class="price-tag">$${price} <span>/ month</span></p>
+            <p class="price-unit">$1.16 / 1,000 calls · 25,000 calls/mo</p>
             <ul>
-              <li><strong>25,000 credits/month</strong> (~$0.0011/call — save 75%)</li>
-              <li>Unlocks all 6 endpoints (Email, SMB, ATS Hiring, Pricing, AI-SEO, Security)</li>
+              <li>Unlocks all 6 endpoints (Email MX, SMB Pixels, ATS Hiring, Pricing, GEO, Compliance)</li>
               <li>Concurrent batch processing up to 20 items/request</li>
-              <li>Instant Polar.sh license key + global VAT/tax receipts</li>
+              <li>Instant API key delivery + global VAT/tax invoices</li>
+              <li>Cancel anytime · Zero setup fees</li>
             </ul>
           </div>
-          <footer><a class="btn btn-primary" href="${checkoutUrl}">Subscribe &amp; Get Instant Key</a></footer>
+          <footer><a class="btn btn-primary" style="width: 100%;" href="${checkoutUrl}">${cardLabel}</a></footer>
         </article>
 
         <article class="card">
-          <h3>Scale &amp; Overage Metering</h3>
           <div>
-            <p class="price-tag">$79 - $199 <span>/ month</span></p>
+            <span class="badge" style="margin-bottom: 0.65rem; color: var(--success); border-color: rgba(52, 211, 153, 0.3); background: rgba(52, 211, 153, 0.1);">Zero Card / KYC</span>
+            <h3>Crypto Starter (Solana USDC)</h3>
+            <p class="price-tag">$1 <span>USDC</span></p>
+            <p class="price-unit">$1.00 / 1,000 calls · 1,000 prepaid calls</p>
             <ul>
-              <li><strong>Ultra ($79/mo):</strong> 20,000 calls + $0.008 overage</li>
-              <li><strong>Mega ($199/mo):</strong> 75,000 calls + $0.005 overage</li>
-              <li>Pay-as-you-go soft caps with automated overage metering</li>
-              <li>RapidAPI Enterprise SLA &amp; global billing</li>
+              <li>Instant on-chain verification &amp; API key minting</li>
+              <li>No credit card, no signup, no recurring commitment</li>
+              <li>Native HTTP 402 (<code>x402</code>) agent micropayments supported</li>
+              <li>$29 USDC Pro Pack (25,000 calls) also available</li>
             </ul>
           </div>
-          <footer><a class="btn btn-secondary" href="https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence" target="_blank">View RapidAPI Hub Tiers &rarr;</a></footer>
+          <footer><a class="btn btn-secondary" style="width: 100%;" href="/crypto-checkout">Pay $1 USDC (Solana Pay)</a></footer>
+        </article>
+
+        <article class="card">
+          <div>
+            <span class="badge" style="margin-bottom: 0.65rem;">Pay-Per-Event &amp; Enterprise</span>
+            <h3>Apify Store &amp; RapidAPI</h3>
+            <p class="price-tag">$0.004 <span>/ event</span></p>
+            <p class="price-unit">Or $79–$199/mo RapidAPI SLA tiers</p>
+            <ul>
+              <li>Zero monthly commitment on Apify Store</li>
+              <li>Native Apify MCP Server &amp; Actor integrations</li>
+              <li>Ultra ($79/mo) &amp; Mega ($199/mo) overage tiers on RapidAPI</li>
+            </ul>
+          </div>
+          <footer style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+            <a class="btn btn-secondary" style="flex: 1;" href="${apifyUrl}">Apify Store</a>
+            <a class="btn btn-secondary" style="flex: 1;" href="https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence" target="_blank">RapidAPI &rarr;</a>
+          </footer>
         </article>
       </div>
     </section>
@@ -745,7 +1095,7 @@ Body:
         <article class="card">
           <h3>Authentication &amp; Key Lifecycle</h3>
           <div>
-            <p>Every subscribed customer receives a high-entropy license key via Polar.sh immediately upon checkout.</p>
+            <p>Every subscribed customer receives a high-entropy API key immediately upon checkout.</p>
             <ul>
               <li><strong>Headers:</strong> Pass in <code>Authorization: Bearer &lt;KEY&gt;</code> or <code>X-API-Key: &lt;KEY&gt;</code>.</li>
               <li><strong>Quota Telemetry:</strong> Responses return <code>X-RateLimit-Remaining</code> detailing remaining monthly credits.</li>
@@ -761,7 +1111,7 @@ Body:
             <ul>
               <li><code>400 Bad Request</code> — Malformed email or domain syntax; do not retry without correcting input.</li>
               <li><code>401 Unauthorized</code> — Missing, invalid, or expired subscription license key.</li>
-              <li><code>429 Rate Limited</code> — Demo sandbox hourly cap reached (5/hr) or monthly credits exhausted.</li>
+              <li><code>429 Rate Limited</code> — Demo sandbox daily cap reached (3/day) or monthly credits exhausted.</li>
               <li><code>504 Gateway Timeout</code> — Target domain DNS or web server unresponsive within 8s; returns safe unverified status.</li>
             </ul>
           </div>
@@ -786,26 +1136,32 @@ Body:
       <h2 id="faq-heading">Frequently Asked Questions</h2>
       <details name="faq">
         <summary>How fast do I get my API key after subscribing?</summary>
-        <p>Instantly. Polar.sh issues your license key immediately on checkout—pass that exact key in <code>X-API-Key</code> or <code>Authorization: Bearer</code>.</p>
+        <p>Instantly. Card checkout issues your license key immediately upon payment confirmation—pass that exact key in <code>X-API-Key</code> or <code>Authorization: Bearer</code>.</p>
       </details>
       <details name="faq">
         <summary>How does the email validation engine work?</summary>
-        <p>It executes Cloudflare DNS-over-HTTPS live MX record resolution, screens against 5,000+ disposable domains, detects typo patterns (e.g. gmai.com -> gmail.com), and calculates a multi-factor deliverability confidence score in &lt;150ms.</p>
+        <p>It executes Cloudflare DNS-over-HTTPS live MX record resolution, screens against 5,000+ disposable domains, detects typo patterns (e.g. gmai.com -&gt; gmail.com), and calculates a multi-factor deliverability confidence score in &lt;150ms.</p>
       </details>
       <details name="faq">
         <summary>Can AI agents (Claude, Cursor, Custom GPTs) call this directly?</summary>
-        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, or connect via our native MCP Server.</p>
+        <p>Yes—import <code>/openapi.json</code> into Custom GPT Actions or Dify, connect via our Glama B-rated MCP Server, or use HTTP 402 (<code>/.well-known/x402.json</code>) micropayments.</p>
       </details>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="container">
-      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
+      <p>${brand} — Edge-deployed B2B signal infrastructure. <a href="/openapi.json" style="color: var(--accent);">OpenAPI Spec</a> · <a href="/llms.txt" style="color: var(--accent);">llms.txt</a> · <a href="/crypto-checkout" style="color: var(--accent);">Checkout</a> · <a href="/sitemap.xml" style="color: var(--accent);">Sitemap</a></p>
     </div>
   </footer>
 
   <script>
+    const SAMPLE_RESPONSES = {
+      inspect: ${JSON.stringify(SAMPLE_INSPECT_JSON)},
+      email: ${JSON.stringify(SAMPLE_EMAIL_JSON)},
+      domain: ${JSON.stringify(SAMPLE_DOMAIN_JSON)},
+    };
+
     // Tab switching for code snippets
     const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
     const panels = Array.from(document.querySelectorAll('[role="tabpanel"]'));
@@ -852,15 +1208,15 @@ Body:
       if (mode === 'inspect') {
         input.value = 'stripe.com';
         input.placeholder = 'Enter any domain (e.g. stripe.com, linear.app)';
-        output.textContent = '// Click "Run Live Check" to inspect any domain with real-time Enrichment + Cloudflare DoH MX + AI-Search (GEO) signals.';
+        output.textContent = SAMPLE_RESPONSES.inspect;
       } else if (mode === 'email') {
         input.value = 'alex@stripe.com';
         input.placeholder = 'Enter email address (e.g. name@company.com)';
-        output.textContent = '// Click "Run Live Check" to execute real-time DoH MX lookup & deliverability scoring.';
+        output.textContent = SAMPLE_RESPONSES.email;
       } else {
         input.value = 'calendly.com';
         input.placeholder = 'e.g. getjobber.com or localroofer.com';
-        output.textContent = '// Click "Run Live Check" to inspect ad pixels, booking stack & contacts.';
+        output.textContent = SAMPLE_RESPONSES.domain;
       }
     }
 

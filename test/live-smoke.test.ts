@@ -45,7 +45,10 @@ describe.skipIf(!runLive)('Live Network Smoke Tests (All 4 Revenue Engines)', ()
   it(
     'audits live AI search & llms.txt readiness (Product #4)',
     async () => {
-      const audit = await auditAiSearchReadiness('https://cloudflare.com', { generateDraft: true });
+      const audit = await auditAiSearchReadiness(
+        'https://signal-suite-api.signalfoundry-labs.workers.dev',
+        { generateDraft: true }
+      );
       expect(audit.reachable).toBe(true);
       expect(audit.aiReadinessScore).toBeGreaterThan(0);
       expect(audit.suggestedLlmsTxt.length).toBeGreaterThan(20);

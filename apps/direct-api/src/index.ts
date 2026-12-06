@@ -34,6 +34,10 @@ import {
   handleKitVerify,
   renderKitsStoreHtml,
 } from './kits-store.js';
+import {
+  handleVerifyAuditFixPack,
+  renderAuditStorePage,
+} from './audit-store.js';
 import { renderLandingHtml } from './landing.js';
 import { buildLlmsTxt, buildOpenApiSpec } from './openapi.js';
 import {
@@ -233,6 +237,18 @@ export default {
         status: 200,
         headers: { 'Content-Type': 'text/html; charset=utf-8' },
       });
+    }
+
+    if (req.method === 'GET' && url.pathname === '/audit') {
+      const html = await renderAuditStorePage(url.origin, env, url.searchParams.get('domain'));
+      return new Response(html, {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+      });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/v1/audit/fix-pack/verify') {
+      return handleVerifyAuditFixPack(req, env);
     }
 
     if (req.method === 'POST' && url.pathname === '/v1/kits/verify') {

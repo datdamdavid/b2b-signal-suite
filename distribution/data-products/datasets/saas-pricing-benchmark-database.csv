@@ -1,14 +1,14 @@
 companyUrl,planName,monthlyPriceUsd,annualPriceUsd,currency,billingModel,isFreeTier,hasFreeTrial,featureCount,sampleFeatures,fingerprint,extractedAt
-https://linear.app/pricing,Free,0,,USD,free,,false,6,Unlimited members; 2 teams; 250 issues; Agent platform,07f6e770,2026-11-30T18:23:59.526Z
-https://linear.app/pricing,Basic,10,,USD,per_seat,,false,5,All Free features +; 5 teams; Unlimited issues; Unlimited file uploads,07f6e770,2026-11-30T18:23:59.526Z
-https://linear.app/pricing,Business,16,,USD,per_seat,,false,8,All Basic features +; Unlimited teams; Private teams and guests; Triage Intelligence,07f6e770,2026-11-30T18:23:59.526Z
-https://linear.app/pricing,Enterprise,,,USD,custom_enterprise,,false,9,All Business features +; Invoice/PO billing; SAML and SCIM; Granular admin controls,07f6e770,2026-11-30T18:23:59.526Z
-https://linear.app/pricing,Company,,,USD,flat,,false,12,Intake; Plan; Build; Pricing,07f6e770,2026-11-30T18:23:59.526Z
-https://resend.com/pricing,Free,0,,USD,free,,false,7,100 emails a day; 3 domains; 3 inboxes; Ticket support,b6a52650,2026-11-30T18:24:00.567Z
-https://resend.com/pricing,Pro,20,,USD,flat,,false,7,All Free features; 10 domains; No daily email limit; 5 webhook endpoints,b6a52650,2026-11-30T18:24:00.567Z
-https://resend.com/pricing,Scale,90,,USD,flat,,false,7,"All Pro features; 1,000 domains; Dedicated Slack channel; 10 webhook endpoints",b6a52650,2026-11-30T18:24:00.567Z
-https://resend.com/pricing,Custom,,,USD,custom_enterprise,,false,8,All Scale features; 99.99% uptime SLA; Personalized migration support; Guaranteed response times,b6a52650,2026-11-30T18:24:00.567Z
-https://supabase.com/pricing,Free,0,,USD,free,,false,7,"Unlimited API requests; 50,000 monthly active users; 500 MB database sizeShared CPU • 500 MB RAM; 5 GB egress",60e2d6da,2026-11-30T18:24:00.702Z
-https://supabase.com/pricing,Pro,25,,USD,flat,,false,9,"100,000 monthly active usersthen $0.00325 per MAU; 8 GB disk size per projectthen $0.125 per GB; 250 GB egressthen $0.09 per GB; 250 GB cached egressthen $0.03 per GB",60e2d6da,2026-11-30T18:24:00.702Z
-https://supabase.com/pricing,Team,599,,USD,flat,,false,8,SOC2 & ISO 27001; Project-scoped and read-only access; HIPAA available as paid add-on; SSO for Supabase Dashboard,60e2d6da,2026-11-30T18:24:00.702Z
-https://supabase.com/pricing,Enterprise,,,USD,custom_enterprise,,false,6,Technical Account Management; Uptime SLAs; 24×7×365 premium enterprise support; Private Slack channel,60e2d6da,2026-11-30T18:24:00.702Z
+https://linear.app/pricing,Free,0,,USD,free,,false,6,Unlimited members; 2 teams; 250 issues; Agent platform,e75cfdff,2026-12-07T18:29:04.946Z
+https://linear.app/pricing,Basic,10,,USD,per_seat,,false,5,All Free features +; 5 teams; Unlimited issues; Unlimited file uploads,e75cfdff,2026-12-07T18:29:04.946Z
+https://linear.app/pricing,Business,16,,USD,per_seat,,false,8,All Basic features +; Unlimited teams; Private teams and guests; Triage Intelligence,e75cfdff,2026-12-07T18:29:04.946Z
+https://linear.app/pricing,Enterprise,,,USD,custom_enterprise,,false,9,All Business features +; Invoice/PO billing; SAML and SCIM; Granular admin controls,e75cfdff,2026-12-07T18:29:04.946Z
+https://linear.app/pricing,Company,,,USD,flat,,false,12,Intake; Plan; Build; Pricing,e75cfdff,2026-12-07T18:29:04.946Z
+https://resend.com/pricing,Free,0,,USD,free,,false,7,100 emails a day; 3 domains; 3 inboxes; Ticket support,b6a52650,2026-12-07T18:29:05.423Z
+https://resend.com/pricing,Pro,20,,USD,flat,,false,7,All Free features; 10 domains; No daily email limit; 5 webhook endpoints,b6a52650,2026-12-07T18:29:05.423Z
+https://resend.com/pricing,Scale,90,,USD,flat,,false,7,"All Pro features; 1,000 domains; Dedicated Slack channel; 10 webhook endpoints",b6a52650,2026-12-07T18:29:05.423Z
+https://resend.com/pricing,Custom,,,USD,custom_enterprise,,false,8,All Scale features; 99.99% uptime SLA; Personalized migration support; Guaranteed response times,b6a52650,2026-12-07T18:29:05.423Z
+https://supabase.com/pricing,Free,0,,USD,free,,false,7,"Unlimited API requests; 50,000 monthly active users; 500 MB database sizeShared CPU • 500 MB RAM; 5 GB egress",60e2d6da,2026-12-07T18:29:05.568Z
+https://supabase.com/pricing,Pro,25,,USD,flat,,false,9,"100,000 monthly active usersthen $0.00325 per MAU; 8 GB disk size per projectthen $0.125 per GB; 250 GB egressthen $0.09 per GB; 250 GB cached egressthen $0.03 per GB",60e2d6da,2026-12-07T18:29:05.568Z
+https://supabase.com/pricing,Team,599,,USD,flat,,false,8,SOC2 & ISO 27001; Project-scoped and read-only access; HIPAA available as paid add-on; SSO for Supabase Dashboard,60e2d6da,2026-12-07T18:29:05.568Z
+https://supabase.com/pricing,Enterprise,,,USD,custom_enterprise,,false,6,Technical Account Management; Uptime SLAs; 24×7×365 premium enterprise support; Private Slack channel,60e2d6da,2026-12-07T18:29:05.568Z

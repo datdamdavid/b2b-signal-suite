@@ -1,57 +1,57 @@
 [
   {
     "companySlug": "linear",
-    "rolesPostedLast14Days": 0,
+    "rolesPostedLast14Days": 1,
     "detectedTechStack": "",
     "topDepartments": "",
     "activeSecurityHiring": false,
     "activeAiDataHiring": false,
     "hiringSurgeDetected": false,
     "sampleOpenRoles": "",
-    "extractedAt": "2026-11-30T18:23:49.021Z"
+    "extractedAt": "2026-12-07T18:28:52.462Z"
   },
   {
     "companySlug": "figma",
-    "rolesPostedLast14Days": 28,
+    "rolesPostedLast14Days": 23,
     "detectedTechStack": "",
     "topDepartments": "",
     "activeSecurityHiring": false,
     "activeAiDataHiring": false,
     "hiringSurgeDetected": false,
     "sampleOpenRoles": "",
-    "extractedAt": "2026-11-30T18:23:49.438Z"
+    "extractedAt": "2026-12-07T18:28:52.834Z"
   },
   {
     "companySlug": "spotify",
-    "rolesPostedLast14Days": 20,
+    "rolesPostedLast14Days": 29,
     "detectedTechStack": "",
     "topDepartments": "",
     "activeSecurityHiring": false,
     "activeAiDataHiring": false,
     "hiringSurgeDetected": false,
     "sampleOpenRoles": "",
-    "extractedAt": "2026-11-30T18:23:49.605Z"
+    "extractedAt": "2026-12-07T18:28:53.475Z"
   },
   {
     "companySlug": "ramp",
-    "rolesPostedLast14Days": 19,
+    "rolesPostedLast14Days": 21,
     "detectedTechStack": "",
     "topDepartments": "",
     "activeSecurityHiring": false,
     "activeAiDataHiring": false,
     "hiringSurgeDetected": false,
     "sampleOpenRoles": "",
-    "extractedAt": "2026-11-30T18:23:49.746Z"
+    "extractedAt": "2026-12-07T18:28:53.603Z"
   },
   {
     "companySlug": "datadog",
-    "rolesPostedLast14Days": 91,
+    "rolesPostedLast14Days": 112,
     "detectedTechStack": "",
     "topDepartments": "",
     "activeSecurityHiring": false,
     "activeAiDataHiring": false,
     "hiringSurgeDetected": false,
     "sampleOpenRoles": "",
-    "extractedAt": "2026-11-30T18:23:50.720Z"
+    "extractedAt": "2026-12-07T18:28:54.529Z"
   }
 ]

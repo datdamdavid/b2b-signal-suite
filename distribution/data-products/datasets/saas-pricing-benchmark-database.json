@@ -8,8 +8,8 @@
     "hasFreeTrial": false,
     "featureCount": 6,
     "sampleFeatures": "Unlimited members; 2 teams; 250 issues; Agent platform",
-    "fingerprint": "07f6e770",
-    "extractedAt": "2026-11-30T18:23:59.526Z"
+    "fingerprint": "e75cfdff",
+    "extractedAt": "2026-12-07T18:29:04.946Z"
   },
   {
     "companyUrl": "https://linear.app/pricing",
@@ -20,8 +20,8 @@
     "hasFreeTrial": false,
     "featureCount": 5,
     "sampleFeatures": "All Free features +; 5 teams; Unlimited issues; Unlimited file uploads",
-    "fingerprint": "07f6e770",
-    "extractedAt": "2026-11-30T18:23:59.526Z"
+    "fingerprint": "e75cfdff",
+    "extractedAt": "2026-12-07T18:29:04.946Z"
   },
   {
     "companyUrl": "https://linear.app/pricing",
@@ -32,8 +32,8 @@
     "hasFreeTrial": false,
     "featureCount": 8,
     "sampleFeatures": "All Basic features +; Unlimited teams; Private teams and guests; Triage Intelligence",
-    "fingerprint": "07f6e770",
-    "extractedAt": "2026-11-30T18:23:59.526Z"
+    "fingerprint": "e75cfdff",
+    "extractedAt": "2026-12-07T18:29:04.946Z"
   },
   {
     "companyUrl": "https://linear.app/pricing",
@@ -44,8 +44,8 @@
     "hasFreeTrial": false,
     "featureCount": 9,
     "sampleFeatures": "All Business features +; Invoice/PO billing; SAML and SCIM; Granular admin controls",
-    "fingerprint": "07f6e770",
-    "extractedAt": "2026-11-30T18:23:59.526Z"
+    "fingerprint": "e75cfdff",
+    "extractedAt": "2026-12-07T18:29:04.946Z"
   },
   {
     "companyUrl": "https://linear.app/pricing",
@@ -56,8 +56,8 @@
     "hasFreeTrial": false,
     "featureCount": 12,
     "sampleFeatures": "Intake; Plan; Build; Pricing",
-    "fingerprint": "07f6e770",
-    "extractedAt": "2026-11-30T18:23:59.526Z"
+    "fingerprint": "e75cfdff",
+    "extractedAt": "2026-12-07T18:29:04.946Z"
   },
   {
     "companyUrl": "https://resend.com/pricing",
@@ -69,7 +69,7 @@
     "featureCount": 7,
     "sampleFeatures": "100 emails a day; 3 domains; 3 inboxes; Ticket support",
     "fingerprint": "b6a52650",
-    "extractedAt": "2026-11-30T18:24:00.567Z"
+    "extractedAt": "2026-12-07T18:29:05.423Z"
   },
   {
     "companyUrl": "https://resend.com/pricing",
@@ -81,7 +81,7 @@
     "featureCount": 7,
     "sampleFeatures": "All Free features; 10 domains; No daily email limit; 5 webhook endpoints",
     "fingerprint": "b6a52650",
-    "extractedAt": "2026-11-30T18:24:00.567Z"
+    "extractedAt": "2026-12-07T18:29:05.423Z"
   },
   {
     "companyUrl": "https://resend.com/pricing",
@@ -93,7 +93,7 @@
     "featureCount": 7,
     "sampleFeatures": "All Pro features; 1,000 domains; Dedicated Slack channel; 10 webhook endpoints",
     "fingerprint": "b6a52650",
-    "extractedAt": "2026-11-30T18:24:00.567Z"
+    "extractedAt": "2026-12-07T18:29:05.423Z"
   },
   {
     "companyUrl": "https://resend.com/pricing",
@@ -105,7 +105,7 @@
     "featureCount": 8,
     "sampleFeatures": "All Scale features; 99.99% uptime SLA; Personalized migration support; Guaranteed response times",
     "fingerprint": "b6a52650",
-    "extractedAt": "2026-11-30T18:24:00.567Z"
+    "extractedAt": "2026-12-07T18:29:05.423Z"
   },
   {
     "companyUrl": "https://supabase.com/pricing",
@@ -117,7 +117,7 @@
     "featureCount": 7,
     "sampleFeatures": "Unlimited API requests; 50,000 monthly active users; 500 MB database sizeShared CPU • 500 MB RAM; 5 GB egress",
     "fingerprint": "60e2d6da",
-    "extractedAt": "2026-11-30T18:24:00.702Z"
+    "extractedAt": "2026-12-07T18:29:05.568Z"
   },
   {
     "companyUrl": "https://supabase.com/pricing",
@@ -129,7 +129,7 @@
     "featureCount": 9,
     "sampleFeatures": "100,000 monthly active usersthen $0.00325 per MAU; 8 GB disk size per projectthen $0.125 per GB; 250 GB egressthen $0.09 per GB; 250 GB cached egressthen $0.03 per GB",
     "fingerprint": "60e2d6da",
-    "extractedAt": "2026-11-30T18:24:00.702Z"
+    "extractedAt": "2026-12-07T18:29:05.568Z"
   },
   {
     "companyUrl": "https://supabase.com/pricing",
@@ -141,7 +141,7 @@
     "featureCount": 8,
     "sampleFeatures": "SOC2 & ISO 27001; Project-scoped and read-only access; HIPAA available as paid add-on; SSO for Supabase Dashboard",
     "fingerprint": "60e2d6da",
-    "extractedAt": "2026-11-30T18:24:00.702Z"
+    "extractedAt": "2026-12-07T18:29:05.568Z"
   },
   {
     "companyUrl": "https://supabase.com/pricing",
@@ -153,6 +153,6 @@
     "featureCount": 6,
     "sampleFeatures": "Technical Account Management; Uptime SLAs; 24×7×365 premium enterprise support; Private Slack channel",
     "fingerprint": "60e2d6da",
-    "extractedAt": "2026-11-30T18:24:00.702Z"
+    "extractedAt": "2026-12-07T18:29:05.568Z"
   }
 ]

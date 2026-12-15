@@ -5,7 +5,7 @@
     "detectedAdPixels": "",
     "verticalBookingTools": "",
     "crmAndLiveChat": "",
-    "outboundLeadScore": 63,
+    "outboundLeadScore": 43,
     "primaryPitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "verifiedEmails": "",
     "phoneNumbers": "",
@@ -13,7 +13,7 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:28:55.357Z"
+    "extractedAt": "2026-12-15T00:33:46.217Z"
   },
   {
     "domain": "toasttab.com",
@@ -29,7 +29,7 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:28:55.717Z"
+    "extractedAt": "2026-12-15T00:33:46.595Z"
   },
   {
     "domain": "servicetitan.com",
@@ -45,7 +45,7 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:29:02.301Z"
+    "extractedAt": "2026-12-15T00:33:47.651Z"
   },
   {
     "domain": "housecallpro.com",
@@ -61,7 +61,7 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:29:03.027Z"
+    "extractedAt": "2026-12-15T00:33:48.259Z"
   },
   {
     "domain": "gohighlevel.com",
@@ -77,7 +77,7 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:29:04.002Z"
+    "extractedAt": "2026-12-15T00:33:49.369Z"
   },
   {
     "domain": "mindbodyonline.com",
@@ -93,6 +93,6 @@
     "hasGoogleTagManager": false,
     "hasMetaPixel": false,
     "hasGoogleAds": false,
-    "extractedAt": "2026-12-07T18:29:04.769Z"
+    "extractedAt": "2026-12-15T00:33:49.883Z"
   }
 ]

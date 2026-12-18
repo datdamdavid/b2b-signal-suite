@@ -1,6 +1,31 @@
 [
   {
     "source": "WeWorkRemotely RSS",
+    "companyName": "garden3d",
+    "domain": "garden3d.net",
+    "roleTitle": "Head of Marketing & Communications",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/garden3d-head-of-marketing-communications-1?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs",
+    "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
+      "Ad-Pixel & Booking Intent Signals"
+    ],
+    "enrichedDomain": "garden3d.net",
+    "companyWebsite": "https://www.garden3d.net/",
+    "verifiedEmails": [
+      "7-hugh@garden3d.net",
+      "hugh@garden3d.net"
+    ],
+    "phones": [],
+    "adPixels": [],
+    "bookingTools": [],
+    "crmTools": [],
+    "leadScore": 70,
+    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for garden3d (Head of Marketing & Communications)\n\nHi garden3d Team,\n\nI saw you're currently hiring for \"Head of Marketing & Communications\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to garden3d's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich garden3d.net\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-18T13:43:40.688Z"
+  },
+  {
+    "source": "WeWorkRemotely RSS",
     "companyName": "Ellipsis®",
     "domain": "getellipsis.com",
     "roleTitle": "Strategy Lead (market-leading GEO / SEO agency)",
@@ -19,7 +44,7 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Ellipsis® (Strategy Lead (market-leading GEO / SEO agency))\n\nHi Ellipsis® Team,\n\nI saw you're currently hiring for \"Strategy Lead (market-leading GEO / SEO agency)\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Ellipsis®'s ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich getellipsis.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:21.992Z"
+    "foundAt": "2026-12-18T13:43:42.670Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -41,7 +66,7 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Tailscale (Head of Communications)\n\nHi Tailscale Team,\n\nI saw you're currently hiring for \"Head of Communications\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Tailscale's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich tailscale.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:22.535Z"
+    "foundAt": "2026-12-18T13:43:43.153Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -69,7 +94,7 @@
     "leadScore": 80,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Your Resource Group LLC (Remote Inside Sales)\n\nHi Your Resource Group LLC Team,\n\nI saw you're currently hiring for \"Remote Inside Sales\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Your Resource Group LLC's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich yourresourcegroup.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:22.770Z"
+    "foundAt": "2026-12-18T13:43:43.364Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -95,7 +120,36 @@
     "leadScore": 80,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Credit Wellness LLC (Inside Sales - Account Executive)\n\nHi Credit Wellness LLC Team,\n\nI saw you're currently hiring for \"Inside Sales - Account Executive\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Credit Wellness LLC's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich creditwellnessllc.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:23.031Z"
+    "foundAt": "2026-12-18T13:43:43.554Z"
+  },
+  {
+    "source": "WeWorkRemotely RSS",
+    "companyName": "Lunavia",
+    "domain": "mylunavia.com",
+    "roleTitle": "AI Drama Creative Strategist - $3K-$10K/mo Base + % of Ad Spend + Uncapped Bonuses",
+    "jobUrl": "https://weworkremotely.com/remote-jobs/lunavia-ai-drama-creative-strategist-3k-10k-mo-base-of-ad-spend-uncapped?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs",
+    "detectedNeeds": [
+      "Outbound Lead Generation & Verified Contacts",
+      "Ad-Pixel & Booking Intent Signals"
+    ],
+    "enrichedDomain": "mylunavia.com",
+    "companyWebsite": "https://mylunavia.com/",
+    "verifiedEmails": [
+      "support@mylunavia.com"
+    ],
+    "phones": [],
+    "adPixels": [
+      "Google Ads"
+    ],
+    "bookingTools": [],
+    "crmTools": [
+      "Klaviyo",
+      "Tidio"
+    ],
+    "leadScore": 82,
+    "pitchAngle": "Running Google Ads (AW-16914244396) without Meta retargeting pixel",
+    "readyToSendPitch": "Subject: Automated outbound intelligence for Lunavia (AI Drama Creative Strategist - $3K-$10K/mo Base + % of Ad Spend + Uncapped Bonuses)\n\nHi Lunavia Team,\n\nI noticed Lunavia is actively running ad campaigns (Google Ads detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Lunavia's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich mylunavia.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
+    "foundAt": "2026-12-18T13:43:44.277Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -117,7 +171,7 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for C4Media Inc. (Enterprise Account Executive)\n\nHi C4Media Inc. Team,\n\nI saw you're currently hiring for \"Enterprise Account Executive\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to C4Media Inc.'s ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich c4media.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:23.449Z"
+    "foundAt": "2026-12-18T13:43:44.683Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -143,7 +197,7 @@
     "leadScore": 52,
     "pitchAngle": "No online self-booking widget detected — friction in appointment conversion",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Cosella (Sales Closer)\n\nHi Cosella Team,\n\nI saw you're currently hiring for \"Sales Closer\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Cosella's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich mycosella.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:23.824Z"
+    "foundAt": "2026-12-18T13:43:45.060Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -169,36 +223,7 @@
     "leadScore": 63,
     "pitchAngle": "Running Google Ads (AW-709402902) without Meta retargeting pixel",
     "readyToSendPitch": "Subject: Automated outbound intelligence for CVEDIA (Marketing Manager - Remote - Full Time)\n\nHi CVEDIA Team,\n\nI noticed CVEDIA is actively running ad campaigns (Google Ads detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to CVEDIA's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich cvedia.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:24.164Z"
-  },
-  {
-    "source": "WeWorkRemotely RSS",
-    "companyName": "Lunavia",
-    "domain": "mylunavia.com",
-    "roleTitle": "AI Drama Video Editor - $2.5K–$3K/mo Base + % of Ad Spend + Uncapped Bonuses (Full-Time, Remote)",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/lunavia-ai-drama-video-editor-2-5k-3k-mo-base-of-ad-spend-uncapped?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs",
-    "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
-    ],
-    "enrichedDomain": "mylunavia.com",
-    "companyWebsite": "https://mylunavia.com/",
-    "verifiedEmails": [
-      "support@mylunavia.com"
-    ],
-    "phones": [],
-    "adPixels": [
-      "Google Ads"
-    ],
-    "bookingTools": [],
-    "crmTools": [
-      "Klaviyo",
-      "Tidio"
-    ],
-    "leadScore": 82,
-    "pitchAngle": "Running Google Ads (AW-16914244396) without Meta retargeting pixel",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Lunavia (AI Drama Video Editor - $2.5K–$3K/mo Base + % of Ad Spend + Uncapped Bonuses (Full-Time, Remote))\n\nHi Lunavia Team,\n\nI noticed Lunavia is actively running ad campaigns (Google Ads detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Lunavia's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich mylunavia.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:25.026Z"
+    "foundAt": "2026-12-18T13:43:45.522Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -220,7 +245,7 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Barn2 (Partnerships & Outbound Growth Specialist)\n\nHi Barn2 Team,\n\nI saw you're currently hiring for \"Partnerships & Outbound Growth Specialist\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Barn2's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich barn2.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:25.197Z"
+    "foundAt": "2026-12-18T13:43:45.699Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -252,7 +277,7 @@
     "leadScore": 92,
     "pitchAngle": "Active Meta Pixel (8202730983165487) — spending on paid social, candidate for Google Search capture",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Forward Push Law Firm Marketing (Video Editor (Full Time, Remote))\n\nHi Forward Push Law Firm Marketing Team,\n\nI noticed Forward Push Law Firm Marketing is actively running ad campaigns (Meta Pixel, GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Forward Push Law Firm Marketing's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich forwardpush.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:25.594Z"
+    "foundAt": "2026-12-18T13:43:46.042Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -275,7 +300,7 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for QuickMail (Growth Marketer)\n\nHi QuickMail Team,\n\nI saw you're currently hiring for \"Growth Marketer\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to QuickMail's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich quickmail.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:25.899Z"
+    "foundAt": "2026-12-18T13:43:46.346Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -303,7 +328,7 @@
     "leadScore": 70,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Bright!Tax (Client Engagement Specialist, Expat Tax)\n\nHi Bright!Tax Team,\n\nI noticed Bright!Tax is actively running ad campaigns (GTM detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Bright!Tax's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich brighttax.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:26.635Z"
+    "foundAt": "2026-12-18T13:43:46.946Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -331,7 +356,7 @@
     "leadScore": 90,
     "pitchAngle": "Running Google Ads (AW-880035406) without Meta retargeting pixel",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Appleseed ((Senior) Behavioral Researcher & Strategist)\n\nHi Appleseed Team,\n\nI noticed Appleseed is actively running ad campaigns (Google Ads detected on your domain). As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Appleseed's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich appleseedimpact.org\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:27.479Z"
+    "foundAt": "2026-12-18T13:43:47.853Z"
   },
   {
     "source": "WeWorkRemotely RSS",
@@ -353,30 +378,6 @@
     "leadScore": 50,
     "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
     "readyToSendPitch": "Subject: Automated outbound intelligence for Edward Hulton (Sales and Cold Calling Specialist)\n\nHi Edward Hulton Team,\n\nI saw you're currently hiring for \"Sales and Cold Calling Specialist\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Edward Hulton's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich datva.com\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:28.505Z"
-  },
-  {
-    "source": "WeWorkRemotely RSS",
-    "companyName": "Formidable",
-    "domain": "formidable.services",
-    "roleTitle": "Chief Growth Officer",
-    "jobUrl": "https://weworkremotely.com/remote-jobs/formidable-chief-growth-officer?utm_source=rss&utm_medium=feed&utm_campaign=remote-sales-and-marketing-jobs",
-    "detectedNeeds": [
-      "Outbound Lead Generation & Verified Contacts",
-      "Ad-Pixel & Booking Intent Signals"
-    ],
-    "enrichedDomain": "formidable.services",
-    "companyWebsite": "https://www.formidable.services/",
-    "verifiedEmails": [
-      "hello@formidable.services"
-    ],
-    "phones": [],
-    "adPixels": [],
-    "bookingTools": [],
-    "crmTools": [],
-    "leadScore": 70,
-    "pitchAngle": "No live chat or AI web-chat widget detected — high-converting speed-to-lead angle",
-    "readyToSendPitch": "Subject: Automated outbound intelligence for Formidable (Chief Growth Officer)\n\nHi Formidable Team,\n\nI saw you're currently hiring for \"Chief Growth Officer\". As your team scales outbound and pipeline generation, one of the biggest bottlenecks is burning rep hours on stale Apollo contact lists or manually researching prospect tech stacks.\n\nWe run SignalFoundry — an open B2B intelligence engine that inspects target domains in real time:\n• Detects high-intent ad spenders missing vertical booking tools\n• Tracks 14-day ATS hiring velocity spikes across Greenhouse, Lever & Ashby\n• Monitors competitor SaaS pricing tier adjustments\n\nBecause you're expanding your team, I'd love to generate a free custom dataset of 250 verified high-intent accounts tailored specifically to Formidable's ICP.\n\nYou can also test our free live terminal tool or self-serve API here:\n• Free CLI: npx signalfoundry-cli enrich formidable.services\n• RapidAPI Hub: https://rapidapi.com/dkifer19/api/signalfoundry-b2b-intelligence\n\nWould you be open to seeing the sample dataset for your target accounts?\n\nBest,\nDavid Kifer\nFounder, SignalFoundry Labs\ndkifer19@gmail.com",
-    "foundAt": "2026-12-17T14:05:29.108Z"
+    "foundAt": "2026-12-18T13:43:48.705Z"
   }
 ]
